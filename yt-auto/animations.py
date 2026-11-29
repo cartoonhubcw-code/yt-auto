@@ -24,6 +24,9 @@ THEMES = [
          accents=[(40, 35, 80), (255, 230, 140), (90, 200, 200), (255, 255, 255)]),
 ]
 
+STUDIO = dict(top=(104, 96, 84), bot=(8, 10, 14), studio=True,
+              accents=[(44, 48, 56), (250, 226, 50), (70, 170, 230), (222, 226, 232)])
+
 _FONTS = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
@@ -101,6 +104,7 @@ class Ctx:
         self.portrait = H > W
         self.img = bg
         self.d = ImageDraw.Draw(self.img, "RGBA")
+        self.t = 0.0
 
     def A(self, i):
         return self.th["accents"][i % len(self.th["accents"])]
@@ -127,6 +131,13 @@ class Ctx:
         for k, a in ((2.4, 22), (1.7, 40), (1.2, 70)):
             self.circle(x, y, r * k, fill=color[:3] + (a,))
         self.circle(x, y, r, fill=color[:3] + (255,))
+
+    def pglow(self, x, y, r, color, a=1.0):
+        """Glowing particle (bloom + hot core)."""
+        for k, al in ((2.6, 26), (1.8, 50), (1.25, 90)):
+            self.circle(x, y, r * k, fill=color[:3] + (int(al * a),))
+        self.circle(x, y, r, fill=color[:3] + (int(255 * a),))
+        self.circle(x - r * 0.25, y - r * 0.25, r * 0.45, fill=(255, 255, 235, int(200 * a)))
 
     def tile(self, cx, cy, w, h, color, scale=1.0, shadow=True):
         """Chunky bevelled block (the 'chocolate bar' look)."""
@@ -173,8 +184,29 @@ class Ctx:
         return self.img.reduce(S).convert("RGB")
 
 
+def _studio_bg(W, H, theme):
+    """Dark product-shot studio: warm light wall fading into a black floor, with a soft vignette."""
+    BW, BH = W * S, H * S
+    g = Image.linear_gradient("L").resize((BW, BH)).point(lambda v: min(255, int(max(0, v - 70) * 255 / 150)))
+    img = Image.composite(Image.new("RGB", (BW, BH), theme["bot"]), Image.new("RGB", (BW, BH), theme["top"]), g)
+    rg = Image.radial_gradient("L").resize((BW, BH)).point(lambda v: int(v * 0.75))
+    return Image.composite(Image.new("RGB", (BW, BH), (4, 5, 8)), img, rg)
+
+
+def dust(c, t):
+    """Slow floating dust / bokeh specks."""
+    for k in range(30):
+        fx, fy = (k * 0.61803) % 1, (k * 0.37 + 0.13) % 1
+        x = (fx + 0.02 * math.sin(t * 0.4 + k)) * c.W
+        y = ((fy - t * 0.012 * (1 + k % 3)) % 1) * c.H
+        r = c.u * (0.0015 + 0.004 * ((k * 7) % 5) / 5)
+        c.circle(x, y, r, fill=(255, 245, 220, 26 + (k % 4) * 8))
+
+
 def make_bg(W, H, theme):
     """Gradient + grid, bigger than the frame by one cell so it can drift."""
+    if theme.get("studio"):
+        return _studio_bg(W, H, theme), 0
     cell = int(min(W, H) / 12) * S
     BW, BH = W * S + cell, H * S + cell
     g = Image.linear_gradient("L").resize((BW, BH))
@@ -435,9 +467,227 @@ def t_cycle(c, sp, p):
         c.text(cx, cy, sp["text"], u * 0.045, maxw=R * 0.62, maxlines=3)
 
 
+
+def _hash(k, s=0):
+    x = math.sin(k * 12.9898 + s * 78.233 + 0.5) * 43758.5453
+    return x - math.floor(x)
+
+
+def t_particles(c, sp, p):
+    """Glass cage full of glowing particles + a plaque with a counting number (electrons, atoms, data...)."""
+    W, H, u, t = c.W, c.H, c.u, c.t
+    mode = sp["mode"]
+    bw = W * 0.80 if c.portrait else W * 0.44
+    bh = bw * (0.62 if c.portrait else 0.58)
+    cx, cy = W / 2, H * (0.50 if c.portrait else 0.55)
+    x0, x1, y0, y1 = cx - bw / 2, cx + bw / 2, cy - bh / 2, cy + bh / 2
+    dx, dy = bw * 0.06, -bw * 0.045
+    heat = prog(p, 0.1, 0.9) if mode == "heat" else 0.0
+    comp = ease_io(prog(p, 0.3, 0.7)) * 0.5 if mode == "pressure" else 0.0
+    steel = c.A(0)
+    c.d.ellipse([(cx - bw * 0.75) * S, (y1 + bh * 0.05) * S, (cx + bw * 0.75) * S, (y1 + bh * 0.42) * S],
+                fill=(0, 0, 0, 90))
+    slab_h = bh * 0.22
+    c.tile(cx, y1 + slab_h * 0.35, bw * 1.28, slab_h, steel)
+    pw = bw * 0.075
+    for sx in (-1, 1):
+        c.tile(cx + sx * (bw / 2 + pw * 0.9), cy - bh * 0.02, pw, bh * 1.12, shade(steel, 0.85))
+    # glass: back + side + top faces
+    c.rect(x0 + dx, y0 + dy, x1 + dx, y1 + dy, (190, 225, 235, 16))
+    c.poly([(x1, y0), (x1, y1), (x1 + dx, y1 + dy), (x1 + dx, y0 + dy)], (150, 190, 205, 30))
+    c.poly([(x0, y0), (x1, y0), (x1 + dx, y0 + dy), (x0 + dx, y0 + dy)], (220, 245, 250, 40))
+    # particles
+    n = 90 if c.portrait else 110
+    xa, xb = x0 + bw * 0.05, x1 - bw * 0.05
+    floor = y1 - bh * 0.07
+    lid_h = bh * 0.34
+    lid_bottom = y0 + comp * bh * 0.55
+    ytop = floor - bh * 0.55 if mode == "fill" else max(lid_bottom + bh * 0.05, y0 + bh * 0.06)
+    amp = u * 0.004 * (1 + 3 * heat + 6 * comp)
+    col = (255, 238 - int(120 * heat), 70 - int(40 * heat))
+    for k in range(n):
+        rx, ry, rz = _hash(k, 1), _hash(k, 2), _hash(k, 3)
+        r = bw * 0.015 * (0.85 + 0.3 * rz)
+        bx = lerp(xa, xb, rx)
+        by = floor - (floor - ytop) * (ry ** (1.3 if mode == "fill" else 1.0))
+        alpha = 1.0
+        if mode == "fill":
+            a0 = 0.04 + 0.55 * k / n
+            r *= ease_back(prog(p, a0, a0 + 0.08))
+        elif mode == "leak":
+            te = 0.35 + 0.5 * _hash(k, 4)
+            esc = prog(p, te, te + 0.25)
+            by += esc * esc * bh * 1.3
+            alpha = 1 - esc
+        elif mode == "flow":
+            bx = xa + ((rx + p * 0.9 * (0.6 + 0.8 * _hash(k, 5))) % 1.0) * (xb - xa)
+            by = lerp(y0 + bh * 0.3, y1 - bh * 0.3, ry) + math.sin(bx * 0.02 + k) * bh * 0.05
+        if r < 0.5 or alpha <= 0.02:
+            continue
+        x = bx + amp * math.sin(t * (5 + k % 7) + k * 1.7) + dx * rz * 0.7
+        y = by + amp * math.cos(t * (4 + k % 5) + k * 2.3) + dy * rz * 0.7
+        c.pglow(x, y, r, col, alpha)
+    # glass: front face + edges + glint
+    c.rect(x0, y0, x1, y1, (200, 235, 245, 24))
+    for pts in ([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)],
+                [(x0, y0), (x0 + dx, y0 + dy), (x1 + dx, y0 + dy), (x1, y0)],
+                [(x1 + dx, y0 + dy), (x1 + dx, y1 + dy), (x1, y1)]):
+        c.line(pts, (225, 245, 250, 120), u * 0.004)
+    c.poly([(x0 + bw * 0.08, y0), (x0 + bw * 0.2, y0), (x0 + bw * 0.1, y1), (x0, y1)], (255, 255, 255, 14))
+    # lid with plaque
+    lid_cy = lid_bottom - lid_h / 2
+    c.tile(cx, lid_cy - lid_h * 0.62, bw * 0.12, lid_h * 0.3, shade(steel, 1.1))
+    c.tile(cx, lid_cy, bw * 1.06, lid_h, shade(steel, 1.15))
+    pw_, ph_ = bw * 0.56, lid_h * 0.66
+    c.rrect(cx - pw_ / 2, lid_cy - ph_ / 2, cx + pw_ / 2, lid_cy + ph_ / 2, u * 0.008, (214, 218, 224, 255),
+            outline=(60, 64, 72, 255), width=u * 0.004)
+    if sp.get("value") is not None:
+        v0, v = sp["value_from"], sp["value"]
+        shown = lerp(v0, v, ease_io(prog(p, 0.12, 0.85)))
+        big = f"{shown:,.0f}" if abs(v) >= 10 or float(v).is_integer() else f"{shown:.1f}"
+        main = big + (" " + sp["unit"] if sp["unit"] else "")
+        sub = sp["label"]
+    else:
+        main, sub = sp["label"], ""
+    if main:
+        c.text(cx, lid_cy - (ph_ * 0.08 if sub else 0), main, ph_ * (0.56 if sub else 0.66),
+               fill=(30, 34, 42), maxw=pw_ * 0.9, maxlines=1, stroke=False)
+    if sub:
+        c.text(cx, lid_cy + ph_ * 0.3, sub, ph_ * 0.2, fill=(60, 66, 78), maxw=pw_ * 0.9, maxlines=1,
+               stroke=False)
+
+
+def t_layers(c, sp, p):
+    """Stacked lattice of glass cells with glowing bits that light up under a scanning sweep."""
+    W, H, u = c.W, c.H, c.u
+    cols, rows, L = (4, 4, 3) if c.portrait else (7, 3, 3)
+    cs = min(W * 0.92 / (cols + L * 0.55), H * 0.64 / (rows + L * 0.62))
+    ox, oy = cs * 0.55, -cs * 0.62
+    tw, th = cols * cs + (L - 1) * ox, rows * cs + (L - 1) * -oy
+    xs, ys = W / 2 - tw / 2, H * 0.57 - th / 2 + (L - 1) * -oy
+    scan = prog(p, 0.15, 0.92) * (cols + L)
+    thresh = 0.2 + 0.5 * prog(p, 0.2, 0.85)
+    g, d2x, d2y = cs * 0.07, cs * 0.2, cs * 0.15
+    for layer in range(L - 1, -1, -1):
+        lx, ly = xs + layer * ox, ys + layer * oy
+        for r in range(rows):
+            for k in range(cols):
+                x, y = lx + k * cs, ly + r * cs
+                a0 = 0.02 + (L - 1 - layer) * 0.04 + (r + k) * 0.012
+                pop = ease_out(prog(p, a0, a0 + 0.12))
+                if pop <= 0.02:
+                    continue
+                al = pop
+                c.rect(x + g, y + g, x + cs - g, y + cs - g, (190, 225, 235, int(26 * al)))
+                c.poly([(x + g, y + g), (x + cs - g, y + g), (x + cs - g + d2x, y + g - d2y),
+                        (x + g + d2x, y + g - d2y)], (225, 245, 250, int(40 * al)))
+                c.poly([(x + cs - g, y + g), (x + cs - g, y + cs - g), (x + cs - g + d2x, y + cs - g - d2y),
+                        (x + cs - g + d2x, y + g - d2y)], (150, 190, 205, int(30 * al)))
+                c.line([(x + g, y + g), (x + cs - g, y + g), (x + cs - g, y + cs - g), (x + g, y + cs - g),
+                        (x + g, y + g)], (225, 245, 250, int(110 * al)), u * 0.003)
+                lit = _hash(k + r * 11 + layer * 37, 7) < thresh
+                hit = max(0.0, 1 - abs((k + layer) - scan) / 1.2)
+                if lit or hit > 0:
+                    c.pglow(x + cs / 2 + d2x * 0.4, y + cs / 2 - d2y * 0.4, cs * (0.12 + 0.05 * hit),
+                            (255, 238, 70) if hit < 0.2 else (255, 250, 130), al)
+    if sp.get("label"):
+        c.tile(W / 2, H * (0.21 if c.portrait else 0.2), W * (0.58 if c.portrait else 0.3), u * 0.09, c.A(0))
+        c.text(W / 2, H * (0.21 if c.portrait else 0.2), sp["label"], u * 0.045, maxw=W * 0.5, maxlines=1)
+
+
+def t_chip(c, sp, p):
+    """Circuit board with a processor die; glowing pulses run along the copper traces."""
+    W, H, u = c.W, c.H, c.u
+    size = min(W * 0.78, H * (0.44 if c.portrait else 0.62))
+    cx, cy = W / 2, H * (0.52 if c.portrait else 0.55)
+    appear = ease_back(prog(p, 0.0, 0.18))
+    c.tile(cx, cy + size * 0.03, size * appear, size * appear, (14, 60, 44), shadow=True)
+    c.tile(cx, cy, size * appear, size * appear, (26, 112, 80), shadow=False)
+    if appear < 0.9:
+        return
+    half = size / 2
+    die = size * 0.40
+    lanes = 5
+    traces = []
+    for side in range(4):
+        for i in range(lanes):
+            off = (i - (lanes - 1) / 2) * die * 0.19
+            if side == 0:    # top
+                pts = [(cx + off, cy - die / 2), (cx + off, cy - half * 0.62), (cx + off * 1.7, cy - half * 0.5),
+                       (cx + off * 1.7, cy - half * 0.97)]
+            elif side == 1:  # right
+                pts = [(cx + die / 2, cy + off), (cx + half * 0.62, cy + off), (cx + half * 0.5 + 0, cy + off * 1.7),
+                       (cx + half * 0.97, cy + off * 1.7)]
+            elif side == 2:  # bottom
+                pts = [(cx + off, cy + die / 2), (cx + off, cy + half * 0.62), (cx + off * 1.7, cy + half * 0.5),
+                       (cx + off * 1.7, cy + half * 0.97)]
+            else:            # left
+                pts = [(cx - die / 2, cy + off), (cx - half * 0.62, cy + off), (cx - half * 0.5, cy + off * 1.7),
+                       (cx - half * 0.97, cy + off * 1.7)]
+            traces.append(pts)
+            c.line(pts, (225, 170, 70, 170), u * 0.006)
+            ex, ey = pts[-1]
+            c.rect(ex - u * 0.01, ey - u * 0.01, ex + u * 0.01, ey + u * 0.01, (235, 200, 90, 255))
+    c.tile(cx, cy, die, die, (24, 30, 48))
+    for gi in range(1, 4):
+        q = -die / 2 + die * gi / 4
+        c.line([(cx + q, cy - die * 0.38), (cx + q, cy + die * 0.38)], (80, 120, 170, 90), u * 0.003)
+        c.line([(cx - die * 0.38, cy + q), (cx + die * 0.38, cy + q)], (80, 120, 170, 90), u * 0.003)
+    for gx in range(4):
+        for gy in range(4):
+            if _hash(gx * 4 + gy, 9 + int(p * 6)) < 0.35 * prog(p, 0.2, 0.7):
+                cc = (cx - die * 0.375 + gx * die * 0.25, cy - die * 0.375 + gy * die * 0.25)
+                c.rect(cc[0] - die * 0.05, cc[1] - die * 0.05, cc[0] + die * 0.05, cc[1] + die * 0.05,
+                       (255, 235, 90, 200))
+    for ti, pts in enumerate(traces):
+        seg = [math.dist(pts[i], pts[i + 1]) for i in range(3)]
+        tot = sum(seg)
+        for ph in (0.0, 0.5):
+            s = ((c.t * 0.45 + ti * 0.137 + ph) % 1.0) * tot
+            if ti % 2:
+                s = tot - s
+            for i in range(3):
+                if s <= seg[i]:
+                    f = s / seg[i]
+                    c.pglow(lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f), u * 0.009,
+                            (255, 238, 70), 0.95)
+                    break
+                s -= seg[i]
+    if sp.get("label"):
+        c.text(cx, cy, sp["label"], die * 0.22, maxw=die * 0.85, maxlines=1)
+
+
+def t_kinetic(c, sp, p):
+    """Motion-design typography: key words slam in one after another, the last one gets a yellow marker box."""
+    W, H, u = c.W, c.H, c.u
+    words = sp["words"]
+    n = len(words)
+    step = min(u * 0.2, H * 0.62 / n)
+    for i, w in enumerate(words):
+        s0 = 0.06 + i * 0.6 / n
+        a = ease_back(prog(p, s0, s0 + 0.14))
+        if a <= 0.02:
+            continue
+        y = H * 0.48 + (i - (n - 1) / 2) * step
+        size = min(u * 0.14, step * 0.8) * a
+        f = font(size * S, w)
+        tw = min(c.d.textlength(w, font=f) / S, W * 0.88)
+        if i == n - 1:
+            wipe = ease_out(prog(p, s0 + 0.1, s0 + 0.3))
+            c.rrect(W / 2 - tw / 2 - u * 0.03, y - size * 0.62, W / 2 - tw / 2 - u * 0.03 + (tw + u * 0.06) * wipe,
+                    y + size * 0.62, u * 0.012, (250, 226, 50, 255))
+            if wipe > 0.8:
+                c.text(W / 2, y, w, size, fill=(20, 22, 28), maxw=W * 0.88, maxlines=1, stroke=False)
+            else:
+                c.text(W / 2, y, w, size, maxw=W * 0.88, maxlines=1)
+        else:
+            c.text(W / 2 + (1 - a) * u * 0.1, y, w, size, maxw=W * 0.88, maxlines=1)
+
+
 TEMPLATES = {"blocks": t_blocks, "flow": t_flow, "bars": t_bars, "orbit": t_orbit,
-             "wave": t_wave, "counter": t_counter, "cycle": t_cycle}
-TYPES_HELP = "blocks, flow, bars, orbit, wave, counter, cycle"
+             "wave": t_wave, "counter": t_counter, "cycle": t_cycle,
+             "particles": t_particles, "layers": t_layers, "chip": t_chip, "kinetic": t_kinetic}
+TYPES_HELP = "blocks, flow, bars, orbit, wave, counter, cycle, particles, layers, chip, kinetic"
 
 
 # ---------------------------------------------------------------- spec cleanup
@@ -482,11 +732,36 @@ def normalize(vis, scene):
         except Exception:  # noqa: BLE001
             sp["type"] = "flow"
             sp["steps"] = (fallback + ["Start", "Process", "Result"])[:3]
+    if t == "particles":
+        mode = str(vis.get("mode") or "fill").lower()
+        sp["mode"] = mode if mode in ("fill", "pressure", "leak", "flow", "heat") else "fill"
+        for key, dflt in (("value", None), ("value_from", 0.0)):
+            try:
+                sp[key] = float(vis.get(key)) if vis.get(key) is not None else dflt
+            except Exception:  # noqa: BLE001
+                sp[key] = dflt
+        sp["label"] = str(vis.get("label") or (fallback[0] if fallback else ""))[:22]
+        sp["unit"] = str(vis.get("unit") or "")[:10]
+    if t in ("layers", "chip"):
+        sp["label"] = str(vis.get("label") or "")[:16]
+    if t == "kinetic":
+        words = _strs(vis.get("words") or vis.get("steps"), 16)[:5]
+        if len(words) < 2:
+            words = (words + fallback + ["Think", "Different"])[:3]
+        sp["words"] = words
     return sp
 
 
 def theme_for(title: str):
-    return THEMES[zlib.crc32(title.encode("utf-8")) % len(THEMES)]
+    try:
+        import config
+        style = getattr(config, "VISUAL_STYLE", "studio")
+    except Exception:  # noqa: BLE001
+        style = "studio"
+    if style == "studio":
+        return STUDIO
+    pool = THEMES + [STUDIO] if style == "auto" else THEMES
+    return pool[zlib.crc32(title.encode("utf-8")) % len(pool)]
 
 
 # ---------------------------------------------------------------- renderer
@@ -501,33 +776,51 @@ def headline(c, text, t):
     tw = min(c.d.textlength(text, font=f) / S, c.W * 0.9)
     pad = c.u * 0.035
     y = c.H * (0.13 if c.portrait else 0.11)
+    studio = c.th.get("studio")
     c.rrect(c.W / 2 - tw / 2 - pad, y - size * 0.95, c.W / 2 + tw / 2 + pad, y + size * 0.95,
-            size * 0.5, (255, 255, 255, 235))
-    c.text(c.W / 2, y, text, size, fill=(22, 28, 60), maxw=c.W * 0.9, maxlines=1, stroke=False)
+            size * 0.5, (14, 16, 20, 205) if studio else (255, 255, 255, 235))
+    c.text(c.W / 2, y, text, size, fill=(255, 255, 255) if studio else (22, 28, 60), maxw=c.W * 0.9,
+           maxlines=1, stroke=False)
 
 
 def render_scene(vis, scene, duration, audio_path, out_path, W, H, fps, pad, theme, ffmpeg="ffmpeg"):
-    """Draw frames and pipe them straight into FFmpeg together with the narration audio."""
+    """Draw frames and pipe them straight into FFmpeg. Video-only clip when audio_path is None
+    (the final edit mixes voice + music itself)."""
     sp = normalize(vis, scene)
     fn = TEMPLATES[sp["type"]]
     bg, cell = make_bg(W, H, theme)
+    studio = bool(theme.get("studio"))
+    zdir = 1 if zlib.crc32((sp["type"] + str(scene.get("on_screen_text", ""))).encode("utf-8")) % 2 == 0 else -1
     n = int(round(duration * fps))
     cmd = [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-           "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", str(audio_path),
-           "-map", "0:v:0", "-map", "1:a:0", "-af", f"apad=pad_dur={pad}",
-           "-vf", "fade=t=in:st=0:d=0.2,format=yuv420p", "-t", f"{duration:.3f}",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-           "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k", str(out_path)]
+           "-s", f"{W}x{H}", "-r", str(fps), "-i", "-"]
+    if audio_path:
+        cmd += ["-i", str(audio_path), "-map", "0:v:0", "-map", "1:a:0", "-af", f"apad=pad_dur={pad}",
+                "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k"]
+    cmd += ["-vf", "format=yuv420p", "-t", f"{duration:.3f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", str(fps), str(out_path)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         for f in range(n):
             t = f / fps
             p = f / max(n - 1, 1)
-            ox = int((t * cell * 0.25) % cell)
-            oy = int((t * cell * 0.12) % cell)
-            frame = bg.crop((ox, oy, ox + W * S, oy + H * S))
+            if studio:
+                frame = bg.copy()
+            else:
+                ox = int((t * cell * 0.25) % cell)
+                oy = int((t * cell * 0.12) % cell)
+                frame = bg.crop((ox, oy, ox + W * S, oy + H * S))
             c = Ctx(W, H, theme, frame)
+            c.t = t
+            if studio:
+                dust(c, t)
             fn(c, sp, p)
+            z = 1 + 0.06 * (ease_io(p) if zdir > 0 else 1 - ease_io(p))      # slow camera push-in / pull-out
+            if z > 1.002:
+                cw, ch = W * S / z, H * S / z
+                x0, y0 = (W * S - cw) * 0.5, (H * S - ch) * 0.45
+                c.img = c.img.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W * S, H * S), Image.BICUBIC)
+                c.d = ImageDraw.Draw(c.img, "RGBA")
             headline(c, scene.get("on_screen_text", ""), t)
             proc.stdin.write(c.result().tobytes())
         proc.stdin.close()
