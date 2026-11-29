@@ -1,8 +1,11 @@
-"""Visuals + FFmpeg assembly: Pexels stock clips (or generated slides), voiceover, captions, thumbnail."""
+"""Visuals + FFmpeg assembly: animated scenes, real 3D, stock b-roll cutaways, transitions,
+music, sound effects, highlighted captions. Everything is free (Pillow, FFmpeg, numpy, Pexels free tier)."""
+import json
 import os
 import random
 import subprocess
 import textwrap
+import zlib
 from pathlib import Path
 
 import requests
@@ -11,6 +14,12 @@ from PIL import Image, ImageDraw, ImageFont
 import animations
 import blender_render
 import config
+
+try:
+    import music
+except Exception as _e:  # noqa: BLE001  (numpy missing -> video still works, just without music)
+    music = None
+    print(f"[music] disabled: {_e}")
 
 FPS = config.FPS
 FONTS = [
@@ -22,12 +31,17 @@ FONTS = [
 ]
 PALETTES = [((20, 30, 70), (60, 20, 90)), ((10, 60, 80), (10, 20, 50)),
             ((70, 20, 40), (20, 20, 60)), ((15, 70, 50), (10, 30, 60))]
+ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+
+TRANSITIONS_LONG = ["fade", "slideleft", "circleopen", "wipeleft", "zoomin", "dissolve",
+                    "slideright", "smoothleft", "radial", "fadeblack"]
+TRANSITIONS_SHORT = ["slideup", "zoomin", "wipeleft", "circleopen", "slideleft", "smoothup", "radial"]
 
 
 def run(cmd, cwd=None):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if r.returncode != 0:
-        raise RuntimeError(f"Command failed: {' '.join(cmd)}\n{r.stderr[-1500:]}")
+        raise RuntimeError(f"Command failed: {' '.join(map(str, cmd))[:400]}\n{r.stderr[-1500:]}")
     return r.stdout
 
 
@@ -92,107 +106,305 @@ def fetch_pexels_clip(keyword: str, out_path: str, used_ids: set, fmt: dict):
         return None, None
 
 
+def _slide_piece(scene, i, dur, out, fmt, work):
+    slide = str(work / f"slide{i}.png")
+    make_slide(scene.get("on_screen_text") or scene["visual_keyword"], i, slide, fmt)
+    run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(FPS), "-i", slide,
+         "-t", f"{dur:.3f}", "-an", *ENC, str(out)])
+
+
+def _broll_piece(clip, dur, out, fmt):
+    """Stock footage cutaway: slow pan, a touch more contrast/saturation, soft vignette."""
+    W, H = fmt["width"], fmt["height"]
+    sw, sh = int(W * 1.12) // 2 * 2, int(H * 1.12) // 2 * 2
+    vf = (f"fps={FPS},scale={sw}:{sh}:force_original_aspect_ratio=increase,"
+          f"crop={W}:{H}:x='(iw-{W})*(0.1+0.8*t/{dur:.2f})':y='(ih-{H})/2',"
+          "eq=contrast=1.06:saturation=1.18,vignette=PI/6,format=yuv420p")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", str(clip),
+         "-t", f"{dur:.3f}", "-an", "-vf", vf, *ENC, str(out)])
+
+
+def _visual_piece(vis, scene, i, dur, out, fmt, work, title):
+    """Animated / 3D / slide clip (video only) of exactly `dur` seconds."""
+    W, H = fmt["width"], fmt["height"]
+    if isinstance(vis, dict) and str(vis.get("type")) in blender_render.TEMPLATES:
+        # Real 3D (Blender) only where Gemini asked for it, max N per video, otherwise the 2D version
+        if blender_render.available() and _STATE["n3d"] < fmt["max_3d"]:
+            _STATE["n3d"] += 1
+            try:
+                blender_render.render_scene(vis, scene, dur, None, out, W, H, FPS, 0,
+                                            animations.theme_for(title), work, i)
+                return
+            except Exception as e:  # noqa: BLE001
+                print(f"[blender] scene {i} failed, using 2D fallback: {e}")
+        vis = dict(vis, type=blender_render.FALLBACK_2D[str(vis["type"])])
+    # Vertical: subtitles live in the lower area, so drop the animation's own bottom caption
+    if H > W and isinstance(vis, dict) and vis.get("type") in ("blocks", "bars", "wave"):
+        vis = dict(vis, text="")
+    if config.ANIMATED_VISUALS:
+        try:
+            animations.render_scene(vis, scene, dur, None, out, W, H, FPS, 0, animations.theme_for(title))
+            return
+        except Exception as e:  # noqa: BLE001
+            print(f"[animation] scene {i} failed, using slide: {e}")
+    _slide_piece(scene, i, dur, out, fmt, work)
+
+
+def _broll_plan(i, vis, seg_dur):
+    if isinstance(vis, dict) and vis.get("type") == "stock":
+        return "full"
+    if not config.BROLL or seg_dur < config.BROLL_MIN_SCENE:
+        return None
+    k = config.BROLL_EVERY
+    if k and i % k == k - 1:
+        return "head" if (i // k) % 2 == 1 else "tail"     # alternate: footage first / footage last
+    return None
+
+
 # ---------------- assembly ----------------
 _STATE = {"n3d": 0}
 
 
-def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title=""):
-    W, H, PAD = fmt["width"], fmt["height"], fmt["pad"]
-    audio_dur = duration(audio)
-    seg_dur = audio_dur + PAD
+def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title="", extra=0.0):
+    """Builds the video-only clip for one scene (length = narration + pad + extra for the transition).
+    Returns (clip_path, credit, cut_times) where cut_times are hard cuts inside the scene."""
+    seg_dur = duration(audio) + fmt["pad"]
+    total = seg_dur + extra
     seg = work / f"seg{i}.mp4"
-
-    # Free animated visual (drawn in code). Falls back to stock footage / slide if anything goes wrong.
     vis = scene.get("visual")
-    if isinstance(vis, dict) and str(vis.get("type")) in blender_render.TEMPLATES:
-        # Real 3D (Blender) only where Gemini asked for it, max N per video, otherwise 2D version
-        if blender_render.available() and _STATE["n3d"] < fmt["max_3d"]:
-            _STATE["n3d"] += 1
-            try:
-                blender_render.render_scene(vis, scene, seg_dur, audio, seg, W, H, FPS, PAD,
-                                            animations.theme_for(script_title), work, i)
-                return seg, audio_dur, None
-            except Exception as e:  # noqa: BLE001
-                print(f"[blender] scene {i} failed, using 2D fallback: {e}")
-        vis = dict(vis, type=blender_render.FALLBACK_2D[str(vis["type"])])
-    # Vertical (Short): the subtitles live in the lower area, so drop the animation's own bottom
-    # caption (blocks / bars / wave) - it would overlap, and it just repeats the narration.
-    if H > W and isinstance(vis, dict) and vis.get("type") in ("blocks", "bars", "wave"):
-        vis = dict(vis, text="")
-    if config.ANIMATED_VISUALS and not (isinstance(vis, dict) and vis.get("type") == "stock"):
-        try:
-            animations.render_scene(vis, scene, seg_dur, audio, seg, W, H, FPS, PAD,
-                                    animations.theme_for(script_title))
-            return seg, audio_dur, None
-        except Exception as e:  # noqa: BLE001
-            print(f"[animation] scene {i} failed, using fallback: {e}")
-    clip, credit = fetch_pexels_clip(scene["visual_keyword"], str(work / f"clip{i}.mp4"), used_ids, fmt)
+    plan = _broll_plan(i, vis, seg_dur)
+    clip = credit = None
+    if plan:
+        clip, credit = fetch_pexels_clip(scene["visual_keyword"], str(work / f"clip{i}.mp4"), used_ids, fmt)
+        if not clip:
+            plan, credit = (None, None)
 
-    vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-          f"fps={FPS},format=yuv420p")
-    if clip:
-        vin = ["-stream_loop", "-1", "-i", clip]
+    if plan == "full":
+        _broll_piece(clip, total, seg, fmt)
+        return seg, credit, []
+    if plan is None:
+        _visual_piece(vis, scene, i, total, seg, fmt, work, script_title)
+        return seg, None, []
+
+    db = max(1.6, round(seg_dur * config.BROLL_SHARE, 2))
+    da = total - db
+    pa, pb = work / f"seg{i}_a.mp4", work / f"seg{i}_b.mp4"
+    if plan == "tail":      # animation, then cut to footage
+        _visual_piece(vis, scene, i, da, pa, fmt, work, script_title)
+        _broll_piece(clip, db, pb, fmt)
+        order, cut = (pa, pb), da
+    else:                   # footage, then cut to animation
+        _broll_piece(clip, db, pb, fmt)
+        _visual_piece(vis, scene, i, da, pa, fmt, work, script_title)
+        order, cut = (pb, pa), db
+    (work / f"cat{i}.txt").write_text("".join(f"file '{p.name}'\n" for p in order))
+    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"cat{i}.txt",
+         "-c", "copy", seg.name], cwd=work)
+    return seg, credit, [cut]
+
+
+# ---------------- captions (word-by-word highlight) ----------------
+def _scene_words(audio, narration, adur):
+    """[(start, end, word)] relative to the scene start; real timings when available."""
+    p = Path(str(audio) + ".words.json")
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if data:
+            return [(w["t"], w["t"] + max(w["d"], 0.05), w["w"]) for w in data]
+    except Exception:  # noqa: BLE001
+        pass
+    words = narration.split()
+    total = sum(len(w) + 1 for w in words) or 1
+    out, t = [], 0.0
+    for w in words:
+        d = adur * (len(w) + 1) / total
+        out.append((t, t + d, w))
+        t += d
+    return out
+
+
+def _ass_time(t):
+    t = max(0.0, t)
+    cs = int(round(t * 100))
+    h, cs = divmod(cs, 360000)
+    m, cs = divmod(cs, 6000)
+    s, cs = divmod(cs, 100)
+    return f"{h}:{m:02}:{s:02}.{cs:02}"
+
+
+def build_ass(scene_words, path, fmt):
+    """scene_words: list of (offset, [(start, end, word)]). Active word is yellow and pops bigger."""
+    W, H = fmt["width"], fmt["height"]
+    size, mv = fmt["cap_size"], fmt["cap_margin"]
+    head = (
+        "[Script Info]\nScriptType: v4.00+\n"
+        f"PlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        f"Style: Default,DejaVu Sans,{size},&H00FFFFFF,&H00FFFFFF,&H99101010,&H00000000,-1,0,0,0,100,100,0,0,3,"
+        f"{max(6, size // 7)},0,2,{int(W * 0.06)},{int(W * 0.06)},{mv},1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    per = max(1, fmt["words_per_caption"])
+    chunks = []
+    for off, words in scene_words:
+        cur = []
+        for s, e, w in words:
+            w = w.replace("{", "").replace("}", "").replace("\\", "")
+            if fmt.get("cap_upper"):
+                w = w.upper()
+            cur.append((off + s, off + e, w))
+            if len(cur) >= per or w.rstrip().endswith((".", "?", "!")):
+                chunks.append(cur)
+                cur = []
+        if cur:
+            chunks.append(cur)
+    lines = []
+    for ci, ch in enumerate(chunks):
+        nxt = chunks[ci + 1][0][0] if ci + 1 < len(chunks) else None
+        for k in range(len(ch)):
+            start = ch[k][0]
+            if k + 1 < len(ch):
+                end = ch[k + 1][0]
+            else:
+                end = ch[k][1] + 0.25
+                if nxt is not None:
+                    end = min(end, nxt)
+            parts = []
+            for j, (_, _, w) in enumerate(ch):
+                parts.append(("{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}" + w + "{\\r}") if j == k else w)
+            lines.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,{' '.join(parts)}")
+    Path(path).write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+# ---------------- final edit ----------------
+def _pick_transitions(n, title, fmt):
+    pool = TRANSITIONS_SHORT if fmt["orientation"] == "portrait" else TRANSITIONS_LONG
+    rng = random.Random(zlib.crc32(title.encode("utf-8")))
+    out, last = [], None
+    for _ in range(max(n - 1, 0)):
+        t = rng.choice([x for x in pool if x != last])
+        out.append(t)
+        last = t
+    return out
+
+
+def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
+    """One FFmpeg pass: transitions + captions + (voice + ducked music + sfx) -> final.mp4"""
+    n = len(segs)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    for s in segs:
+        cmd += ["-i", s.name]
+    voice, mus, sfx = aux
+    cmd += ["-i", voice.name]
+    if mus:
+        cmd += ["-i", mus.name]
+    if sfx:
+        cmd += ["-i", sfx.name]
+
+    f = []
+    if mode == "xfade" and n > 1 and T > 0:
+        prev, acc = "0:v", acts[0]
+        for i in range(1, n):
+            off = acc - T
+            lab = f"x{i}"
+            f.append(f"[{prev}][{i}:v]xfade=transition={trans[i - 1]}:duration={T}:offset={off:.3f}[{lab}]")
+            prev, acc = lab, acc + acts[i] - T
+        f.append(f"[{prev}]null[vx]")
     else:
-        slide = str(work / f"slide{i}.png")
-        make_slide(scene.get("on_screen_text") or scene["visual_keyword"], i, slide, fmt)
-        vin = ["-loop", "1", "-framerate", str(FPS), "-i", slide]
+        for i in range(n):
+            f.append(f"[{i}:v]trim=0:{Ls[i]:.3f},setpts=PTS-STARTPTS[t{i}]")
+        f.append("".join(f"[t{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[vx]")
+    f.append("[vx]ass=captions.ass[v]")
 
-    run(["ffmpeg", "-y", "-loglevel", "error", *vin, "-i", str(audio),
-         "-map", "0:v:0", "-map", "1:a:0", "-vf", vf, "-af", f"apad=pad_dur={PAD}",
-         "-t", f"{seg_dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-         "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k", str(seg)])
-    return seg, audio_dur, credit
+    vi = n
+    f.append(f"[{vi}:a]aresample=44100,aformat=channel_layouts=stereo[vo]")
+    mix_in = []
+    if mus:
+        mi = vi + 1
+        f.append("[vo]asplit=2[vo1][vo2]")
+        f.append(f"[{mi}:a]volume={config.MUSIC_VOLUME},aresample=44100,aformat=channel_layouts=stereo[mu]")
+        f.append("[mu][vo2]sidechaincompress=threshold=0.02:ratio=9:attack=10:release=350:makeup=1[duck]")
+        mix_in = ["[vo1]", "[duck]"]
+    else:
+        mix_in = ["[vo]"]
+    if sfx:
+        si = vi + (2 if mus else 1)
+        f.append(f"[{si}:a]volume={config.SFX_VOLUME},aresample=44100,aformat=channel_layouts=stereo[sx]")
+        mix_in.append("[sx]")
+    f.append("".join(mix_in) + f"amix=inputs={len(mix_in)}:duration=first:normalize=0,"
+             "loudnorm=I=-16:TP=-1.5:LRA=11[a]")
+    cmd += ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", "final.mp4"]
+    run(cmd, cwd=work)
 
 
-def _ts(t):
-    ms = int(round(t * 1000))
-    h, ms = divmod(ms, 3600000)
-    m, ms = divmod(ms, 60000)
-    s, ms = divmod(ms, 1000)
-    return f"{h:02}:{m:02}:{s:02},{ms:03}"
-
-
-def build_srt(timings, path, words_per_line=7):
-    lines, n = [], 1
-    for start, dur, text in timings:
-        words = text.split()
-        chunks = [" ".join(words[k:k + words_per_line]) for k in range(0, len(words), words_per_line)]
-        total = max(len(words), 1)
-        t = start
-        for c in chunks:
-            span = dur * len(c.split()) / total
-            lines.append(f"{n}\n{_ts(t)} --> {_ts(t + span)}\n{c}\n")
-            t += span
-            n += 1
-    Path(path).write_text("\n".join(lines), encoding="utf-8")
+def _voice_track(audios, Ls, work):
+    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    for a in audios:
+        cmd += ["-i", str(a)]
+    f = [f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,atrim=0:{L:.3f},apad=whole_dur={L:.3f}[a{i}]"
+         for i, L in enumerate(Ls)]
+    f.append("".join(f"[a{i}]" for i in range(len(Ls))) + f"concat=n={len(Ls)}:v=0:a=1[o]")
+    out = work / "voice.wav"
+    run(cmd + ["-filter_complex", ";".join(f), "-map", "[o]", str(out)])
+    return out
 
 
 def assemble(script, audios, work: Path, fmt: dict):
     """Returns (final_video_path, credits list)."""
     _STATE["n3d"] = 0
-    used_ids, segs, timings, credits, cursor = set(), [], [], [], 0.0
-    for i, (scene, audio) in enumerate(zip(script["scenes"], audios)):
-        seg, adur, credit = build_scene(i, scene, audio, work, used_ids, fmt, script["title"])
+    scenes = script["scenes"]
+    n = len(scenes)
+    T = float(fmt.get("transition", 0.3)) if config.TRANSITIONS else 0.0
+    used_ids, segs, credits, Ls, acts = set(), [], [], [], []
+    scene_words, cuts_abs, cursor = [], [], 0.0
+    for i, (scene, audio) in enumerate(zip(scenes, audios)):
+        adur = duration(audio)
+        L = adur + fmt["pad"]
+        extra = T if i < n - 1 else 0.0
+        seg, credit, cuts = build_scene(i, scene, audio, work, used_ids, fmt, script["title"], extra)
         segs.append(seg)
-        timings.append((cursor, adur, scene["narration"]))
-        cursor += adur + fmt["pad"]
+        Ls.append(L)
+        acts.append(duration(seg))
+        scene_words.append((cursor, _scene_words(audio, scene["narration"], adur)))
+        cuts_abs += [cursor + c for c in cuts]
+        cursor += L
         if credit:
             credits.append(credit)
+    total = cursor
 
-    (work / "list.txt").write_text("".join(f"file '{s.name}'\n" for s in segs))
-    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "list.txt",
-         "-c", "copy", "nocap.mp4"], cwd=work)
+    build_ass(scene_words, work / "captions.ass", fmt)
+    voice = _voice_track(audios, Ls, work)
+    trans = _pick_transitions(n, script["title"], fmt)
 
-    if config.CAPTIONS:
-        build_srt(timings, work / "captions.srt", fmt["words_per_caption"])
-        style = fmt["caption_style"]
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", "nocap.mp4",
-             "-vf", f"subtitles=captions.srt:force_style='{style}'",
-             "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "copy",
-             "-movflags", "+faststart", "final.mp4"], cwd=work)
-    else:
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", "nocap.mp4", "-c", "copy",
-             "-movflags", "+faststart", "final.mp4"], cwd=work)
+    # sound effects on the cuts, music under everything
+    mus = sfx = None
+    seed = zlib.crc32(script["title"].encode("utf-8"))
+    if music and config.MUSIC:
+        try:
+            mus = music.make_music(total + 1.0, seed, work / "music.wav")
+        except Exception as e:  # noqa: BLE001
+            print(f"[music] skipped: {e}")
+    if music and config.SFX:
+        try:
+            ev, acc = [], acts[0]
+            for i in range(1, n):
+                if T > 0:
+                    ev.append((acc - T + T / 2 - 0.3, "whoosh" if i % 2 else "whoosh_r"))
+                acc += acts[i] - T
+            ev += [(t - 0.02, "hit") for t in cuts_abs]
+            sfx = music.make_sfx(total, ev, work / "sfx.wav")
+        except Exception as e:  # noqa: BLE001
+            print(f"[sfx] skipped: {e}")
+
+    try:
+        _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "xfade")
+    except RuntimeError as e:
+        print(f"[edit] transitions failed, plain cuts instead: {str(e)[:600]}")
+        _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "concat")
     return work / "final.mp4", sorted(set(credits))
 
 
