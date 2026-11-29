@@ -20,6 +20,10 @@ _VISUALS_2D = """- "visual": an animation for the scene. "type" must be one of:
     "orbit"   -> {"type":"orbit","center":"Earth","items":["Moon","Satellite"]}  (things moving around a centre)
     "wave"    -> {"type":"wave","text":"caption"}  (sound, light, radio, signals)
     "blocks"  -> {"type":"blocks","text":"caption"}  (splitting, dividing, rearranging, fractions, puzzles)
+    "particles" -> {"type":"particles","mode":"fill|pressure|leak|flow|heat","label":"Electrons","value_from":0,"value":100,"unit":"V"}  (glass cage full of glowing particles + plaque with a counting number: electrons, atoms, molecules, data, heat, pressure, leaking/escaping things. value/unit optional, only real numbers)
+    "layers"  -> {"type":"layers","label":"Memory cells"}  (a stacked lattice of glass cells lighting up: memory, storage, networks, cells, pixels, many tiny units)
+    "chip"    -> {"type":"chip","label":"CPU"}  (circuit board with glowing signals: processors, computers, phones, electronics, AI hardware)
+    "kinetic" -> {"type":"kinetic","words":["Billions","of","tiny","cages"]}  (motion-graphics typography: 2-5 big words slam in, last one highlighted; great for hooks and key claims)
     "stock"   -> {"type":"stock"}  (use for at most 1 scene; real-world footage)"""
 
 _VISUALS_3D = """    "3d_cut"   -> {"type":"3d_cut","text":"caption"}   REAL 3D render: a block cut by a knife, halves slid and rejoined (division, fractions, paradoxes, splitting)
@@ -29,11 +33,11 @@ _VISUALS_3D = """    "3d_cut"   -> {"type":"3d_cut","text":"caption"}   REAL 3D 
 
 # long video: 2D types + the optional 3D ones
 _LONG_VISUALS = _VISUALS_2D.replace('    "stock"', _VISUALS_3D.split("\n  The three")[0] + '\n    "stock"') \
-    + "\n  " + _VISUALS_3D.split("\n  ")[-1] + "\n  Use at least 4 different types across the video. Keep every label very short."
+    + "\n  " + _VISUALS_3D.split("\n  ")[-1] + "\n  Prefer particles / layers / chip / kinetic for science and technology topics (they look the most like a premium 3D explainer). Use at least 2 of them and at least 4 different types across the video. Keep every label very short."
 # short video: 2D only, fewer scenes
 _SHORT_VISUALS = _VISUALS_2D.replace('    "stock"', _VISUALS_3D.split("\n  The three")[0] + '\n    "stock"') \
     + "\n  The 3d_ types are real 3D renders (the most eye-catching look). For a Short: if the topic has ANY physical, mechanical, splitting or building angle, make scene 1 (the hook) a 3d_ scene, and use at most 2 3d_ scenes in total; otherwise use none." \
-    + "\n  Use at least 3 different types. Keep every label very short."
+    + "\n  Use kinetic for the hook (scene 1) unless a 3d_ scene fits better, and prefer particles / layers / chip for the explanation scenes. Use at least 3 different types. Keep every label very short."
 
 
 def write_script(topic: str) -> dict:
@@ -97,6 +101,11 @@ Return ONLY JSON in this shape:
 
 
 _SAMPLE_VISUALS = [
+    {"type": "kinetic", "words": ["Your", "data", "is", "safe"]},
+    {"type": "particles", "mode": "fill", "label": "Electrons", "value": 100},
+    {"type": "layers", "label": "Memory cells"},
+    {"type": "chip", "label": "CPU"},
+    {"type": "particles", "mode": "leak", "label": "Rewrites", "value": 3000},
     {"type": "blocks", "text": "Sample"},
     {"type": "flow", "steps": ["Input", "Process", "Output"]},
     {"type": "orbit", "center": "Sun", "items": ["A", "B", "C"]},
