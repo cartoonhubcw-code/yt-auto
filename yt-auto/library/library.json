@@ -1410,6 +1410,48 @@
    "motion": "The robot maneuvers around grain mounds to level them.",
    "video": "gB6WPfQ_hcw",
    "added": "2026-11-30"
+  },
+  {
+   "idea": "Ancient ships used stone weights as anchors.",
+   "objects": [
+    "ship",
+    "rope",
+    "basket",
+    "stone"
+   ],
+   "motion": "A weighted basket drops to the seabed and slides across sand.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Wooden-stock anchors were introduced later.",
+   "objects": [
+    "anchor",
+    "chain"
+   ],
+   "motion": "A wooden anchor drops down and digs into the ocean bed.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "All-steel anchors dig deeply into mud.",
+   "objects": [
+    "anchor",
+    "chain"
+   ],
+   "motion": "A heavy steel anchor settles into mud and rotates to grip.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Modern ships use dynamic thrusters and sensors.",
+   "objects": [
+    "ship",
+    "propeller"
+   ],
+   "motion": "Undersea thrusters activate, creating bubbles to stabilize the vessel.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
   }
  ],
  "wanted": {
@@ -1422,7 +1464,14 @@
   "robot": 1,
   "grain": 1,
   "worker": 1,
-  "silo": 1
+  "silo": 1,
+  "ship": 1,
+  "rope": 1,
+  "basket": 1,
+  "stone": 1,
+  "anchor": 1,
+  "chain": 1,
+  "propeller": 1
  },
  "attempts": {
   "microscope": 3,
