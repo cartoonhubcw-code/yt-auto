@@ -25,7 +25,7 @@ import shapes
 LIB = Path(__file__).with_name("library.json")
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 YT = "https://www.googleapis.com/youtube/v3"
-NICHE = os.environ.get("LIB_NICHE", "physics and everyday science")
+NICHE = os.environ.get("LIB_NICHE", "science and technology")
 MAX_NEW = int(os.environ.get("LIB_MAX_NEW", "8"))
 PICK, DAYS, MAX_OBJECTS, MAX_EXAMPLES, TRIES = 3, 14, 300, 40, 3
 ACTIONS = ["appear", "fall", "rise", "move", "grow", "shrink", "pulse", "shake", "spin", "orbit", "fade", "highlight"]
@@ -37,6 +37,13 @@ simple flat 2D pictures. Return ONLY JSON:
             "objects": ["objects on screen for it"],
             "motion": "one sentence: how the picture moves while it is explained"}]}
 Max 8 beats. Objects must be concrete things, not abstract words."""
+
+TEXT_WATCH = """A trending vertical YouTube Short is about: {info}
+Without seeing it, say which simple flat 2D pictures such a Short would most likely show on screen while explaining
+its idea, step by step. Return ONLY JSON:
+{{"objects": ["lower_snake_case concrete nouns, max 10"],
+ "beats": [{{"idea": "under 12 words", "objects": ["..."], "motion": "one sentence on how the picture moves"}}]}}
+Max 6 beats."""
 
 DRAW = """Draw a simple, flat, friendly 2D icon of: "{name}" for an explainer video.
 Use ONLY these shapes in a 100x100 box (y grows downward; keep everything inside 0-100; centre it):
@@ -64,7 +71,16 @@ def _json(text):
     return json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip(), flags=re.S))
 
 
+class RateLimited(RuntimeError):
+    """Gemini free-tier limit reached (HTTP 429)."""
+
+
+_MODELS = []
+
+
 def models():
+    if _MODELS:
+        return _MODELS
     key = os.environ["GEMINI_API_KEY"]
     r = requests.get(f"{BASE}/models", headers={"x-goog-api-key": key}, params={"pageSize": 200}, timeout=60)
     r.raise_for_status()
@@ -75,23 +91,44 @@ def models():
         if mm and "generateContent" in m.get("supportedGenerationMethods", []):
             found.append((tuple(int(x) for x in mm.group(1).split(".")), mm.group(2) is None, n))
     found.sort(reverse=True)
-    return [n for _, _, n in found[:3]] or ["gemini-3.5-flash"]
+    _MODELS.extend([n for _, _, n in found[:3]] or ["gemini-3.5-flash"])
+    return _MODELS
 
 
-def gemini(parts, temperature=0.3):
-    key, last = os.environ["GEMINI_API_KEY"], None
+def gemini(parts, temperature=0.3, timeout=100):
+    """Calls Gemini; waits and retries on busy/limit errors (429/5xx), then tries the next model."""
+    import time
+    key, last, limited = os.environ["GEMINI_API_KEY"], None, False
     for model in models():
-        r = requests.post(f"{BASE}/models/{model}:generateContent", timeout=240, headers={"x-goog-api-key": key},
-                          json={"contents": [{"parts": parts}],
-                                "generationConfig": {"responseMimeType": "application/json", "temperature": temperature}})
-        if r.status_code == 200:
+        for wait in (0, 12):
+            if wait:
+                time.sleep(wait)
             try:
-                return _json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-            except Exception as e:  # noqa: BLE001
-                last = e
-        else:
-            last = f"{model} HTTP {r.status_code}"
+                r = requests.post(f"{BASE}/models/{model}:generateContent", timeout=timeout,
+                                  headers={"x-goog-api-key": key},
+                                  json={"contents": [{"parts": parts}],
+                                        "generationConfig": {"responseMimeType": "application/json",
+                                                             "temperature": temperature}})
+            except requests.RequestException as e:           # slow/overloaded: go straight to the next model
+                last = f"{model}: {type(e).__name__}"
+                break
+            if r.status_code == 200:
+                try:
+                    return _json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                except Exception as e:  # noqa: BLE001
+                    last = f"{model}: unreadable answer ({type(e).__name__})"
+                    break
+            last = f"{model} HTTP {r.status_code} {r.text[:120]!r}"
+            if r.status_code == 429:
+                limited = True
+            if r.status_code not in (429, 500, 502, 503, 504):
+                break
+    if limited:
+        raise RateLimited(last)
     raise RuntimeError(f"gemini failed: {last}")
+
+
+TITLES = {}
 
 
 def trending(key):
@@ -112,6 +149,7 @@ def trending(key):
         if h * 3600 + mi * 60 + s > 60:
             continue
         pub = dt.datetime.fromisoformat(v["snippet"]["publishedAt"].replace("Z", "+00:00"))
+        TITLES[v["id"]] = (v["snippet"].get("title", "") + ". " + v["snippet"].get("description", "")[:300])
         scored.append((int(v["statistics"].get("viewCount", 0)) / max(6.0, (now - pub).total_seconds() / 3600), v["id"]))
     return [i for _, i in sorted(scored, reverse=True)[:PICK]]
 
@@ -136,7 +174,10 @@ def _draw_with(prompt, name, tries):
             if verdict.get("ok") is True:
                 return recipe
             feedback = f"A previous attempt was rejected: {str(verdict.get('problem', ''))[:200]}\n"
+        except RateLimited:
+            raise
         except Exception as e:  # noqa: BLE001
+            log(f"drawing {name}: attempt failed: {str(e)[:160]}")
             feedback = f"A previous attempt failed ({str(e)[:100]}).\n"
     return None
 
@@ -158,6 +199,8 @@ def find_photo(name):
             if v.get("ok") is True:
                 return {"id": p["id"], "url": p["src"]["large"], "page": p.get("url", ""),
                         "by": p.get("photographer", "")}
+        except RateLimited:
+            raise
         except Exception:  # noqa: BLE001
             continue
     return None
@@ -172,6 +215,8 @@ def draw_object(name):
     photo = None
     try:
         photo = find_photo(name)
+    except RateLimited:
+        raise
     except Exception as e:  # noqa: BLE001
         log("photo search failed for", name, e)
     return {"photo": photo, "source": "photo"} if photo else None
@@ -195,13 +240,20 @@ def fetch(names, rounds=4, budget_s=300):
         for n in list(todo):
             if time.time() - t0 > budget_s:
                 break
-            entry = draw_object(n)
+            try:
+                entry = draw_object(n)
+            except RateLimited:
+                log("Gemini rate limit - waiting 60 s")
+                time.sleep(60)
+                continue
             if not entry:
                 try:
                     for alt in (gemini([{"text": ALT.format(name=n.replace("_", " "))}], 0.5).get("alternatives") or [])[:3]:
                         entry = draw_object(norm(alt))
                         if entry:
                             break
+                except RateLimited:
+                    time.sleep(60)
                 except Exception as e:  # noqa: BLE001
                     log("alternatives failed:", e)
             if entry:
@@ -250,9 +302,20 @@ def save(d):
 
 def run(watch=None, draw=None, find=None):
     """watch/draw/find can be replaced in tests."""
-    watch = watch or (lambda vid: gemini([{"file_data": {"file_uri": f"https://www.youtube.com/watch?v={vid}"}},
-                                          {"text": WATCH}], 0.2))
+    def _watch(vid):
+        try:                                                  # best: Gemini watches the Short itself (slow, sometimes busy)
+            return gemini([{"file_data": {"file_uri": f"https://www.youtube.com/watch?v={vid}"}}, {"text": WATCH}],
+                          0.2, timeout=150)
+        except Exception as e:  # noqa: BLE001
+            if vid not in TITLES:
+                raise
+            log(f"watching {vid} failed ({str(e)[:80]}) - using its title/description instead")
+            return gemini([{"text": TEXT_WATCH.format(info=TITLES[vid])}], 0.3)
+
+    watch = watch or _watch
     draw, find = draw or draw_object, find or trending
+    import time
+    deadline = time.time() + 20 * 60                     # never run past ~20 minutes (workflow limit is 45)
     d = load()
     save(d)                                              # make sure a valid library.json always exists
     ykey = os.environ.get("YOUTUBE_API_KEY", "")
@@ -282,16 +345,23 @@ def run(watch=None, draw=None, find=None):
     for n, _ in sorted(d["wanted"].items(), key=lambda kv: -kv[1]):
         if d["attempts"].get(n, 0) >= 12:
             continue
+        if time.time() > deadline:
+            log("time budget used up - the rest continues in the next run")
+            break
         if new >= MAX_NEW or len(d["objects"]) >= MAX_OBJECTS:
             break
-        entry = draw(n)
+        try:
+            entry = draw(n)
+        except RateLimited:
+            log("Gemini free-tier limit reached - the rest continues in the next run (not counted as a failure)")
+            break
         if entry:
             d["objects"][n] = {**entry, "added": today}
             del d["wanted"][n]
             new += 1
             log("drew", n)
         else:
-            d["attempts"][n] = d["attempts"].get(n, 0) + 1     # keeps being retried nightly, up to 12 times
+            d["attempts"][n] = d["attempts"].get(n, 0) + 1     # real failures only; retried nightly, up to 12 times
             log("could not draw", n, f"(attempt {d['attempts'][n]})")
     save(d)
     log(f"library now has {len(d['objects'])} objects, {len(d['examples'])} staging examples (+{new} new)")
