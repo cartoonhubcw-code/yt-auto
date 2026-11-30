@@ -7,7 +7,7 @@ MAKE_SHORT = True                         # a separate 9:16 YouTube Short for th
 # ---- Channel content ----
 NICHE = "science and technology"          # what your channel is about
 AUDIENCE = "curious beginners"            # who you are explaining to
-LANGUAGE = "English"                      # script language
+LANGUAGE = "Hinglish"                      # script language
 # Long video: ~150 words per minute of narration.  900 words ~ 6 minutes.
 TARGET_WORDS = 900
 SCENES = 12                               # number of scenes in the long video
@@ -17,7 +17,7 @@ SHORT_WORDS = 110
 SHORT_SCENES = 5
 
 # ---- Voice (edge-tts). List all voices:  edge-tts --list-voices ----
-VOICE = "en-IN-NeerjaNeural"
+VOICE = "hi-IN-SwaraNeural"
 VOICE_RATE = "+0%"                        # e.g. "-5%" slower, "+10%" faster
 SHORT_VOICE_RATE = "+8%"                  # Shorts feel better a little faster
 
