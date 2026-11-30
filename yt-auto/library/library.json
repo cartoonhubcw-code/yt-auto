@@ -1425,16 +1425,16 @@
   "silo": 1
  },
  "attempts": {
-  "microscope": 2,
-  "petri_dish": 2,
-  "egg": 2,
-  "sperm": 2,
-  "syringe": 2,
-  "uterus": 2,
-  "robot": 2,
-  "grain": 2,
-  "worker": 2,
-  "silo": 2
+  "microscope": 3,
+  "petri_dish": 3,
+  "egg": 3,
+  "sperm": 3,
+  "syringe": 3,
+  "uterus": 3,
+  "robot": 3,
+  "grain": 3,
+  "worker": 3,
+  "silo": 3
  },
  "actions": [
   "appear",
