@@ -1,0 +1,1453 @@
+{
+ "objects": {
+  "apple": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       38,
+       58
+      ],
+      "r": 24,
+      "fill": "#e53935",
+      "stroke": "#8e1b1b",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       62,
+       58
+      ],
+      "r": 24,
+      "fill": "#e53935",
+      "stroke": "#8e1b1b",
+      "w": 1.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50,
+       62
+      ],
+      "rx": 26,
+      "ry": 24,
+      "fill": "#e53935"
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       40,
+       50
+      ],
+      "rx": 5,
+      "ry": 8,
+      "fill": "#ff8a80"
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        50,
+        36
+       ],
+       [
+        52,
+        22
+       ]
+      ],
+      "stroke": "#5d4037",
+      "w": 2.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        53,
+        28
+       ],
+       [
+        68,
+        18
+       ],
+       [
+        70,
+        30
+       ],
+       [
+        58,
+        34
+       ]
+      ],
+      "fill": "#43a047",
+      "stroke": "#2e7d32",
+      "w": 1
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "tree": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       43,
+       55,
+       14,
+       42
+      ],
+      "fill": "#6d4c41",
+      "stroke": "#4e342e",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       50,
+       34
+      ],
+      "r": 26,
+      "fill": "#388e3c"
+     },
+     {
+      "t": "circle",
+      "c": [
+       30,
+       46
+      ],
+      "r": 19,
+      "fill": "#43a047"
+     },
+     {
+      "t": "circle",
+      "c": [
+       70,
+       46
+      ],
+      "r": 19,
+      "fill": "#43a047"
+     },
+     {
+      "t": "circle",
+      "c": [
+       50,
+       24
+      ],
+      "r": 16,
+      "fill": "#4caf50"
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "ground": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       0,
+       60,
+       100,
+       40
+      ],
+      "fill": "#8d6e63"
+     },
+     {
+      "t": "rect",
+      "p": [
+       0,
+       60,
+       100,
+       10
+      ],
+      "fill": "#66bb6a"
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "arrow_down": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       40,
+       5,
+       20,
+       50
+      ],
+      "fill": "#ffca28",
+      "stroke": "#f57f17",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        22,
+        52
+       ],
+       [
+        78,
+        52
+       ],
+       [
+        50,
+        95
+       ]
+      ],
+      "fill": "#ffca28",
+      "stroke": "#f57f17",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "earth": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       50,
+       50
+      ],
+      "r": 44,
+      "fill": "#1e88e5",
+      "stroke": "#0d47a1",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        28,
+        30
+       ],
+       [
+        46,
+        24
+       ],
+       [
+        52,
+        40
+       ],
+       [
+        38,
+        52
+       ],
+       [
+        26,
+        46
+       ]
+      ],
+      "fill": "#43a047"
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        58,
+        56
+       ],
+       [
+        76,
+        50
+       ],
+       [
+        80,
+        68
+       ],
+       [
+        64,
+        78
+       ]
+      ],
+      "fill": "#43a047"
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "sun": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       50,
+       50
+      ],
+      "r": 24,
+      "fill": "#ffd54f",
+      "stroke": "#ff8f00",
+      "w": 2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        50,
+        6
+       ],
+       [
+        50,
+        16
+       ]
+      ],
+      "stroke": "#ffb300",
+      "w": 3
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        50,
+        84
+       ],
+       [
+        50,
+        94
+       ]
+      ],
+      "stroke": "#ffb300",
+      "w": 3
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        6,
+        50
+       ],
+       [
+        16,
+        50
+       ]
+      ],
+      "stroke": "#ffb300",
+      "w": 3
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        84,
+        50
+       ],
+       [
+        94,
+        50
+       ]
+      ],
+      "stroke": "#ffb300",
+      "w": 3
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "battery": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       18,
+       28,
+       60,
+       44
+      ],
+      "radius": 6,
+      "fill": "#eceff1",
+      "stroke": "#455a64",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       78,
+       40,
+       8,
+       20
+      ],
+      "radius": 2,
+      "fill": "#455a64"
+     },
+     {
+      "t": "rect",
+      "p": [
+       24,
+       34,
+       22,
+       32
+      ],
+      "radius": 3,
+      "fill": "#66bb6a"
+     },
+     {
+      "t": "rect",
+      "p": [
+       49,
+       34,
+       22,
+       32
+      ],
+      "radius": 3,
+      "fill": "#66bb6a"
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "bolt": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "poly",
+      "pts": [
+       [
+        56,
+        4
+       ],
+       [
+        24,
+        54
+       ],
+       [
+        46,
+        54
+       ],
+       [
+        38,
+        96
+       ],
+       [
+        76,
+        40
+       ],
+       [
+        54,
+        40
+       ]
+      ],
+      "fill": "#ffd600",
+      "stroke": "#f9a825",
+      "w": 2
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "water_drop": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50,
+        6
+       ],
+       [
+        74,
+        48
+       ],
+       [
+        26,
+        48
+       ]
+      ],
+      "fill": "#29b6f6"
+     },
+     {
+      "t": "circle",
+      "c": [
+       50,
+       62
+      ],
+      "r": 26,
+      "fill": "#29b6f6",
+      "stroke": "#0277bd",
+      "w": 1.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       40,
+       58
+      ],
+      "rx": 5,
+      "ry": 9,
+      "fill": "#b3e5fc"
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "moon": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       50,
+       50
+      ],
+      "r": 38,
+      "fill": "#cfd8dc",
+      "stroke": "#90a4ae",
+      "w": 2
+     },
+     {
+      "t": "circle",
+      "c": [
+       36,
+       40
+      ],
+      "r": 8,
+      "fill": "#b0bec5"
+     },
+     {
+      "t": "circle",
+      "c": [
+       62,
+       60
+      ],
+      "r": 11,
+      "fill": "#b0bec5"
+     },
+     {
+      "t": "circle",
+      "c": [
+       58,
+       30
+      ],
+      "r": 5,
+      "fill": "#b0bec5"
+     }
+    ]
+   },
+   "source": "seed",
+   "added": "seed"
+  },
+  "artificial_womb": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "line",
+      "pts": [
+       [
+        24.0,
+        75.0
+       ],
+       [
+        18.0,
+        65.0
+       ],
+       [
+        18.0,
+        45.0
+       ],
+       [
+        26.0,
+        35.0
+       ]
+      ],
+      "stroke": "#4DD0E1",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        76.0,
+        75.0
+       ],
+       [
+        82.0,
+        65.0
+       ],
+       [
+        82.0,
+        45.0
+       ],
+       [
+        74.0,
+        35.0
+       ]
+      ],
+      "stroke": "#4DD0E1",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       28.0,
+       78.0,
+       44.0,
+       12.0
+      ],
+      "radius": 4.0,
+      "fill": "#37474F",
+      "stroke": "#102027",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       36.0,
+       68.0,
+       28.0,
+       12.0
+      ],
+      "radius": 2.0,
+      "fill": "#546E7A",
+      "stroke": "#102027",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       40.0
+      ],
+      "rx": 26.0,
+      "ry": 30.0,
+      "fill": "#E0F7FA",
+      "stroke": "#102027",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       42.0
+      ],
+      "rx": 22.0,
+      "ry": 25.0,
+      "fill": "#B2EBF2",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        50.0,
+        65.0
+       ],
+       [
+        54.0,
+        56.0
+       ],
+       [
+        48.0,
+        48.0
+       ]
+      ],
+      "stroke": "#FF8A80",
+      "w": 2.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       51.0,
+       45.0
+      ],
+      "rx": 8.0,
+      "ry": 10.0,
+      "fill": "#FFCDD2",
+      "stroke": "#E57373",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       46.0,
+       34.0
+      ],
+      "r": 7.0,
+      "fill": "#FFCDD2",
+      "stroke": "#E57373",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        43.0,
+        35.0
+       ],
+       [
+        46.0,
+        36.0
+       ]
+      ],
+      "stroke": "#E57373",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       20.0,
+       66.0,
+       60.0,
+       8.0
+      ],
+      "radius": 4.0,
+      "fill": "#00ACC1",
+      "stroke": "#102027",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        24.0,
+        68.0
+       ],
+       [
+        76.0,
+        68.0
+       ]
+      ],
+      "stroke": "#80DEEA",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        32.0,
+        28.0
+       ],
+       [
+        38.0,
+        18.0
+       ],
+       [
+        50.0,
+        14.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       30.0,
+       36.0
+      ],
+      "r": 2.0,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       40.0,
+       84.0
+      ],
+      "r": 2.0,
+      "fill": "#00E676",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       84.0
+      ],
+      "r": 2.0,
+      "fill": "#FFEA00",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       60.0,
+       84.0
+      ],
+      "r": 2.0,
+      "fill": "#00E5FF",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-11-30"
+  },
+  "fetus": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       50.0
+      ],
+      "r": 44.0,
+      "fill": "#FFF5F7",
+      "stroke": "#FFD1DC",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       22.0,
+       30.0
+      ],
+      "r": 2.5,
+      "fill": "#FFC2D1",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       78.0,
+       32.0
+      ],
+      "r": 3.5,
+      "fill": "#FFC2D1",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       75.0,
+       70.0
+      ],
+      "r": 2.0,
+      "fill": "#FFC2D1",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       25.0,
+       75.0
+      ],
+      "r": 3.0,
+      "fill": "#FFC2D1",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        46.0,
+        52.0
+       ],
+       [
+        34.0,
+        58.0
+       ],
+       [
+        26.0,
+        52.0
+       ],
+       [
+        18.0,
+        60.0
+       ],
+       [
+        10.0,
+        58.0
+       ]
+      ],
+      "stroke": "#FF7597",
+      "w": 4.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        38.0,
+        20.0
+       ],
+       [
+        48.0,
+        22.0
+       ],
+       [
+        56.0,
+        29.0
+       ],
+       [
+        62.0,
+        40.0
+       ],
+       [
+        66.0,
+        52.0
+       ],
+       [
+        64.0,
+        65.0
+       ],
+       [
+        56.0,
+        75.0
+       ],
+       [
+        44.0,
+        78.0
+       ],
+       [
+        35.0,
+        72.0
+       ],
+       [
+        34.0,
+        64.0
+       ],
+       [
+        42.0,
+        60.0
+       ],
+       [
+        46.0,
+        52.0
+       ],
+       [
+        42.0,
+        44.0
+       ],
+       [
+        33.0,
+        40.0
+       ],
+       [
+        30.0,
+        32.0
+       ],
+       [
+        33.0,
+        23.0
+       ]
+      ],
+      "fill": "#FFB7C5",
+      "stroke": "#9E3B54",
+      "w": 3.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       46.0,
+       31.0
+      ],
+      "rx": 2.5,
+      "ry": 3.5,
+      "fill": "#FFA0B4",
+      "stroke": "#9E3B54",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        43.0,
+        45.0
+       ],
+       [
+        36.0,
+        47.0
+       ],
+       [
+        32.0,
+        44.0
+       ],
+       [
+        34.0,
+        40.0
+       ],
+       [
+        41.0,
+        42.0
+       ]
+      ],
+      "fill": "#FFB7C5",
+      "stroke": "#9E3B54",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        52.0,
+        68.0
+       ],
+       [
+        42.0,
+        67.0
+       ],
+       [
+        35.0,
+        72.0
+       ]
+      ],
+      "stroke": "#9E3B54",
+      "w": 2.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       36.0,
+       34.0
+      ],
+      "r": 3.0,
+      "fill": "#FF7597",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        33.0,
+        29.0
+       ],
+       [
+        36.0,
+        31.0
+       ],
+       [
+        39.0,
+        29.0
+       ]
+      ],
+      "stroke": "#9E3B54",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        35.0,
+        23.0
+       ],
+       [
+        42.0,
+        21.0
+       ],
+       [
+        48.0,
+        23.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        61.0,
+        38.0
+       ],
+       [
+        64.0,
+        48.0
+       ],
+       [
+        62.0,
+        60.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 2.0
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-11-30"
+  },
+  "lab": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       86.0
+      ],
+      "rx": 28.0,
+      "ry": 5.0,
+      "fill": "#E2E8F0",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        43.0,
+        24.0
+       ],
+       [
+        57.0,
+        24.0
+       ],
+       [
+        57.0,
+        43.0
+       ],
+       [
+        77.0,
+        76.0
+       ],
+       [
+        74.0,
+        83.0
+       ],
+       [
+        26.0,
+        83.0
+       ],
+       [
+        23.0,
+        76.0
+       ],
+       [
+        43.0,
+        43.0
+       ]
+      ],
+      "fill": "#E0F2FE",
+      "stroke": "#1E293B",
+      "w": 3.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        38.0,
+        52.0
+       ],
+       [
+        62.0,
+        52.0
+       ],
+       [
+        74.0,
+        76.0
+       ],
+       [
+        71.0,
+        81.0
+       ],
+       [
+        29.0,
+        81.0
+       ],
+       [
+        26.0,
+        76.0
+       ]
+      ],
+      "fill": "#06B6D4",
+      "stroke": "#0891B2",
+      "w": 1.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       52.0
+      ],
+      "rx": 12.0,
+      "ry": 3.5,
+      "fill": "#67E8F9",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       42.0,
+       69.0
+      ],
+      "r": 3.5,
+      "fill": "#A5F3FC",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       57.0,
+       64.0
+      ],
+      "r": 2.5,
+      "fill": "#A5F3FC",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       48.0,
+       59.0
+      ],
+      "r": 2.0,
+      "fill": "#A5F3FC",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       43.0,
+       16.0,
+       14.0,
+       9.0
+      ],
+      "radius": 2.0,
+      "fill": "#D97706",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       40.0,
+       23.0,
+       20.0,
+       5.0
+      ],
+      "radius": 2.0,
+      "fill": "#BAE6FD",
+      "stroke": "#1E293B",
+      "w": 3.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       45.0,
+       11.0
+      ],
+      "r": 3.5,
+      "fill": "#67E8F9",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       56.0,
+       5.0
+      ],
+      "r": 2.0,
+      "fill": "#A5F3FC",
+      "stroke": "#1E293B",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        46.0,
+        28.0
+       ],
+       [
+        46.0,
+        40.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        31.0,
+        73.0
+       ],
+       [
+        44.0,
+        52.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        55.0,
+        58.0
+       ],
+       [
+        60.0,
+        58.0
+       ]
+      ],
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        53.0,
+        65.0
+       ],
+       [
+        59.0,
+        65.0
+       ]
+      ],
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        51.0,
+        72.0
+       ],
+       [
+        58.0,
+        72.0
+       ]
+      ],
+      "stroke": "#1E293B",
+      "w": 2.0
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-11-30"
+  }
+ },
+ "examples": [
+  {
+   "idea": "Introduction to laboratory-based human reproduction technologies",
+   "objects": [
+    "artificial_womb",
+    "fetus",
+    "lab"
+   ],
+   "motion": "Futuristic pods containing floating fetuses slowly rotate within a high-tech laboratory.",
+   "video": "c_bqQZF8jWM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "In vitro fertilization process step by step",
+   "objects": [
+    "egg",
+    "sperm",
+    "petri_dish",
+    "syringe",
+    "uterus"
+   ],
+   "motion": "Sperm cells swim toward an egg in a dish before the resulting embryo is inserted into the uterus.",
+   "video": "c_bqQZF8jWM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Surrogacy where another mother carries the fetus",
+   "objects": [
+    "fetus",
+    "uterus"
+   ],
+   "motion": "Anatomical cross-section zooms into the uterus displaying a developing fetus.",
+   "video": "c_bqQZF8jWM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Artificial womb technology growing fetus outside human body",
+   "objects": [
+    "artificial_womb",
+    "fetus",
+    "lab"
+   ],
+   "motion": "Camera pans vertically across a glowing bio-pod fluid chamber nourishing a fetus.",
+   "video": "c_bqQZF8jWM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Worker places robot onto loose grain",
+   "objects": [
+    "worker",
+    "robot",
+    "grain"
+   ],
+   "motion": "A worker lowers a screw-driven robot onto grain.",
+   "video": "gB6WPfQ_hcw",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Robot moves across grain surface using screw drives",
+   "objects": [
+    "robot",
+    "grain"
+   ],
+   "motion": "The robot turns its screws to traverse loose grain.",
+   "video": "gB6WPfQ_hcw",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Robot redistributes grain safely inside the storage bin",
+   "objects": [
+    "robot",
+    "grain",
+    "silo"
+   ],
+   "motion": "The robot maneuvers around grain mounds to level them.",
+   "video": "gB6WPfQ_hcw",
+   "added": "2026-11-30"
+  }
+ ],
+ "wanted": {
+  "microscope": 1,
+  "petri_dish": 1,
+  "egg": 1,
+  "sperm": 1,
+  "syringe": 1,
+  "uterus": 1,
+  "robot": 1,
+  "grain": 1,
+  "worker": 1,
+  "silo": 1
+ },
+ "attempts": {
+  "microscope": 1,
+  "petri_dish": 1,
+  "egg": 1,
+  "sperm": 1,
+  "syringe": 1,
+  "uterus": 1,
+  "robot": 1,
+  "grain": 1,
+  "worker": 1,
+  "silo": 1
+ },
+ "actions": [
+  "appear",
+  "fall",
+  "rise",
+  "move",
+  "grow",
+  "shrink",
+  "pulse",
+  "shake",
+  "spin",
+  "orbit",
+  "fade",
+  "highlight"
+ ]
+}
