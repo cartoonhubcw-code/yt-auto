@@ -3,6 +3,8 @@ from pathlib import Path
 
 import config
 import llm
+import scene_engine
+import style
 
 
 def _validate(d):
@@ -53,6 +55,7 @@ Rules:
 - "visual_keyword": 1-3 English words for generic, filmable stock footage (e.g. "city traffic", "satellite orbit"). Concrete, not abstract. Use a different keyword for each scene.
 - "on_screen_text": max 5 words, shown as a headline on the animation.
 {_LONG_VISUALS}
+{scene_engine.story_prompt()}
 
 Return ONLY JSON in this shape:
 {{
@@ -60,7 +63,7 @@ Return ONLY JSON in this shape:
   "description": "2-3 sentence description for YouTube",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
   "scenes": [
-    {{"narration": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}}}
+    {{"narration": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}, "story": {{"objects": [], "actions": []}}}}
   ]
 }}"""
     return llm.generate_json(prompt, validate=_validate)
@@ -86,7 +89,8 @@ Rules:
 - Plain spoken sentences, no stage directions, no emojis, no markdown. Do NOT invent statistics, quotes or studies.
 - "visual_keyword": 1-3 English words for generic, filmable VERTICAL stock footage. Concrete, not abstract.
 - "on_screen_text": max 4 words, shown as a headline on the animation.
-{_SHORT_VISUALS}
+{_SHORT_VISUALS}{style.visual_hint()}
+{scene_engine.story_prompt()}
 
 Return ONLY JSON in this shape:
 {{
@@ -94,7 +98,7 @@ Return ONLY JSON in this shape:
   "description": "1-2 sentence description",
   "tags": ["tag1", "tag2", "tag3"],
   "scenes": [
-    {{"narration": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}}}
+    {{"narration": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}, "story": {{"objects": [], "actions": []}}}}
   ]
 }}"""
     return llm.generate_json(prompt, validate=_validate)
@@ -116,6 +120,19 @@ _SAMPLE_VISUALS = [
 ]
 
 
+_SAMPLE_STORIES = [
+    {"objects": [{"id": "g", "obj": "ground", "x": 0.5, "y": 0.93, "w": 1.0, "h": 0.2},
+                 {"id": "t", "obj": "tree", "x": 0.5, "y": 0.45, "w": 0.4},
+                 {"id": "a", "obj": "apple", "x": 0.56, "y": 0.36, "w": 0.1, "label": "Apple"}],
+     "actions": [{"id": "g", "do": "appear", "word": "simple"}, {"id": "t", "do": "appear", "word": "ideas"},
+                 {"id": "a", "do": "appear", "word": "principle"}, {"id": "a", "do": "fall", "word": "picture", "to": [0.56, 0.82]}]},
+    {"objects": [{"id": "b", "obj": "battery", "x": 0.5, "y": 0.5, "w": 0.4, "label": "Battery"},
+                 {"id": "e", "obj": "bolt", "x": 0.15, "y": 0.5, "w": 0.12}],
+     "actions": [{"id": "b", "do": "appear", "word": "Now"}, {"id": "e", "do": "appear", "word": "example"},
+                 {"id": "e", "do": "move", "word": "makes", "to": [0.5, 0.5]}, {"id": "b", "do": "highlight", "word": "click"}]},
+]
+
+
 def _sample(narr, title):
     return {
         "title": title[:70],
@@ -123,7 +140,8 @@ def _sample(narr, title):
         "tags": ["test"],
         "scenes": [
             {"narration": n, "visual_keyword": "nature", "on_screen_text": f"Idea {i + 1}",
-             "visual": _SAMPLE_VISUALS[i % len(_SAMPLE_VISUALS)]}
+             "visual": _SAMPLE_VISUALS[i % len(_SAMPLE_VISUALS)],
+             "story": _SAMPLE_STORIES[i % len(_SAMPLE_STORIES)]}
             for i, n in enumerate(narr)
         ],
     }

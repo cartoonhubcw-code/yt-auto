@@ -34,6 +34,11 @@ MAX_3D_SCENES = 1                         # long video: max 3D scenes (render ti
 MAX_3D_SCENES_SHORT = 2                   # Short: real-3D scenes allowed (like the reference). 0 = 2D only (faster)
 CAPTIONS = True                           # (captions are always burned in, word-by-word highlighted)
 
+# ---- Style learned from reference reels/shorts (see style_analyzer.py; numbers only, nothing is copied) ----
+STYLE_PROFILE = "auto"                    # "auto" = learn from style_profile.json | a profile name | "off"
+STYLE_CUTS = True                         # punch-in jump cuts at the learned rhythm (a cut every few seconds)
+STYLE_SHOT_LEN = None                     # force seconds per shot (e.g. 2.5); None = use the learned value
+
 # ---- Professional edit (all free) ----
 MUSIC = True                              # background music generated in code (royalty-free), ducks under the voice
 MUSIC_VOLUME = 0.55                       # 0.3 = quieter, 0.8 = louder
@@ -75,3 +80,8 @@ MADE_FOR_KIDS = False
 AI_DISCLOSURE = True                      # mark as altered/synthetic content
 DEFAULT_TAGS = ["explained", "explainer"]
 SHORT_TAGS = ["shorts", "youtubeshorts", "facts"]
+
+# Storyboard visuals: library objects (apple, tree, ...) acting out the narration, synced to the spoken words
+STORY_VISUALS = True
+ON_DEMAND_LIBRARY = True      # a missing object activates the library bot during the video run
+ON_DEMAND_BUDGET_S = 300       # max seconds the video run waits for it (the library bot keeps trying afterwards)

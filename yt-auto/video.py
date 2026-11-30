@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 import animations
 import blender_render
 import config
+import scene_engine
+import style
 
 try:
     import music
@@ -124,9 +126,15 @@ def _broll_piece(clip, dur, out, fmt):
          "-t", f"{dur:.3f}", "-an", "-vf", vf, *ENC, str(out)])
 
 
-def _visual_piece(vis, scene, i, dur, out, fmt, work, title):
+def _visual_raw(vis, scene, i, dur, out, fmt, work, title):
     """Animated / 3D / slide clip (video only) of exactly `dur` seconds."""
     W, H = fmt["width"], fmt["height"]
+    if scene.get("story") and getattr(config, "STORY_VISUALS", True):
+        prep = scene_engine.prepare(scene["story"], scene.get("_words") or [], dur, H > W, scene_id=i)
+        if prep:
+            vis = {"type": "story", "prep": prep}
+        else:
+            print(f"[story] scene {i}: storyboard unusable, using the template visual")
     if isinstance(vis, dict) and str(vis.get("type")) in blender_render.TEMPLATES:
         # Real 3D (Blender) only where Gemini asked for it, max N per video, otherwise the 2D version
         if blender_render.available() and _STATE["n3d"] < fmt["max_3d"]:
@@ -150,6 +158,64 @@ def _visual_piece(vis, scene, i, dur, out, fmt, work, title):
     _slide_piece(scene, i, dur, out, fmt, work)
 
 
+PUNCH_ZOOMS = [0.0, 1.25, 0.0, 1.6, 0.15, 1.1]                         # relative to fmt["punch_zoom"]
+PUNCH_FOCUS = [(0.5, 0.5), (0.38, 0.46), (0.62, 0.5), (0.5, 0.42), (0.44, 0.56), (0.58, 0.46)]
+
+
+def _shot_plan(dur, shot_len, seed):
+    """Cut points that give roughly `shot_len`-second shots (slightly uneven, so it feels edited, not robotic)."""
+    n = int(round(dur / shot_len))
+    if n < 2 or dur < shot_len * 1.6:
+        return []
+    rng = random.Random(seed)
+    w = [1 + rng.uniform(-0.18, 0.18) for _ in range(n)]
+    tot, acc, bounds = sum(w), 0.0, []
+    for x in w:
+        acc += dur * x / tot
+        bounds.append(acc)
+    bounds[-1] = dur
+    return [0.0] + bounds
+
+
+def _punch(path, dur, fmt, work, idx, shot_len):
+    """Jump cuts with alternating punch-in framing on one continuous clip (the classic short-form edit).
+    Returns [(cut_time, 'tick'), ...]."""
+    b = _shot_plan(dur, shot_len, zlib.crc32(f"{idx}:{dur:.2f}".encode()))
+    if not b:
+        return []
+    W, H = fmt["width"], fmt["height"]
+    amp = fmt.get("punch_zoom", 0.09)
+    parts = []
+    for k in range(len(b) - 1):
+        a, e = b[k], b[k + 1]
+        L = e - a
+        base = 1.0 + amp * PUNCH_ZOOMS[k % len(PUNCH_ZOOMS)]
+        push = amp * 0.35
+        fx, fy = PUNCH_FOCUS[k % len(PUNCH_FOCUS)]
+        parts.append(
+            f"[0:v]trim=start={a:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
+            f"scale=w='trunc(iw*({base:.4f}+{push:.4f}*t/{L:.3f})/2)*2':h=-2:eval=frame,"
+            f"crop={W}:{H}:x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'[s{k}]")
+    n = len(parts)
+    parts.append("".join(f"[s{k}]" for k in range(n)) + f"concat=n={n}:v=1:a=0,format=yuv420p[o]")
+    tmp = Path(str(path) + ".punch.mp4")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-filter_complex", ";".join(parts),
+         "-map", "[o]", "-an", *ENC, str(tmp)])
+    os.replace(tmp, path)
+    return [(t, "tick") for t in b[1:-1]]
+
+
+def _visual_piece(vis, scene, i, dur, out, fmt, work, title):
+    """Visual clip + learned-style jump cuts. Returns the list of cuts inside the clip."""
+    _visual_raw(vis, scene, i, dur, out, fmt, work, title)
+    if config.STYLE_CUTS and fmt.get("shot_len"):
+        try:
+            return _punch(out, dur, fmt, work, i, fmt.get("hook_shot_len", fmt["shot_len"]) if i == 0 else fmt["shot_len"])
+        except Exception as e:  # noqa: BLE001
+            print(f"[style] jump cuts skipped for scene {i}: {str(e)[:400]}")
+    return []
+
+
 def _broll_plan(i, vis, seg_dur):
     if isinstance(vis, dict) and vis.get("type") == "stock":
         return "full"
@@ -169,6 +235,7 @@ def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title="
     """Builds the video-only clip for one scene (length = narration + pad + extra for the transition).
     Returns (clip_path, credit, cut_times) where cut_times are hard cuts inside the scene."""
     seg_dur = duration(audio) + fmt["pad"]
+    scene = dict(scene, _words=_scene_words(audio, scene["narration"], seg_dur - fmt["pad"]))
     total = seg_dur + extra
     seg = work / f"seg{i}.mp4"
     vis = scene.get("visual")
@@ -183,24 +250,24 @@ def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title="
         _broll_piece(clip, total, seg, fmt)
         return seg, credit, []
     if plan is None:
-        _visual_piece(vis, scene, i, total, seg, fmt, work, script_title)
-        return seg, None, []
+        cuts = _visual_piece(vis, scene, i, total, seg, fmt, work, script_title)
+        return seg, None, cuts
 
     db = max(1.6, round(seg_dur * config.BROLL_SHARE, 2))
     da = total - db
     pa, pb = work / f"seg{i}_a.mp4", work / f"seg{i}_b.mp4"
     if plan == "tail":      # animation, then cut to footage
-        _visual_piece(vis, scene, i, da, pa, fmt, work, script_title)
+        ca = _visual_piece(vis, scene, i, da, pa, fmt, work, script_title)
         _broll_piece(clip, db, pb, fmt)
-        order, cut = (pa, pb), da
+        order, cuts = (pa, pb), ca + [(da, "hit")]
     else:                   # footage, then cut to animation
         _broll_piece(clip, db, pb, fmt)
-        _visual_piece(vis, scene, i, da, pa, fmt, work, script_title)
-        order, cut = (pb, pa), db
+        ca = _visual_piece(vis, scene, i, da, pa, fmt, work, script_title)
+        order, cuts = (pb, pa), [(db, "hit")] + [(t + db, k) for t, k in ca]
     (work / f"cat{i}.txt").write_text("".join(f"file '{p.name}'\n" for p in order))
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"cat{i}.txt",
          "-c", "copy", seg.name], cwd=work)
-    return seg, credit, [cut]
+    return seg, credit, cuts
 
 
 # ---------------- captions (word-by-word highlight) ----------------
@@ -355,6 +422,9 @@ def _voice_track(audios, Ls, work):
 
 def assemble(script, audios, work: Path, fmt: dict):
     """Returns (final_video_path, credits list)."""
+    fmt = style.apply(fmt)
+    if fmt.get("style_from"):
+        print(f"[style] {fmt['name']}: shot {fmt.get('shot_len')}s (hook {fmt.get('hook_shot_len')}s), punch-in {fmt.get('punch_zoom')}, learned from {fmt['style_from']}")
     _STATE["n3d"] = 0
     scenes = script["scenes"]
     n = len(scenes)
@@ -370,7 +440,7 @@ def assemble(script, audios, work: Path, fmt: dict):
         Ls.append(L)
         acts.append(duration(seg))
         scene_words.append((cursor, _scene_words(audio, scene["narration"], adur)))
-        cuts_abs += [cursor + c for c in cuts]
+        cuts_abs += [(cursor + c, k) for c, k in cuts]
         cursor += L
         if credit:
             credits.append(credit)
@@ -395,7 +465,7 @@ def assemble(script, audios, work: Path, fmt: dict):
                 if T > 0:
                     ev.append((acc - T + T / 2 - 0.3, "whoosh" if i % 2 else "whoosh_r"))
                 acc += acts[i] - T
-            ev += [(t - 0.02, "hit") for t in cuts_abs]
+            ev += [(t - 0.02, k) for t, k in cuts_abs]
             sfx = music.make_sfx(total, ev, work / "sfx.wav")
         except Exception as e:  # noqa: BLE001
             print(f"[sfx] skipped: {e}")

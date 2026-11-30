@@ -147,12 +147,21 @@ def _hit(dur=0.45):
     return (low * 0.8 + nz) * 0.7
 
 
+def _tick(dur=0.09):
+    """Short soft 'pop' for punch-in cuts."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    pop = np.sin(2 * np.pi * (900 + 500 * np.exp(-t * 60)) * t) * np.exp(-t * 55)
+    nz = np.random.default_rng(5).standard_normal(n) * np.exp(-t * 120) * 0.25
+    return (pop * 0.6 + nz) * 0.55
+
+
 def make_sfx(total, events, path):
     """events: list of (time_seconds, 'whoosh' | 'whoosh_r' | 'hit'). Writes a stereo WAV."""
     n = int((total + 1.0) * SR)
     buf = np.zeros(n)
     w = _whoosh()
-    lib = {"whoosh": w, "whoosh_r": w[::-1], "hit": _hit()}
+    lib = {"whoosh": w, "whoosh_r": w[::-1], "hit": _hit(), "tick": _tick()}
     for t, kind in events:
         s = lib.get(kind)
         if s is None:

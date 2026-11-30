@@ -227,7 +227,7 @@ def t_blocks(c, sp, p):
     """A bar of tiles is cut with a knife, the halves slide and re-join shifted (the reference trick)."""
     W, H, u = c.W, c.H, c.u
     cols, rows = (4, 5) if c.portrait else (6, 4)
-    cx, cy = W / 2, H * 0.43
+    cx, cy = W / 2, H * (0.40 if c.portrait else 0.43)
     tw = min(W * 0.84 / (cols + 1), H * 0.50 / rows)
     cut = rows // 2
     gx0, gx1 = cx - cols * tw / 2, cx + cols * tw / 2
@@ -270,8 +270,8 @@ def t_flow(c, sp, p):
     steps = sp["steps"][:5]
     n = len(steps)
     if c.portrait:
-        pts = [(W / 2, lerp(H * 0.27, H * 0.73, i / max(n - 1, 1))) for i in range(n)]
-        nw, nh = W * 0.62, min(H * 0.105, (H * 0.46) / n)
+        pts = [(W / 2, lerp(H * 0.26, H * 0.57, i / max(n - 1, 1))) for i in range(n)]
+        nw, nh = W * 0.62, min(H * 0.095, (H * 0.30) / n)
     else:
         pts = [(lerp(W * 0.15, W * 0.85, i / max(n - 1, 1)), H * 0.5) for i in range(n)]
         nw, nh = min(W * 0.72 / n, W * 0.2), H * 0.26
@@ -315,8 +315,8 @@ def t_bars(c, sp, p):
     items = sp["items"][:5]
     n = len(items)
     vmax = max(i["value"] for i in items) or 1
-    base_y = H * 0.66
-    maxh = H * (0.40 if c.portrait else 0.42)
+    base_y = H * (0.56 if c.portrait else 0.66)
+    maxh = H * (0.30 if c.portrait else 0.42)
     areaw = W * 0.8
     bw = areaw / (n * 1.5)
     unit = sp.get("unit", "")
@@ -385,7 +385,7 @@ def t_orbit(c, sp, p):
 def t_wave(c, sp, p):
     """Moving waves (sound, light, signals, radio)."""
     W, H, u = c.W, c.H, c.u
-    ys = [H * 0.38, H * 0.52, H * 0.66] if not c.portrait else [H * 0.34, H * 0.5, H * 0.66]
+    ys = [H * 0.38, H * 0.52, H * 0.66] if not c.portrait else [H * 0.27, H * 0.40, H * 0.53]
     ks = [2.0, 3.0, 4.5]
     front = ease_io(prog(p, 0.04, 0.45))
     x0, x1 = W * 0.08, W * 0.92
@@ -479,7 +479,7 @@ def t_particles(c, sp, p):
     mode = sp["mode"]
     bw = W * 0.80 if c.portrait else W * 0.44
     bh = bw * (0.62 if c.portrait else 0.58)
-    cx, cy = W / 2, H * (0.50 if c.portrait else 0.55)
+    cx, cy = W / 2, H * (0.44 if c.portrait else 0.55)
     x0, x1, y0, y1 = cx - bw / 2, cx + bw / 2, cy - bh / 2, cy + bh / 2
     dx, dy = bw * 0.06, -bw * 0.045
     heat = prog(p, 0.1, 0.9) if mode == "heat" else 0.0
@@ -564,7 +564,7 @@ def t_layers(c, sp, p):
     cs = min(W * 0.92 / (cols + L * 0.55), H * 0.64 / (rows + L * 0.62))
     ox, oy = cs * 0.55, -cs * 0.62
     tw, th = cols * cs + (L - 1) * ox, rows * cs + (L - 1) * -oy
-    xs, ys = W / 2 - tw / 2, H * 0.57 - th / 2 + (L - 1) * -oy
+    xs, ys = W / 2 - tw / 2, H * (0.46 if c.portrait else 0.57) - th / 2 + (L - 1) * -oy
     scan = prog(p, 0.15, 0.92) * (cols + L)
     thresh = 0.2 + 0.5 * prog(p, 0.2, 0.85)
     g, d2x, d2y = cs * 0.07, cs * 0.2, cs * 0.15
@@ -599,7 +599,7 @@ def t_chip(c, sp, p):
     """Circuit board with a processor die; glowing pulses run along the copper traces."""
     W, H, u = c.W, c.H, c.u
     size = min(W * 0.78, H * (0.44 if c.portrait else 0.62))
-    cx, cy = W / 2, H * (0.52 if c.portrait else 0.55)
+    cx, cy = W / 2, H * (0.43 if c.portrait else 0.55)
     appear = ease_back(prog(p, 0.0, 0.18))
     c.tile(cx, cy + size * 0.03, size * appear, size * appear, (14, 60, 44), shadow=True)
     c.tile(cx, cy, size * appear, size * appear, (26, 112, 80), shadow=False)
@@ -662,13 +662,18 @@ def t_kinetic(c, sp, p):
     W, H, u = c.W, c.H, c.u
     words = sp["words"]
     n = len(words)
-    step = min(u * 0.2, H * 0.62 / n)
+    if c.portrait:                      # stay above the caption band (captions sit at ~70% of the height)
+        top, bot = H * 0.21, H * 0.62
+    else:
+        top, bot = H * 0.2, H * 0.74                  # captions start at ~84% of the height
+    step = min(u * 0.2, (bot - top) / n)
+    cy0 = (top + bot) / 2
     for i, w in enumerate(words):
         s0 = 0.06 + i * 0.6 / n
         a = ease_back(prog(p, s0, s0 + 0.14))
         if a <= 0.02:
             continue
-        y = H * 0.48 + (i - (n - 1) / 2) * step
+        y = cy0 + (i - (n - 1) / 2) * step
         size = min(u * 0.14, step * 0.8) * a
         f = font(size * S, w)
         tw = min(c.d.textlength(w, font=f) / S, W * 0.88)
@@ -684,7 +689,13 @@ def t_kinetic(c, sp, p):
             c.text(W / 2 + (1 - a) * u * 0.1, y, w, size, maxw=W * 0.88, maxlines=1)
 
 
-TEMPLATES = {"blocks": t_blocks, "flow": t_flow, "bars": t_bars, "orbit": t_orbit,
+def t_story(c, sp, p):
+    """Library objects acting out the narration (see scene_engine.py)."""
+    import scene_engine
+    scene_engine.draw(c, sp["prep"], c.t, S)
+
+
+TEMPLATES = {"story": t_story, "blocks": t_blocks, "flow": t_flow, "bars": t_bars, "orbit": t_orbit,
              "wave": t_wave, "counter": t_counter, "cycle": t_cycle,
              "particles": t_particles, "layers": t_layers, "chip": t_chip, "kinetic": t_kinetic}
 TYPES_HELP = "blocks, flow, bars, orbit, wave, counter, cycle, particles, layers, chip, kinetic"
@@ -699,7 +710,9 @@ def normalize(vis, scene):
     """Make whatever the LLM returned safe to draw (never raises)."""
     vis = vis if isinstance(vis, dict) else {}
     t = str(vis.get("type", "")).lower()
-    if t not in TEMPLATES:
+    if t == "story" and vis.get("prep"):
+        return {"type": "story", "prep": vis["prep"], "text": "", "unit": "", "label": "", "center": ""}
+    if t not in TEMPLATES or t == "story":
         t = "flow"
     sp = {"type": t, "text": str(vis.get("text") or "")[:60],
           "unit": str(vis.get("unit") or "")[:12], "label": str(vis.get("label") or "")[:60],

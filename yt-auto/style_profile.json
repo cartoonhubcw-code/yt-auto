@@ -1,0 +1,159 @@
+{
+ "profiles": {
+  "chocolate_trick": {
+   "format": "vertical",
+   "duration": 19.7,
+   "cuts": 3,
+   "cuts_per_min": 9.1,
+   "shot_len_mean": 4.93,
+   "shot_len_median": 5.37,
+   "shot_len_min": 0.93,
+   "hook_shot_len_median": 5.37,
+   "colour": {
+    "brightness": 0.373,
+    "saturation": 0.359,
+    "contrast": 0.243,
+    "dark_share": 0.429
+   },
+   "palette": [
+    {
+     "rgb": [
+      42,
+      30,
+      30
+     ],
+     "share": 0.407
+    },
+    {
+     "rgb": [
+      137,
+      175,
+      227
+     ],
+     "share": 0.369
+    },
+    {
+     "rgb": [
+      66,
+      61,
+      69
+     ],
+     "share": 0.153
+    },
+    {
+     "rgb": [
+      140,
+      111,
+      52
+     ],
+     "share": 0.042
+    },
+    {
+     "rgb": [
+      98,
+      121,
+      164
+     ],
+     "share": 0.03
+    }
+   ],
+   "motion": {
+    "energy": 0.2932,
+    "burstiness": 0.809
+   },
+   "caption": {
+    "yellow_highlight": false,
+    "yellow_frame_share": 0.0
+   },
+   "loudness_lufs": -14.9,
+   "style": {
+    "shot_len": 5.0,
+    "hook_shot_len": 5.0,
+    "zoom": 0.13,
+    "transition": 0.3,
+    "studio": true,
+    "caption_highlight": false,
+    "caption_y": null,
+    "music_volume": 0.4
+   }
+  },
+  "usb_explainer": {
+   "format": "vertical",
+   "duration": 81.0,
+   "cuts": 19,
+   "cuts_per_min": 14.1,
+   "shot_len_mean": 4.05,
+   "shot_len_median": 4.93,
+   "shot_len_min": 0.87,
+   "hook_shot_len_median": 2.2,
+   "colour": {
+    "brightness": 0.239,
+    "saturation": 0.28,
+    "contrast": 0.207,
+    "dark_share": 0.488
+   },
+   "palette": [
+    {
+     "rgb": [
+      11,
+      15,
+      16
+     ],
+     "share": 0.42
+    },
+    {
+     "rgb": [
+      56,
+      58,
+      55
+     ],
+     "share": 0.23
+    },
+    {
+     "rgb": [
+      94,
+      94,
+      86
+     ],
+     "share": 0.227
+    },
+    {
+     "rgb": [
+      137,
+      143,
+      131
+     ],
+     "share": 0.078
+    },
+    {
+     "rgb": [
+      210,
+      212,
+      175
+     ],
+     "share": 0.046
+    }
+   ],
+   "motion": {
+    "energy": 0.0898,
+    "burstiness": 1.18
+   },
+   "caption": {
+    "yellow_highlight": true,
+    "yellow_frame_share": 0.404,
+    "caption_y": 0.716
+   },
+   "loudness_lufs": -15.4,
+   "style": {
+    "shot_len": 4.93,
+    "hook_shot_len": 2.2,
+    "zoom": 0.077,
+    "transition": 0.3,
+    "studio": true,
+    "caption_highlight": true,
+    "caption_y": 0.716,
+    "music_volume": 0.4
+   }
+  }
+ }
+}

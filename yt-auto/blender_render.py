@@ -57,14 +57,12 @@ def render_scene(vis, scene, duration, audio, out_path, W, H, fps, pad, theme, w
 
     fc = (f"[0:v]scale={W}:{H}:flags=lanczos,fps={fps}[v];"
           f"[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[p];"
-          f"[v][p]overlay=0:0:format=auto,fade=t=in:st=0:d=0.2,format=yuv420p[o]")
+          f"[v][p]overlay=0:0:format=auto,format=yuv420p[o]")
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(RENDER_FPS),
          "-i", str(frames_dir / "f_%04d.png"), "-loop", "1", "-framerate", str(fps), "-i", str(pill),
-         "-i", str(audio), "-filter_complex", fc, "-map", "[o]", "-map", "2:a:0",
-         "-af", f"apad=pad_dur={pad}", "-t", f"{duration:.3f}",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-         "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k", str(out_path)],
+         "-filter_complex", fc, "-map", "[o]", "-t", f"{duration:.3f}",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-r", str(fps), str(out_path)],
         check=True, capture_output=True, text=True)
     shutil.rmtree(frames_dir, ignore_errors=True)
     return out_path
