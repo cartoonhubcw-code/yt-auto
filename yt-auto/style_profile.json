@@ -154,6 +154,26 @@
     "caption_y": 0.716,
     "music_volume": 0.4
    }
+  },
+  "trend_K0GrnKmyQbM": {
+   "format": "vertical",
+   "source": "gemini",
+   "style": {
+    "shot_len": 6.0,
+    "hook_shot_len": 5.0,
+    "zoom": 0.05,
+    "transition": 0.15,
+    "studio": true,
+    "caption_highlight": false,
+    "caption_y": null
+   },
+   "visual_types": [
+    "3D render",
+    "particle effects",
+    "digital HUD overlay"
+   ],
+   "notes": "The video features high-quality 3D cinematic renders that visually illustrate the historical evolution of anchor design. Smooth cuts combined with realistic physics simulations and subtle tech overlays provide an engaging, documentary-style aesthetic.",
+   "learned": "2026-12-01"
   }
  }
 }
