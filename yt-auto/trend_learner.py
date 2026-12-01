@@ -22,7 +22,7 @@ import llm
 
 PROFILE = Path(__file__).with_name("style_profile.json")
 KEEP = 6                 # rolling number of learned trend profiles
-PICK = 3                 # Shorts analysed per run
+PICK = 1                 # Shorts analysed per run (video input is heavy on the free Gemini limits)
 DAYS = 14
 YT = "https://www.googleapis.com/youtube/v3"
 
@@ -85,8 +85,14 @@ def analyse(video_id):
             {"file_data": {"file_uri": f"https://www.youtube.com/watch?v={video_id}"}},
             {"text": PROMPT}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
-        r = requests.post(f"{llm.GEMINI_BASE}/models/{model}:generateContent", json=body, timeout=240,
-                          headers={"x-goog-api-key": key})
+        import time
+        for wait in (0, 25, 60):                            # busy / free-tier limit: wait and retry
+            if wait:
+                time.sleep(wait)
+            r = requests.post(f"{llm.GEMINI_BASE}/models/{model}:generateContent", json=body, timeout=240,
+                              headers={"x-goog-api-key": key})
+            if r.status_code not in (429, 500, 503):
+                break
         if r.status_code == 200:
             try:
                 return llm._clean_json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
