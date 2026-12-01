@@ -31,6 +31,7 @@ ACTIONS = {  # name: default duration (s)
 TRANSIENT = ("pulse", "shake", "highlight")
 MAX_OBJECTS, MAX_ACTIONS = 7, 14
 BOOST = 1.3
+BOOST_PORTRAIT = 1.7          # the vertical picture area is narrow, so objects are drawn larger
 _LIB = {}
 _SPRITES = {}
 
@@ -145,21 +146,27 @@ def story_prompt():
     ex = lib["examples"][-5:]
     seen = "".join(f'\n    - "{e["idea"]}": {", ".join(e["objects"])} ({e["motion"]})' for e in ex)
     return f"""- "story": a storyboard that SHOWS the real subject of the scene with simple flat 2D pictures and builds up
-  while it is spoken (e.g. "why does an apple fall?": a tree, an apple on it, the ground; the apple falls on the word
-  "falls"; a gravity arrow grows on the word "pulls"). Format:
+  while it is spoken. Example for "why does an apple fall?": a tree, an apple on it, a gravity arrow, the ground;
+  the apple falls on the word "falls"; the arrow grows on the word "pulls". Format:
   {{"objects":[{{"id":"a","obj":"apple","x":0.5,"y":0.3,"w":0.18,"label":"Apple"}}],
    "actions":[{{"id":"a","do":"fall","word":"falls","to":[0.5,0.85]}}]}}
-  Rules:
-  * 2-6 objects, 3-10 actions. x,y are 0..1 inside the picture area (0,0 top-left, 1,1 bottom-right; ground at y~0.85).
-    "w" is the object's width as a fraction of the picture area width (0.1-0.5; use w=1,h=0.2 for wide ground/floor).
-    Draw objects in back-to-front order. Keep objects apart so they do not overlap each other.
-  * "obj": use these library objects when they fit: {names}. If you need something else, use a short lowercase_snake
-    name anyway (it will be drawn automatically; keep it a simple concrete thing).
-  * "do" is one of: appear, fade, move (with "to":[x,y]), fall (with "to":[x,y]), rise, grow, shrink, spin, pulse, shake,
-    highlight, orbit (with "around":"<object id>"). Every object must have an "appear" action (or it is visible from the start).
-  * "word": EXACTLY one word that appears in that scene's narration. The action happens at the moment that word is spoken,
-    so choose the word that matches the action, and list actions in the order the words are spoken.
-  * The story must match what the narration says, step by step. Do not show anything the narration does not mention.
+  Rules (important):
+  * Show the actual things the narration talks about, as a small diagram with 3-5 pictures that relate to each other
+    (source -> arrow/wave -> receiver, cause -> effect, before -> after). Never one lonely picture.
+  * "obj" must be EXACTLY the thing you mean. NEVER substitute a different object because it is in the list
+    (wrong: battery used for a microphone, water_drop used for a sound wave, bolt used for "physics").
+    If the exact thing is not in the list, write its true name in lowercase_snake (e.g. "noise_cancelling_headphones");
+    it will be drawn automatically within minutes. The label must be the same thing as obj.
+  * Library objects you can use ONLY when they are exactly right: {names}.
+    Waves: sine_wave (blue), sine_wave_red (the opposite wave), flat_line (a cancelled wave). Combine them with
+    plus, minus and arrow_right to explain ideas. Do not use "ground" unless something falls onto it.
+  * x,y are 0..1 inside the picture area (0,0 top-left, 1,1 bottom-right). "w" is the object's width as a fraction
+    of the picture width (0.15-0.4). Keep objects apart in a clear left-to-right or top-to-bottom flow; do not overlap.
+  * "do": appear, fade, move (with "to":[x,y]), fall (with "to":[x,y]), rise, grow, shrink, spin, pulse, shake,
+    highlight, orbit (with "around":"<object id>"). Every object needs an "appear" action. The FIRST object must appear
+    on one of the first three words of the scene.
+  * "word": EXACTLY one word that appears in that scene's narration; the action happens when that word is spoken.
+    List actions in the order the words are spoken. Show nothing the narration does not mention.
   * Still include "visual" as a backup.{(chr(10) + '  Staging used by currently trending Shorts (for inspiration only):' + seen) if seen else ''}"""
 
 
@@ -207,6 +214,33 @@ def _photo(entry, w, h):
     return out
 
 
+_TIGHT = {}
+
+
+def _tight(name):
+    """The object's picture cropped to its visible part (so a thin wave is wide-and-flat, a microphone tall)."""
+    if name not in _TIGHT:
+        base = shapes.render(library()["objects"][name]["recipe"], 512)
+        bb = base.getchannel("A").getbbox()
+        if bb:
+            m = 6
+            bb = (max(0, bb[0] - m), max(0, bb[1] - m), min(512, bb[2] + m), min(512, bb[3] + m))
+            base = base.crop(bb)
+        _TIGHT[name] = base
+    return _TIGHT[name]
+
+
+def aspect(name):
+    """height / width of the object as drawn."""
+    try:
+        if name and library()["objects"][name].get("recipe"):
+            im = _tight(name)
+            return min(max(im.height / im.width, 0.25), 3.0)
+    except Exception:  # noqa: BLE001
+        pass
+    return 1.0 if name else 0.6
+
+
 def sprite(name, label, w, h):
     """RGBA picture of the object at w x h pixels (cached)."""
     key = (name, label if name is None else "", w, h)
@@ -217,8 +251,7 @@ def sprite(name, label, w, h):
         entry = library()["objects"][name]
         if entry.get("recipe"):
             try:
-                base = shapes.render(entry["recipe"], 512)
-                im = base.resize((w, h), Image.LANCZOS)
+                im = _tight(name).resize((w, h), Image.LANCZOS)
             except Exception as e:  # noqa: BLE001
                 log("bad recipe", name, e)
         if im is None:
@@ -250,18 +283,60 @@ def _find_word(words, target, start_idx):
     return None
 
 
+def _declutter(objs, portrait):
+    """Pushes overlapping objects apart (initial positions) and shrinks them a little if there is no room."""
+    R = 1.27 if portrait else 2.26                              # stage width / stage height
+    items = [o for o in objs if o["w"] < 0.9]
+    boost = BOOST_PORTRAIT if portrait else BOOST
+
+    def size(o):
+        w = max(o["w"] * boost, 0.17) if o["name"] is None else o["w"] * boost
+        h = (o["h"] if o["h"] else w * R * aspect(o["name"])) + (0.13 if o["label"] else 0.0)
+        return w, min(h, 1.0)
+
+    for shrink_round in range(4):
+        for _ in range(150):
+            moved = False
+            for i, a in enumerate(items):
+                for b in items[i + 1:]:
+                    (wa, ha), (wb, hb) = size(a), size(b)
+                    dx, dy = b["x"] - a["x"], b["y"] - a["y"]
+                    ox, oy = (wa + wb) / 2 * 0.98 - abs(dx), (ha + hb) / 2 * 0.98 - abs(dy)
+                    if ox > 0 and oy > 0:
+                        moved = True
+                        if ox < oy:
+                            d = ox / 2 + 0.002
+                            a["x"] -= d * (1 if dx >= 0 else -1)
+                            b["x"] += d * (1 if dx >= 0 else -1)
+                        else:
+                            d = oy / 2 + 0.002
+                            a["y"] -= d * (1 if dy >= 0 else -1)
+                            b["y"] += d * (1 if dy >= 0 else -1)
+                        for o in (a, b):
+                            w, h = size(o)
+                            o["x"] = min(max(o["x"], w / 2), 1 - w / 2)
+                            o["y"] = min(max(o["y"], h / 2), 1 - h / 2)
+            if not moved:
+                return
+        for o in items:                                            # still crowded: make everything a bit smaller
+            o["w"] *= 0.9
+
+
 def prepare(story, words, duration, portrait, scene_id=0):
     """Validates a storyboard and turns trigger words into times. Returns a prepared dict or None."""
     try:
         if not isinstance(story, dict):
             return None
         objs, ids, missing = [], {}, []
+        has_fall = any(str(x.get("do", "")).lower() == "fall" for x in (story.get("actions") or []) if isinstance(x, dict))
         for o in (story.get("objects") or [])[:MAX_OBJECTS]:
             oid = str(o.get("id") or f"o{len(objs)}")
             raw = str(o.get("obj") or "")
             if not raw or oid in ids:
                 continue
             name = resolve(raw)
+            if name == "ground" and not has_fall:                  # a floor with nothing falling onto it means nothing
+                continue
             if name is None:
                 missing.append(_norm_name(raw))
             label = str(o.get("label") or "")[:18]
@@ -314,12 +389,19 @@ def prepare(story, words, duration, portrait, scene_id=0):
                              dur=min(max(float(a.get("dur") or ACTIONS[do]), 0.2), 99.0),
                              by=float(a.get("by") or 0) or None))
             log(f"scene {scene_id}: {do}({oid}) on {a.get('word')!r} at {t:.2f}s")
+        # a scene must never start empty: the first object appears within the first moments
+        appears = [x["t"] for x in acts if x["do"] == "appear"]
+        if appears and min(appears) > 0.8 and objs:
+            acts = [x for x in acts if not (x["obj"] == 0 and x["do"] == "appear")]
+            acts.append(dict(obj=0, do="appear", t=0.3, to=None, around=None, dur=ACTIONS["appear"], by=None))
+            log(f"scene {scene_id}: first object shown at 0.3 s (scene must not start empty)")
         for a in acts:
             objs[a["obj"]]["acts"].append(a)
             if a["do"] == "appear":
                 objs[a["obj"]]["appear"] = True
         for o in objs:
             o["acts"].sort(key=lambda a: a["t"])
+        _declutter(objs, portrait)
         return dict(objs=objs, portrait=bool(portrait), duration=duration)
     except Exception as e:  # noqa: BLE001
         log(f"scene {scene_id}: storyboard rejected ({e})")
@@ -394,8 +476,8 @@ def _state_of(o, now, others):
     if s["orbit"] and others is not None:
         j, _, t0, a0 = s["orbit"]
         cx, cy = others(j, now)
-        rx = (others.w(j) + others.w(o["i"])) * 0.5 * 1.45            # clear of the centre object
-        ry = min(rx * others.ratio * 0.6, 0.36)
+        rx = (others.w(j) + others.w(o["i"])) * 0.5 * 1.7             # clear of the centre object
+        ry = min(rx * others.ratio * 0.75, 0.42)
         ang = a0 + (now - t0) * 2 * math.pi / 3.2
         s["x"] = cx + rx * math.cos(ang)
         s["y"] = cy + ry * math.sin(ang)
@@ -413,7 +495,7 @@ def draw(c, prep, now, S):
 
     def eff_w(i):
         o = objs[i]
-        ow = o["w"] if o["w"] >= 0.9 else o["w"] * BOOST     # fill the picture area (not the wide ground)
+        ow = o["w"] if o["w"] >= 0.9 else o["w"] * (BOOST_PORTRAIT if portrait else BOOST)   # (not the wide ground)
         if o["name"] is None:
             ow = max(ow, 0.17)
         if i in centres:                                      # an orbited object must leave room to orbit
@@ -439,9 +521,10 @@ def draw(c, prep, now, S):
         if st["alpha"] <= 0.01:
             continue
         ow = eff_w(i)
-        w_px = max(8, int(ow * SW * st["sc"]))
-        h_px = max(8, int((o["h"] * SH if o["h"] else ow * SW * (0.6 if o["name"] is None else 1)) * st["sc"]))
-        w_px, h_px = min(w_px, int(SW * 1.05)), min(h_px, int(SH * 1.05))
+        w_f = ow * SW * st["sc"]
+        h_f = (o["h"] * SH * st["sc"]) if o["h"] else w_f * aspect(o["name"])
+        k = min(1.0, 0.62 * SH / max(h_f, 1.0), 1.05 * SW / max(w_f, 1.0)) if not o["h"] else 1.0   # tall things fit the stage
+        w_px, h_px = max(8, int(w_f * k)), max(8, int(h_f * k))
         base = sprite(o["name"], o["label"], int(w_px * S), int(h_px * S))
         bb = base.getchannel("A").getbbox() or (0, 0, base.width, base.height)
         bot = (bb[3] - base.height / 2) / S                  # visible bottom of the picture, relative to centre
