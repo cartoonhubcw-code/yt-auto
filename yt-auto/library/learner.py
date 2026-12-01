@@ -27,7 +27,7 @@ BASE = "https://generativelanguage.googleapis.com/v1beta"
 YT = "https://www.googleapis.com/youtube/v3"
 NICHE = os.environ.get("LIB_NICHE", "science and technology")
 MAX_NEW = int(os.environ.get("LIB_MAX_NEW", "8"))
-PICK, DAYS, MAX_OBJECTS, MAX_EXAMPLES, TRIES = 3, 14, 300, 40, 3
+PICK, DAYS, MAX_OBJECTS, MAX_EXAMPLES, TRIES = 2, 14, 300, 40, 3
 ACTIONS = ["appear", "fall", "rise", "move", "grow", "shrink", "pulse", "shake", "spin", "orbit", "fade", "highlight"]
 
 WATCH = """Watch this YouTube Short. Ignore its topic and subject matter. List how it SHOWS ideas on screen with
