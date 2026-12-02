@@ -225,6 +225,10 @@ def _photo(entry, w, h):
         if not path.exists():
             import requests
             path.parent.mkdir(exist_ok=True)
+            from urllib.parse import urlparse
+            u = urlparse(str(ph["url"]))
+            if u.scheme != "https" or not (u.hostname or "").endswith("pexels.com"):
+                raise ValueError("photo link is not a Pexels https link")
             path.write_bytes(requests.get(ph["url"], timeout=40).content)
         im = Image.open(path).convert("RGB")
     except Exception as e:  # noqa: BLE001

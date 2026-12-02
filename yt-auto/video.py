@@ -96,6 +96,8 @@ def fetch_pexels_clip(keyword: str, out_path: str, used_ids: set, fmt: dict):
         if not files:
             return None, None
         f = min(files, key=lambda x: abs(x["width"] - fmt["width"]))
+        if not str(f["link"]).startswith("https://"):
+            return None, None
         with requests.get(f["link"], stream=True, timeout=120) as dl:
             dl.raise_for_status()
             with open(out_path, "wb") as fh:

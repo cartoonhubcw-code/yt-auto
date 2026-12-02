@@ -12,4 +12,4 @@ def telegram(msg: str):
         requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
                       data={"chat_id": chat, "text": msg[:3500]}, timeout=20)
     except Exception as e:  # noqa: BLE001
-        print(f"[notify] telegram failed: {e}")
+        print(f"[notify] telegram failed: {str(e).replace(tok, '***')}")
