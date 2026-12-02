@@ -6,5 +6,16 @@
  "transparent_layer": 1,
  "sponge": 1,
  "grid_paper": 1,
- "winter_glove": 1
+ "winter_glove": 1,
+ "hatchback": 1,
+ "muscle_car": 1,
+ "turbocharger": 3,
+ "oxygen": 1,
+ "exhaust_gas": 1,
+ "fan": 1,
+ "turbine": 1,
+ "compressor_fan": 1,
+ "air": 1,
+ "suitcase": 1,
+ "fire": 1
 }
