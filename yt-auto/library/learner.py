@@ -140,13 +140,13 @@ TITLES = {}
 def trending(key):
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     r = requests.get(f"{YT}/search", timeout=40, params=dict(part="id", type="video", videoDuration="short",
-                     order="viewCount", maxResults=30, q=NICHE, publishedAfter=since, key=key))
+                     order="viewCount", maxResults=30, q=NICHE, publishedAfter=since), headers={"x-goog-api-key": key})
     r.raise_for_status()
     ids = [i["id"]["videoId"] for i in r.json().get("items", [])]
     if not ids:
         return []
     r = requests.get(f"{YT}/videos", timeout=40, params=dict(part="contentDetails,statistics,snippet",
-                     id=",".join(ids), key=key))
+                     id=",".join(ids)), headers={"x-goog-api-key": key})
     r.raise_for_status()
     now, scored = dt.datetime.now(dt.timezone.utc), []
     for v in r.json().get("items", []):
