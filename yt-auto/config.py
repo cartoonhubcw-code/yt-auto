@@ -92,4 +92,7 @@ SHORT_TAGS = ["shorts", "howitworks", "cars", "gaming"]
 # Storyboard visuals: library objects (apple, tree, ...) acting out the narration, synced to the spoken words
 STORY_VISUALS = True
 ON_DEMAND_LIBRARY = True      # a missing object activates the library bot during the video run
-ON_DEMAND_BUDGET_S = 300       # max seconds the video run waits for it (the library bot keeps trying afterwards)
+ON_DEMAND_BUDGET_S = 150       # TOTAL seconds a whole video run may spend drawing missing objects (the nightly library bot does the rest)
+ON_DEMAND_MAX = 4              # at most this many missing objects are drawn during one video run
+# short search phrases for trending Shorts (a long sentence finds nothing)
+TREND_QUERIES = ["cars explained", "gaming explained", "how it works", "blender 3d"]
