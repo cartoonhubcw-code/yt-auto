@@ -62,12 +62,37 @@ def _norm_name(n):
     return re.sub(r"[^a-z0-9]+", "_", str(n).lower()).strip("_")[:30]
 
 
+# Gemini often uses another word for something the library already has
+ALIASES = {
+    "turbocharger": "turbo", "turbine": "turbo", "supercharger": "turbo", "compressor": "turbo", "turbo_charger": "turbo",
+    "hatchback": "car", "sedan": "car", "suv": "car", "muscle_car": "car", "sports_car": "car", "race_car": "car",
+    "vehicle": "car", "automobile": "car", "supercar": "car", "f1_car": "car", "truck": "car",
+    "tire": "tyre", "wheel": "tyre", "tires": "tyre", "tyres": "tyre",
+    "fire": "flame", "fireball": "flame", "explosion": "flame", "combustion": "flame",
+    "fan": "cpu_fan", "propeller": "cpu_fan", "compressor_fan": "cpu_fan", "cooling_fan": "cpu_fan",
+    "graphics_card": "gpu", "video_card": "gpu", "gamepad": "controller", "game_controller": "controller", "joystick": "controller",
+    "pc": "monitor", "screen": "monitor", "display": "monitor", "tv": "monitor", "computer_screen": "monitor",
+    "wifi_router": "router", "modem": "router", "game_server": "server", "data_center": "server", "database": "server",
+    "headset": "headphones", "earphones": "headphones", "earbuds": "headphones",
+    "usb": "usb_cable", "cable": "usb_cable", "wire": "usb_cable", "plug": "charger", "adapter": "charger",
+    "hard_drive": "ssd", "hdd": "ssd", "storage": "ssd", "memory": "ram", "processor": "chip", "cpu": "chip",
+    "3d_model": "cube_3d", "cube": "cube_3d", "mesh": "wireframe_sphere", "wireframe": "wireframe_sphere", "pixels": "pixel_grid",
+    "target": "crosshair", "aim": "crosshair", "speedometer_gauge": "speedometer", "gauge": "speedometer",
+    "road_surface": "road", "highway": "road", "street": "road", "smoke": "cloud", "exhaust_gas": "cloud", "exhaust": "cloud",
+    "air": "cloud", "oxygen": "cloud", "gas": "cloud", "steering": "steering_wheel", "brake": "brake_disc",
+    "drone_quadcopter": "drone", "quadcopter": "drone", "vr": "vr_headset", "vr_goggles": "vr_headset",
+    "signal": "signal_bars", "network": "signal_bars", "internet": "wifi", "lag": "clock", "delay": "clock", "timer": "clock",
+}
+
+
 def resolve(name):
-    """(library name or None). Exact, then a very close spelling (apples -> apple)."""
+    """(library name or None). Exact, a known synonym, then a very close spelling (apples -> apple)."""
     objs = library()["objects"]
     n = _norm_name(name)
     if n in objs:
         return n
+    if n in ALIASES and ALIASES[n] in objs:
+        return ALIASES[n]
     if n.endswith("s") and n[:-1] in objs:
         return n[:-1]
     m = difflib.get_close_matches(n, list(objs), n=1, cutoff=0.86)
@@ -92,6 +117,10 @@ _FETCHED = set()
 _TRIGGERED = []
 
 
+_OD_SPENT = [0.0]          # seconds already spent on on-demand drawing in this run
+_OD_COUNT = [0]
+
+
 def ensure_objects(missing, scene_id=0):
     """An object is missing while the video is being made -> activate the library bot right now and keep it
     trying until it has the object. Returns the names that are STILL missing (shown as badges meanwhile).
@@ -101,19 +130,26 @@ def ensure_objects(missing, scene_id=0):
     try:
         import config
         on = getattr(config, "ON_DEMAND_LIBRARY", True)
-        budget = getattr(config, "ON_DEMAND_BUDGET_S", 300)
+        budget = getattr(config, "ON_DEMAND_BUDGET_S", 150)
+        cap = getattr(config, "ON_DEMAND_MAX", 4)
     except Exception:  # noqa: BLE001
-        on, budget = True, 300
+        on, budget, cap = True, 150, 4
     missing = [m for m in dict.fromkeys(missing) if m]
     if not missing:
         return []
     still = [m for m in missing if m not in _FETCHED]
-    if on and still and _keys_have():
+    left_s = budget - _OD_SPENT[0]
+    room = max(0, cap - _OD_COUNT[0])
+    if on and still and _keys_have() and left_s > 20 and room > 0:
+        still = still[:room]
         _FETCHED.update(still)
-        log(f"scene {scene_id}: missing {still} -> activating the library bot")
+        _OD_COUNT[0] += len(still)
+        log(f"scene {scene_id}: missing {still} -> activating the library bot ({int(left_s)} s left of this run's budget)")
+        import time as _t
+        _t0 = _t.time()
         try:
             import learner
-            got = learner.fetch(still, rounds=3, budget_s=budget)
+            got = learner.fetch(still, rounds=2, budget_s=left_s, patient=False)
             if got:
                 _LIB.clear()
                 _SPRITES.clear()
@@ -121,6 +157,9 @@ def ensure_objects(missing, scene_id=0):
                 _GLOWS.clear()
         except Exception as e:  # noqa: BLE001
             log("library bot (on demand) failed:", e)
+        _OD_SPENT[0] += _t.time() - _t0
+    elif on and still:
+        log(f"scene {scene_id}: {still} queued for the nightly library bot (this run's drawing budget is used up)")
     left = [m for m in missing if resolve(m) is None]
     if left:
         record_missing(left)
@@ -142,14 +181,18 @@ def trigger_library_bot(names):
         return
     _TRIGGERED.extend(new)
     try:
-        r = subprocess.run(["gh", "workflow", "run", "library-bot.yml", "-f", f"objects={','.join(new)}"],
-                           capture_output=True, text=True, timeout=60)
+        r = None
+        for wf in ("library.yml", "library-bot.yml", "library-bot"):      # the file name differs between repos
+            r = subprocess.run(["gh", "workflow", "run", wf, "-f", f"objects={','.join(new)}"],
+                               capture_output=True, text=True, timeout=60)
+            if r.returncode == 0:
+                break
         log("library bot started for", new) if r.returncode == 0 else log("could not start library bot:", r.stderr[:150])
     except Exception as e:  # noqa: BLE001
         log("could not start library bot:", e)
 
 
-def object_names(limit=120):
+def object_names(limit=400):
     return ", ".join(sorted(library()["objects"])[:limit])
 
 
