@@ -478,7 +478,7 @@ def assemble(script, audios, work: Path, fmt: dict):
     return work / "final.mp4", sorted(set(credits))
 
 
-def make_thumbnail(video: Path, title: str, out_path: Path, fmt: dict):
+def _frame_thumbnail(video: Path, title: str, out_path: Path, fmt: dict):
     W, H = fmt["width"], fmt["height"]
     frame = out_path.with_suffix(".frame.jpg")
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.5", "-i", str(video),
@@ -495,3 +495,68 @@ def make_thumbnail(video: Path, title: str, out_path: Path, fmt: dict):
                      stroke_width=5, stroke_fill="black", spacing=10)
     img.save(out_path, quality=88)
     return out_path
+
+
+def _thumb_object(script):
+    """First library object that the storyboards use (the main subject of the video)."""
+    try:
+        import scene_engine
+        names = []
+        for sc in (script or {}).get("scenes", []):
+            for o in ((sc.get("story") or {}).get("objects") or []):
+                n = scene_engine.resolve(str(o.get("obj") or ""))
+                if n and n not in ("ground", "arrow_down", "plus", "minus", "arrow_right") and n not in names:
+                    names.append(n)
+        return names[:2]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def make_thumbnail(video: Path, title: str, out_path: Path, fmt: dict, script=None):
+    """A clean designed thumbnail (no caption leftovers): gradient background, big bold title, the main object with a glow.
+    Falls back to a plain video frame if anything goes wrong."""
+    try:
+        import numpy as np
+        import scene_engine
+        W, H = 1280, 720
+        y = np.linspace(0, 1, H)[:, None, None]
+        x = np.linspace(0, 1, W)[None, :, None]
+        c0, c1 = np.array([8, 14, 40]), np.array([70, 24, 120])
+        arr = c0 + (c1 - c0) * (0.55 * y + 0.45 * x)
+        glow = np.exp(-(((x - 0.76) * 1.3) ** 2 + ((y - 0.5) * 1.8) ** 2) * 6)
+        arr = np.clip(arr + glow * np.array([30, 90, 160]), 0, 255)
+        img = Image.fromarray(arr.astype("uint8")).convert("RGBA")
+        names = _thumb_object(script)
+        if not names:
+            raise RuntimeError("no object")
+        for k, n in enumerate(names[:2]):
+            im = scene_engine._tight(n)
+            maxw = int(W * (0.36 if k == 0 else 0.17))
+            maxh = int(H * (0.60 if k == 0 else 0.30))
+            sc_ = min(maxw / im.width, maxh / im.height)
+            ww, hh = int(im.width * sc_), int(im.height * sc_)
+            sp = im.resize((ww, hh), Image.LANCZOS)
+            g, pad = scene_engine._glow_of(("thumb", n, ww, hh), sp)
+            cx, cy = (int(W * 0.76), int(H * 0.46)) if k == 0 else (int(W * 0.90), int(H * 0.84))
+            cx, cy = min(cx, W - ww // 2 - 12), min(cy, H - hh // 2 - 12)
+            img.alpha_composite(g, (max(0, cx - g.width // 2), max(0, cy - g.height // 2)))
+            img.alpha_composite(sp, (cx - ww // 2, cy - hh // 2))
+        d = ImageDraw.Draw(img)
+        words = title.upper().replace("?", "").replace(":", "").split()
+        stop = {"HOW", "DOES", "WHY", "DO", "THE", "A", "AN", "IN", "OF", "IS", "ARE", "TO", "WHAT", "REALLY", "ACTUALLY", "YOUR"}
+        key = [w for w in words if w not in stop] or words
+        text = " ".join(key[:4])
+        lines = textwrap.wrap(text, 12, break_long_words=False)[:3]
+        size = 150 if len(lines) <= 2 else 118
+        while size > 40 and max(d.textlength(l, font=font(size)) for l in lines) > W * 0.56:
+            size -= 6                                              # long words shrink instead of running off the picture
+        f = font(size)
+        y0 = H // 2 - int(len(lines) * size * 0.58)
+        for i, ln in enumerate(lines):
+            col = (255, 221, 51) if i == len(lines) - 1 else (255, 255, 255)
+            d.text((54, y0 + i * int(size * 1.12)), ln, font=f, fill=col, stroke_width=8, stroke_fill=(10, 10, 30))
+        img.convert("RGB").save(out_path, quality=90)
+        return out_path
+    except Exception as e:  # noqa: BLE001
+        print(f"[thumbnail] designed version failed ({e}); using a video frame")
+        return _frame_thumbnail(video, title, out_path, fmt)

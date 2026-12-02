@@ -1,4 +1,5 @@
 import os
+import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -39,15 +40,46 @@ def next_publish_time(hour=None, minute=None) -> str:
     return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def upload(video: Path, thumb, title, description, tags, short=False):
+def random_publish_time(window, avoid=None) -> str:
+    """A random moment inside the daily window ((h,m),(h,m)) in the channel's time zone, at least 65 minutes from now
+    (YouTube needs a future time) and at least MIN_GAP_MINUTES away from `avoid` (the other video's time).
+    If today's window is already too close, tomorrow's window is used."""
+    tz = ZoneInfo(config.PUBLISH_TZ)
+    now = datetime.now(tz)
+    (h0, m0), (h1, m1) = window
+    gap = timedelta(minutes=getattr(config, "MIN_GAP_MINUTES", 90))
+    earliest = now + timedelta(minutes=65)
+    for day in range(0, 3):
+        d = now + timedelta(days=day)
+        lo = max(d.replace(hour=h0, minute=m0, second=0, microsecond=0), earliest)
+        hi = d.replace(hour=h1, minute=m1, second=0, microsecond=0)
+        if hi <= lo:
+            continue
+        span = int((hi - lo).total_seconds() // 60)
+        for _ in range(40):
+            t = lo + timedelta(minutes=random.randint(0, span), seconds=random.randint(0, 59))
+            if avoid is None or abs(t - avoid.astimezone(tz)) >= gap:
+                return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return next_publish_time()
+
+
+_USED = []        # publish times already chosen in this run
+
+
+def upload(video: Path, thumb, title, description, tags, short=False, test=False):
     """short=True: uses the Short publish time + tags and skips the thumbnail."""
     yt = _service()
+    other = datetime.strptime(_USED[-1], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) if _USED else None
     if short:
-        publish_at = next_publish_time(config.SHORT_PUBLISH_HOUR, config.SHORT_PUBLISH_MINUTE)
+        publish_at = (random_publish_time(config.SHORT_PUBLISH_WINDOW, other) if getattr(config, "RANDOM_PUBLISH", False)
+                      else next_publish_time(config.SHORT_PUBLISH_HOUR, config.SHORT_PUBLISH_MINUTE))
         tags = (list(tags) + config.SHORT_TAGS)[:15]
     else:
-        publish_at = next_publish_time()
+        publish_at = (random_publish_time(config.LONG_PUBLISH_WINDOW, other) if getattr(config, "RANDOM_PUBLISH", False)
+                      else next_publish_time())
         tags = (list(tags) + config.DEFAULT_TAGS)[:15]
+    _USED.append(publish_at)
+    print(f"[upload] {'Short' if short else 'Long'} will go public at {publish_at} (UTC)")
     while sum(len(t) + 1 for t in tags) > 450:
         tags.pop()
     body = {
@@ -59,7 +91,7 @@ def upload(video: Path, thumb, title, description, tags, short=False):
         },
         "status": {
             "privacyStatus": "private",      # required for scheduled publishing
-            "publishAt": publish_at,
+            **({} if test else {"publishAt": publish_at}),   # test mode: stays private, never goes public
             "selfDeclaredMadeForKids": config.MADE_FOR_KIDS,
             "containsSyntheticMedia": config.AI_DISCLOSURE,
         },

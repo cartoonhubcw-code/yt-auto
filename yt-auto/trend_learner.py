@@ -18,6 +18,7 @@ from pathlib import Path
 import requests
 
 import config
+import keys
 import llm
 
 PROFILE = Path(__file__).with_name("style_profile.json")
@@ -78,7 +79,6 @@ def find_trending(key):
 
 def analyse(video_id):
     """Asks Gemini to watch the public Short by URL."""
-    key = os.environ["GEMINI_API_KEY"]
     last = None
     for model in llm._auto_pick(llm._gemini_available_models()) or ["gemini-3.5-flash"]:
         body = {"contents": [{"parts": [
@@ -89,8 +89,11 @@ def analyse(video_id):
         for wait in (0, 25, 60):                            # busy / free-tier limit: wait and retry
             if wait:
                 time.sleep(wait)
+            key = keys.first()
             r = requests.post(f"{llm.GEMINI_BASE}/models/{model}:generateContent", json=body, timeout=240,
                               headers={"x-goog-api-key": key})
+            if r.status_code == 429:
+                keys.limited(key)
             if r.status_code not in (429, 500, 503):
                 break
         if r.status_code == 200:
@@ -132,7 +135,7 @@ def to_profile(d):
 
 def main():
     ykey = os.environ.get("YOUTUBE_API_KEY")
-    if not ykey or not os.environ.get("GEMINI_API_KEY"):
+    if not ykey or not keys.have():
         print("[trend] YOUTUBE_API_KEY / GEMINI_API_KEY not set - keeping existing style profile")
         return 0
     try:

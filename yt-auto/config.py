@@ -2,22 +2,25 @@
 
 # ---- What to make each day ----
 MAKE_LONG = True                          # the full 16:9 explainer video
-MAKE_SHORT = True                         # a separate 9:16 YouTube Short for the same topic
+MAKE_SHORT = True                         # a separate 9:16 YouTube Short on its OWN topic (short_topics.csv)
 
 # ---- Channel content ----
-NICHE = "science and technology"          # what your channel is about
-AUDIENCE = "curious beginners"            # who you are explaining to
+NICHE = "how cars, video games, 3D graphics (Blender) and gadgets work"          # what your channel is about
+AUDIENCE = "Indian teens and young adults who love cars, gaming and tech"            # who you are explaining to
 LANGUAGE = "Hinglish"                      # script language
 # Long video: ~150 words per minute of narration.  900 words ~ 6 minutes.
 TARGET_WORDS = 900
 SCENES = 12                               # number of scenes in the long video
 
-# Short: keep it under 60 seconds.  110 words ~ 45 seconds.
-SHORT_WORDS = 110
+# Short: a complete mini-explainer, 30-45 seconds.  100 words ~ 40 seconds.
+SHORT_WORDS = 100
 SHORT_SCENES = 5
 
-# ---- Voice (edge-tts). List all voices:  edge-tts --list-voices ----
+# ---- Voice (edge-tts, free). List all voices:  edge-tts --list-voices ----
+# Free Hindi voices: "hi-IN-SwaraNeural" (female) and "hi-IN-MadhurNeural" (male). Change this ONE line to switch.
 VOICE = "hi-IN-SwaraNeural"
+# The voice reads Devanagari (real Hindi spelling) far more naturally than Roman letters; captions stay Roman.
+SPEECH_DEVANAGARI = True
 VOICE_RATE = "+0%"                        # e.g. "-5%" slower, "+10%" faster
 SHORT_VOICE_RATE = "+8%"                  # Shorts feel better a little faster
 
@@ -72,14 +75,19 @@ SHORT_FORMAT = dict(
 PUBLISH_TZ = "Asia/Kolkata"
 PUBLISH_HOUR = 18                         # long video goes public at 18:00 IST ...
 PUBLISH_MINUTE = 0                        # ... every day
-# The Short goes public AFTER the long video, so the link in its description is not dead.
 SHORT_PUBLISH_HOUR = 19
 SHORT_PUBLISH_MINUTE = 30
+# Random upload time: each video goes public at a different minute inside these windows (IST, 24-hour clock).
+# Set RANDOM_PUBLISH = False to use the fixed times above instead.
+RANDOM_PUBLISH = True
+LONG_PUBLISH_WINDOW = ((16, 0), (21, 30))     # long video: between 16:00 and 21:30
+SHORT_PUBLISH_WINDOW = ((13, 0), (22, 30))    # Short: between 13:00 and 22:30
+MIN_GAP_MINUTES = 90                          # the long video and the Short never go public closer than this
 CATEGORY_ID = "27"                        # 27 = Education, 28 = Science & Tech
 MADE_FOR_KIDS = False
 AI_DISCLOSURE = True                      # mark as altered/synthetic content
-DEFAULT_TAGS = ["explained", "explainer"]
-SHORT_TAGS = ["shorts", "youtubeshorts", "facts"]
+DEFAULT_TAGS = ["explained", "how it works", "cars", "gaming", "technology"]
+SHORT_TAGS = ["shorts", "howitworks", "cars", "gaming"]
 
 # Storyboard visuals: library objects (apple, tree, ...) acting out the narration, synced to the spoken words
 STORY_VISUALS = True

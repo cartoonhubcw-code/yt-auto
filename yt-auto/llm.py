@@ -10,6 +10,8 @@ import time
 
 import requests
 
+import keys
+
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 DEFAULT_GEMINI_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite"
 
@@ -22,7 +24,7 @@ def _clean_json(text: str):
 
 def _gemini_available_models():
     """Return the model IDs this API key can call with generateContent."""
-    key = os.environ["GEMINI_API_KEY"]
+    key = keys.first()
     names = []
     token = None
     for _ in range(5):  # a few pages is plenty
@@ -82,16 +84,31 @@ def _gemini_models():
     return ordered
 
 
-def _gemini(prompt: str, model: str):
-    key = os.environ["GEMINI_API_KEY"]
+def _gemini(prompt: str, model: str, key: str | None = None):
+    key = key or keys.first()
     url = f"{GEMINI_BASE}/models/{model}:generateContent"
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
     }
     r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=120)
+    if r.status_code == 429:
+        keys.limited(key)
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def _gemini_any_key(prompt: str, model: str):
+    err = None
+    for key in keys.ready_keys():
+        try:
+            return _gemini(prompt, model, key)
+        except requests.HTTPError as e:
+            err = e
+            if e.response is not None and e.response.status_code in (429, 500, 503):
+                continue                      # limit / busy: try the next key
+            raise
+    raise err or RuntimeError("no Gemini key")
 
 
 def _groq(prompt: str, model: str):
@@ -114,9 +131,10 @@ def _groq(prompt: str, model: str):
 def _providers():
     """Ordered list of (label, callable)."""
     out = []
-    if os.getenv("GEMINI_API_KEY"):
+    if keys.have():
         for m in _gemini_models():
-            out.append((f"gemini:{m}", lambda p, m=m: _gemini(p, m)))
+            # each model is tried with every key: a limited key is skipped, the next key answers
+            out.append((f"gemini:{m}", lambda p, m=m: _gemini_any_key(p, m)))
     if os.getenv("GROQ_API_KEY"):
         for m in os.getenv("GROQ_MODELS", "llama-3.3-70b-versatile").split(","):
             m = m.strip()
@@ -132,6 +150,8 @@ def generate_json(prompt: str, validate=None):
     errors = []
     for label, fn in providers:
         for attempt in range(2):
+            if attempt and label.startswith("gemini") and not [k for k in keys.ready_keys() if keys._COOL.get(k, 0) <= time.monotonic()]:
+                break                         # every key is resting: go on to the next model / Groq
             try:
                 data = _clean_json(fn(prompt))
                 if validate:

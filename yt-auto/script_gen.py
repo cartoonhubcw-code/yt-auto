@@ -7,10 +7,40 @@ import scene_engine
 import style
 
 
+def _fix(prompt):
+    """Without the Devanagari voice option, drop every mention of the 'speech' field."""
+    if getattr(config, "SPEECH_DEVANAGARI", False):
+        return prompt
+    prompt = prompt.replace('"speech": "...", ', "")
+    return "\n".join(l for l in prompt.split("\n") if not l.startswith('- "speech"'))
+
+
 def _validate(d):
     assert d.get("title") and d.get("scenes"), "missing title/scenes"
     for s in d["scenes"]:
         assert s.get("narration") and s.get("visual_keyword"), "scene missing fields"
+        if getattr(config, "SPEECH_DEVANAGARI", False) and not s.get("speech"):
+            raise AssertionError("scene missing 'speech' (Devanagari voice line)")
+
+
+# A Short must be complete by itself: never send people away to another video
+_BANNED = ["full video", "poora video", "pura video", "puri video", "poori video", "long video", "next video",
+           "part 2", "part two", "description", "link in", "check the channel", "watch the full",
+           "पूरा वीडियो", "पूरी वीडियो", "लिंक", "डिस्क्रिप्शन", "पार्ट 2", "अगले वीडियो"]
+
+
+def _validate_short(d):
+    _validate(d)
+    n = sum(len(s["narration"].split()) for s in d["scenes"])
+    assert 0.6 * config.SHORT_WORDS <= n <= 1.45 * config.SHORT_WORDS, f"short has {n} words"
+    for s in d["scenes"]:
+        txt = (s["narration"] + " " + s.get("speech", "")).lower()
+        for b in _BANNED:
+            assert b not in txt, f"short sends people elsewhere ('{b}') - it must be complete by itself"
+
+
+_SPEAK = """- VOICE: write the way a real Indian creator TALKS to a friend, not the way an essay reads. Short sentences (6-14 words), contractions, small natural reactions ("pata hai kyun?", "ab socho...", "dekho", "seedhi baat ye hai"), a question every few sentences, and ONE idea per sentence. Vary sentence length. Never sound like a textbook or a news reader.
+- "speech": the SAME sentences as "narration" but written for the voice: Hindi words in Devanagari, English/technical words (GPU, turbo, FPS, Blender, battery) kept in English letters. Same number of words and same order as "narration" so the captions stay in sync. Use "," and "।" and "?" and "..." where a real speaker would pause or change tone. "narration" stays in Roman letters (Hinglish) and is what appears as captions."""
 
 
 # Plain strings (not f-strings) so the JSON examples reach the model exactly as written.
@@ -42,7 +72,31 @@ _SHORT_VISUALS = _VISUALS_2D.replace('    "stock"', _VISUALS_3D.split("\n  The t
     + "\n  Use kinetic for the hook (scene 1) unless a 3d_ scene fits better, and prefer particles / layers / chip for the explanation scenes. Use at least 3 different types. Keep every label very short."
 
 
+def _with_fallback(fn, *a):
+    """If Gemini cannot produce the Devanagari voice lines, make the script without them (the Roman text is read instead)
+    rather than losing the whole day's video."""
+    try:
+        return fn(*a)
+    except RuntimeError as e:
+        if not getattr(config, "SPEECH_DEVANAGARI", False):
+            raise
+        print(f"[script] Devanagari voice lines failed ({str(e)[:160]}); retrying without them")
+        config.SPEECH_DEVANAGARI = False
+        try:
+            return fn(*a)
+        finally:
+            config.SPEECH_DEVANAGARI = True
+
+
 def write_script(topic: str) -> dict:
+    return _with_fallback(_write_script, topic)
+
+
+def write_short_script(topic: str, long_script=None) -> dict:
+    return _with_fallback(_write_short_script, topic)
+
+
+def _write_script(topic: str) -> dict:
     prompt = f"""You write scripts for a faceless YouTube explainer channel about {config.NICHE}, for {config.AUDIENCE}.
 Topic: "{topic}"
 Language: {config.LANGUAGE}
@@ -50,58 +104,58 @@ Language: {config.LANGUAGE}
 Rules:
 - About {config.TARGET_WORDS} words of narration in total, split into exactly {config.SCENES} scenes (roughly equal length).
 - Scene 1 is a strong hook (a surprising question or fact). Middle scenes explain step by step, with ONE concrete analogy or example per major idea. Last scene is a short recap and a friendly call to subscribe.
-- Plain spoken sentences, no stage directions, no emojis, no markdown.
+- Structure: hook -> why it matters to the viewer -> the idea in 3-4 clear steps (each step shown as something you can SEE) -> a surprising detail -> a one-line recap. Last scene: a friendly one-line reminder to subscribe.
+{_SPEAK}
+- No stage directions, no emojis, no markdown.
 - Only state facts you are confident are true. Do NOT invent statistics, quotes or studies.
 - "visual_keyword": 1-3 English words for generic, filmable stock footage (e.g. "city traffic", "satellite orbit"). Concrete, not abstract. Use a different keyword for each scene.
 - "on_screen_text": max 5 words, shown as a headline on the animation.
 {_LONG_VISUALS}
-{scene_engine.story_prompt()}
 
 Return ONLY JSON in this shape:
 {{
-  "title": "catchy title under 70 characters",
+  "title": "catchy plain-words title under 70 characters, include the main search keyword, NO hashtags and no emojis",
   "description": "2-3 sentence description for YouTube",
   "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"],
   "scenes": [
-    {{"narration": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}, "story": {{"objects": [], "actions": []}}}}
+    {{"narration": "...", "speech": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}}}
   ]
 }}"""
+    prompt = _fix(prompt)
     return llm.generate_json(prompt, validate=_validate)
 
 
-def write_short_script(topic: str, long_script: dict | None = None) -> dict:
-    """A separate, standalone vertical Short about the same topic.
-    If the long script exists it is used as the fact base, so both videos agree."""
-    base = ""
-    if long_script:
-        facts = " ".join(s["narration"] for s in long_script["scenes"])
-        base = f'\nUse ONLY facts from this full script (do not add new claims):\n"""{facts}"""\n'
-    prompt = f"""You write scripts for YouTube SHORTS (vertical, under 60 seconds) for a faceless explainer channel about {config.NICHE}, for {config.AUDIENCE}.
+def _write_short_script(topic: str) -> dict:
+    """A STANDALONE vertical Short with its own topic. It must be complete by itself:
+    hook -> the actual answer -> a satisfying last line. It never points to another video."""
+    prompt = f"""You write scripts for YouTube SHORTS (vertical, 30-45 seconds) for a faceless channel about {config.NICHE}, for {config.AUDIENCE}.
 Topic: "{topic}"
 Language: {config.LANGUAGE}
-{base}
+
+A Short is NOT a trailer. The viewer must leave knowing the full answer, so they feel they learned something and want to replay it.
 Rules:
 - About {config.SHORT_WORDS} words of narration in total, split into exactly {config.SHORT_SCENES} scenes.
-- Scene 1 is a hook that makes people stop scrolling: a surprising fact or a bold question, 12 words or fewer. Do NOT start with "Hi", "Welcome" or the channel name.
-- Pick the single most interesting idea and explain only that. Short punchy sentences. One concrete analogy.
-- The last scene must end with a call to action: tell viewers the full explanation is on the channel / in the full video.
-- Must make sense on its own without having seen the long video.
-- Plain spoken sentences, no stage directions, no emojis, no markdown. Do NOT invent statistics, quotes or studies.
+- Scene 1 = the hook, 12 words or fewer: a surprising claim, a myth, or a bold question the video then ANSWERS. Do NOT start with "Hi", "Welcome" or the channel name.
+- Scenes 2-4 = the complete answer in the order: the thing -> what really happens, step by step (one visible cause and effect per scene) -> the surprising detail. Use ONE concrete everyday analogy.
+- Last scene = the punchline: the answer in one short, satisfying line that connects back to the hook, so the Short loops when it replays.
+- ABSOLUTELY NO "watch the full video", "link in description", "part 2", "check the channel" or any pointer to other content. No call to action except an optional 3-word one ("follow for more").
+{_SPEAK}
+- No stage directions, no emojis, no markdown. Only facts you are sure of. Do NOT invent statistics, quotes or studies.
 - "visual_keyword": 1-3 English words for generic, filmable VERTICAL stock footage. Concrete, not abstract.
 - "on_screen_text": max 4 words, shown as a headline on the animation.
 {_SHORT_VISUALS}{style.visual_hint()}
-{scene_engine.story_prompt()}
 
 Return ONLY JSON in this shape:
 {{
-  "title": "curiosity-driven title under 60 characters",
-  "description": "1-2 sentence description",
+  "title": "curiosity-driven plain-words title under 60 characters, include the main search keyword, NO hashtags and no emojis",
+  "description": "1-2 sentence description that also states the answer",
   "tags": ["tag1", "tag2", "tag3"],
   "scenes": [
-    {{"narration": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}, "story": {{"objects": [], "actions": []}}}}
+    {{"narration": "...", "speech": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "flow", "steps": ["..", "..", ".."]}}}}
   ]
 }}"""
-    return llm.generate_json(prompt, validate=_validate)
+    prompt = _fix(prompt)
+    return llm.generate_json(prompt, validate=_validate_short)
 
 
 _SAMPLE_VISUALS = [
@@ -167,6 +221,6 @@ def sample_short_script(topic: str) -> dict:
         "Most people get the first part wrong.",
         "Picture an everyday example and it suddenly makes sense.",
         "Put the pieces together and the answer is surprisingly simple.",
-        "Watch the full video on the channel for the whole story.",
+        "And that is the whole answer, which is why it is so strange.",
     ]
     return _sample(narr, topic)

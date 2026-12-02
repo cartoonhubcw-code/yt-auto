@@ -27,9 +27,12 @@ import seed  # noqa: E402  (library/seed.py)
 ACTIONS = {  # name: default duration (s)
     "appear": 0.55, "fade": 0.5, "move": 0.9, "fall": 0.95, "rise": 0.9, "grow": 0.7, "shrink": 0.7,
     "spin": 1.0, "pulse": 0.9, "shake": 0.6, "orbit": 99.0, "highlight": 1.1,
+    "flatten": 1.4,                      # a wave shrinks to a flat line (cancelling)
+    "connect": 0.9, "flow": 99.0,        # link actions: need "target" (another object id)
 }
+LINK_ACTIONS = ("connect", "flow")
 TRANSIENT = ("pulse", "shake", "highlight")
-MAX_OBJECTS, MAX_ACTIONS = 7, 14
+MAX_OBJECTS, MAX_ACTIONS = 7, 22
 BOOST = 1.3
 BOOST_PORTRAIT = 1.7          # the vertical picture area is narrow, so objects are drawn larger
 _LIB = {}
@@ -105,7 +108,7 @@ def ensure_objects(missing, scene_id=0):
     if not missing:
         return []
     still = [m for m in missing if m not in _FETCHED]
-    if on and still and os.environ.get("GEMINI_API_KEY"):
+    if on and still and _keys_have():
         _FETCHED.update(still)
         log(f"scene {scene_id}: missing {still} -> activating the library bot")
         try:
@@ -114,6 +117,8 @@ def ensure_objects(missing, scene_id=0):
             if got:
                 _LIB.clear()
                 _SPRITES.clear()
+                _TIGHT.clear()
+                _GLOWS.clear()
         except Exception as e:  # noqa: BLE001
             log("library bot (on demand) failed:", e)
     left = [m for m in missing if resolve(m) is None]
@@ -121,6 +126,11 @@ def ensure_objects(missing, scene_id=0):
         record_missing(left)
         trigger_library_bot(left)
     return left
+
+
+def _keys_have():
+    import keys
+    return keys.have()
 
 
 def trigger_library_bot(names):
@@ -139,35 +149,53 @@ def trigger_library_bot(names):
         log("could not start library bot:", e)
 
 
+def object_names(limit=120):
+    return ", ".join(sorted(library()["objects"])[:limit])
+
+
 def story_prompt():
-    """Text that teaches Gemini how to write a storyboard (inserted into the script prompts)."""
+    """Rules + examples that teach Gemini how to write a storyboard (used by director.py)."""
     lib = library()
-    names = ", ".join(sorted(lib["objects"])[:90])
-    ex = lib["examples"][-5:]
+    names = object_names()
+    ex = lib["examples"][-4:]
     seen = "".join(f'\n    - "{e["idea"]}": {", ".join(e["objects"])} ({e["motion"]})' for e in ex)
-    return f"""- "story": a storyboard that SHOWS the real subject of the scene with simple flat 2D pictures and builds up
-  while it is spoken. Example for "why does an apple fall?": a tree, an apple on it, a gravity arrow, the ground;
-  the apple falls on the word "falls"; the arrow grows on the word "pulls". Format:
-  {{"objects":[{{"id":"a","obj":"apple","x":0.5,"y":0.3,"w":0.18,"label":"Apple"}}],
-   "actions":[{{"id":"a","do":"fall","word":"falls","to":[0.5,0.85]}}]}}
-  Rules (important):
-  * Show the actual things the narration talks about, as a small diagram with 3-5 pictures that relate to each other
-    (source -> arrow/wave -> receiver, cause -> effect, before -> after). Never one lonely picture.
-  * "obj" must be EXACTLY the thing you mean. NEVER substitute a different object because it is in the list
-    (wrong: battery used for a microphone, water_drop used for a sound wave, bolt used for "physics").
-    If the exact thing is not in the list, write its true name in lowercase_snake (e.g. "noise_cancelling_headphones");
-    it will be drawn automatically within minutes. The label must be the same thing as obj.
-  * Library objects you can use ONLY when they are exactly right: {names}.
-    Waves: sine_wave (blue), sine_wave_red (the opposite wave), flat_line (a cancelled wave). Combine them with
-    plus, minus and arrow_right to explain ideas. Do not use "ground" unless something falls onto it.
-  * x,y are 0..1 inside the picture area (0,0 top-left, 1,1 bottom-right). "w" is the object's width as a fraction
-    of the picture width (0.15-0.4). Keep objects apart in a clear left-to-right or top-to-bottom flow; do not overlap.
-  * "do": appear, fade, move (with "to":[x,y]), fall (with "to":[x,y]), rise, grow, shrink, spin, pulse, shake,
-    highlight, orbit (with "around":"<object id>"). Every object needs an "appear" action. The FIRST object must appear
-    on one of the first three words of the scene.
-  * "word": EXACTLY one word that appears in that scene's narration; the action happens when that word is spoken.
-    List actions in the order the words are spoken. Show nothing the narration does not mention.
-  * Still include "visual" as a backup.{(chr(10) + '  Staging used by currently trending Shorts (for inspiration only):' + seen) if seen else ''}"""
+    return f"""A storyboard shows the real subject of ONE scene as a small animated diagram made of simple flat 2D pictures, and
+it plays in sync with the narration: every action happens at the moment its trigger word is spoken.
+Format: {{"objects":[{{"id","obj","x","y","w","label"}}], "actions":[{{"id","do","word", ...}}]}}
+Rules (important):
+* 3-6 objects that relate to each other (source -> link -> receiver, cause -> effect, before -> after). Never one lonely picture.
+* Besides each object's "appear", add at least 3 motion actions that SHOW the idea, not decorate it.
+* "obj" must be EXACTLY the thing meant. NEVER substitute a different object because it is in the list (wrong: battery for a
+  microphone, gear for "spring", chip for "subscribe"). If the exact thing is not in the list, write its true name in
+  lowercase_snake (e.g. "noise_cancelling_headphones", "anode"); it is drawn automatically within minutes. "label" = the same thing.
+  For a pure idea with no picture (subscribe, like, thanks) use a heart, person or book, or a short text badge name.
+* Library objects, use ONLY when exactly right: {names}.
+  Waves: sine_wave (blue, travels by itself), sine_wave_red (the opposite wave). Use plus, minus and arrow_right for ideas.
+  Do not use "ground" unless something falls onto it.
+* x,y are 0..1 inside the picture area (0,0 top-left, 1,1 bottom-right). "w" = object width as a fraction of the picture width
+  (0.15-0.4). Spread objects in a clear left-to-right or top-to-bottom flow with gaps; never stack them.
+* "do": appear, fade, move (+"to":[x,y]), fall (+"to":[x,y]), rise, grow, shrink, spin, pulse, shake, highlight,
+  orbit (+"around":"<id>"), flatten (a wave becomes a flat line), connect (+"target":"<id>": an arrow draws itself from this
+  object to the target), flow (+"target":"<id>": glowing particles stream from this object to the target).
+* Every object needs an "appear". The FIRST object must appear on one of the first three words of the scene.
+* "word": EXACTLY one word of that scene's narration, spelled as written. List actions in the order the words are spoken.
+* Show only what the narration says, step by step, building the picture up.
+Example, narration "Apple tree se girta hai kyunki gravity usse neeche kheenchti hai":
+{{"objects":[{{"id":"t","obj":"tree","x":0.3,"y":0.5,"w":0.35,"label":"Tree"}},{{"id":"a","obj":"apple","x":0.38,"y":0.35,"w":0.1,"label":"Apple"}},
+ {{"id":"e","obj":"earth","x":0.8,"y":0.8,"w":0.25,"label":"Earth"}},{{"id":"g","obj":"arrow_down","x":0.62,"y":0.45,"w":0.1,"label":"Gravity"}}],
+ "actions":[{{"id":"t","do":"appear","word":"Apple"}},{{"id":"a","do":"appear","word":"tree"}},{{"id":"a","do":"fall","word":"girta","to":[0.38,0.82]}},
+ {{"id":"e","do":"appear","word":"gravity"}},{{"id":"g","do":"appear","word":"gravity"}},{{"id":"g","do":"pulse","word":"neeche"}},{{"id":"e","do":"connect","word":"kheenchti","target":"a"}}]}}
+Example, narration "Mic bahar ki awaaz pakadta hai, chip ulti wave banati hai aur dono cancel ho jaati hain":
+{{"objects":[{{"id":"m","obj":"microphone","x":0.12,"y":0.5,"w":0.16,"label":"Mic"}},{{"id":"n","obj":"sine_wave","x":0.38,"y":0.22,"w":0.3,"label":"Noise"}},
+ {{"id":"c","obj":"chip","x":0.45,"y":0.55,"w":0.2,"label":"Chip"}},{{"id":"r","obj":"sine_wave_red","x":0.45,"y":0.88,"w":0.3,"label":"Anti-noise"}},
+ {{"id":"s","obj":"speaker","x":0.88,"y":0.55,"w":0.18,"label":"Speaker"}}],
+ "actions":[{{"id":"m","do":"appear","word":"Mic"}},{{"id":"n","do":"appear","word":"awaaz"}},{{"id":"m","do":"flow","word":"pakadta","target":"c"}},
+ {{"id":"c","do":"appear","word":"chip"}},{{"id":"r","do":"appear","word":"ulti"}},{{"id":"c","do":"flow","word":"banati","target":"s"}},
+ {{"id":"s","do":"appear","word":"dono"}},{{"id":"n","do":"flatten","word":"cancel"}},{{"id":"r","do":"flatten","word":"cancel"}},{{"id":"s","do":"highlight","word":"hain"}}]}}
+Example, narration "Engine ki exhaust gas turbo ko ghumati hai aur turbo zyada hawa wapas engine mein dhakelta hai":
+{{"objects":[{{"id":"e","obj":"engine","x":0.18,"y":0.5,"w":0.28,"label":"Engine"}},{{"id":"t","obj":"turbo","x":0.7,"y":0.5,"w":0.26,"label":"Turbo"}}],
+ "actions":[{{"id":"e","do":"appear","word":"Engine"}},{{"id":"t","do":"appear","word":"turbo"}},{{"id":"e","do":"flow","word":"exhaust","target":"t"}},
+ {{"id":"t","do":"spin","word":"ghumati"}},{{"id":"t","do":"flow","word":"dhakelta","target":"e"}},{{"id":"e","do":"highlight","word":"engine"}}]}}{(chr(10) + 'Staging used by currently trending Shorts (inspiration only):' + seen) if seen else ''}"""
 
 
 # ------------------------------------------------------------------ sprites
@@ -258,10 +286,36 @@ def sprite(name, label, w, h):
             im = _photo(entry, w, h)
     if im is None:
         im = _badge(label or name or "?", w, h)
-    if len(_SPRITES) > 200:
+    if len(_SPRITES) > 500:
         _SPRITES.clear()
+        _GLOWS.clear()
     _SPRITES[key] = im
     return im
+
+
+_GLOWS = {}
+
+
+def _glow_of(key, base):
+    """Soft coloured halo behind an object (cached with the sprite)."""
+    if key in _GLOWS:
+        return _GLOWS[key]
+    from PIL import ImageFilter
+    import numpy as np
+    pad = int(max(base.width, base.height) * 0.28)
+    a = Image.new("L", (base.width + 2 * pad, base.height + 2 * pad), 0)
+    a.paste(base.getchannel("A"), (pad, pad))
+    arr = np.asarray(base).astype(np.float32)
+    m = arr[..., 3] > 128
+    col = tuple(int(v) for v in (arr[m][:, :3].mean(axis=0) if m.any() else (120, 190, 255)))
+    col = tuple(min(255, int(v * 1.15 + 25)) for v in col)
+    a = a.filter(ImageFilter.GaussianBlur(pad * 0.55)).point(lambda v: int(v * 0.55))
+    g = Image.new("RGBA", a.size, col + (0,))
+    g.putalpha(a)
+    if len(_GLOWS) > 300:
+        _GLOWS.clear()
+    _GLOWS[key] = (g, pad)
+    return _GLOWS[key]
 
 
 # ------------------------------------------------------------------ timing
@@ -285,7 +339,7 @@ def _find_word(words, target, start_idx):
 
 def _declutter(objs, portrait):
     """Pushes overlapping objects apart (initial positions) and shrinks them a little if there is no room."""
-    R = 1.27 if portrait else 2.26                              # stage width / stage height
+    R = 0.98 if portrait else 2.26                              # stage width / stage height
     items = [o for o in objs if o["w"] < 0.9]
     boost = BOOST_PORTRAIT if portrait else BOOST
 
@@ -320,6 +374,32 @@ def _declutter(objs, portrait):
                 return
         for o in items:                                            # still crowded: make everything a bit smaller
             o["w"] *= 0.9
+
+
+def _portrait_layout(objs, acts, scene_id=0):
+    """Gemini lays a left-to-right flow out for a wide picture. On a tall Short that squeezes 3-5 objects into one row,
+    so a wide flow is turned into a top-to-bottom zigzag (positions AND move/fall targets use the same mapping)."""
+    mov = [o for o in objs if o["w"] < 0.9]
+    if len(mov) < 2:
+        return
+    xs, ys = [o["x"] for o in mov], [o["y"] for o in mov]
+    xr, yr = max(xs) - min(xs), max(ys) - min(ys)
+    if xr < 0.35 or xr < 1.0 * yr:
+        return
+    xmin, ymid = min(xs), (max(ys) + min(ys)) / 2
+
+    def M(x, y):
+        t = (x - xmin) / xr
+        return min(max(0.5 + (y - ymid) * 0.9, 0.2), 0.8), 0.26 + min(max(t, 0.0), 1.0) * 0.60
+
+    for k, o in enumerate(sorted(mov, key=lambda q: q["x"])):
+        nx, ny = M(o["x"], o["y"])
+        o["x"] = min(max(nx + (-0.17 if k % 2 == 0 else 0.17), 0.22), 0.78)
+        o["y"] = ny
+    for a in acts:
+        if a.get("to"):
+            a["to"] = M(a["to"][0], a["to"][1])
+    log(f"scene {scene_id}: wide layout turned into a vertical flow for the Short")
 
 
 def prepare(story, words, duration, portrait, scene_id=0):
@@ -361,7 +441,7 @@ def prepare(story, words, duration, portrait, scene_id=0):
             if still:
                 log(f"scene {scene_id}: not in library yet (shown as badges, queued to draw): {still}")
         n_words = len(words)
-        cursor, acts, even = 0, [], 0
+        cursor, acts, links = 0, [], []
         raw_acts = [a for a in (story.get("actions") or []) if isinstance(a, dict)][:MAX_ACTIONS]
         for k, a in enumerate(raw_acts):
             oid, do = str(a.get("id")), str(a.get("do", "")).lower()
@@ -377,6 +457,12 @@ def prepare(story, words, duration, portrait, scene_id=0):
             else:
                 t = duration * (k + 1) / (len(raw_acts) + 1)
             t = min(t, max(0.0, duration - 0.6))
+            if do in LINK_ACTIONS:
+                tid = str(a.get("target"))
+                if tid in ids and tid != oid:
+                    links.append(dict(a=ids[oid], b=ids[tid], t=t, kind=do))
+                    log(f"scene {scene_id}: {do}({oid}->{tid}) on {a.get('word')!r} at {t:.2f}s")
+                continue
             tgt = a.get("to")
             to = None
             if isinstance(tgt, (list, tuple)) and len(tgt) == 2:
@@ -395,6 +481,8 @@ def prepare(story, words, duration, portrait, scene_id=0):
             acts = [x for x in acts if not (x["obj"] == 0 and x["do"] == "appear")]
             acts.append(dict(obj=0, do="appear", t=0.3, to=None, around=None, dur=ACTIONS["appear"], by=None))
             log(f"scene {scene_id}: first object shown at 0.3 s (scene must not start empty)")
+        if portrait:
+            _portrait_layout(objs, acts, scene_id)
         for a in acts:
             objs[a["obj"]]["acts"].append(a)
             if a["do"] == "appear":
@@ -402,7 +490,7 @@ def prepare(story, words, duration, portrait, scene_id=0):
         for o in objs:
             o["acts"].sort(key=lambda a: a["t"])
         _declutter(objs, portrait)
-        return dict(objs=objs, portrait=bool(portrait), duration=duration)
+        return dict(objs=objs, links=links, portrait=bool(portrait), duration=duration)
     except Exception as e:  # noqa: BLE001
         log(f"scene {scene_id}: storyboard rejected ({e})")
         return None
@@ -427,7 +515,7 @@ def _back(p):
 
 def _state_of(o, now, others):
     """Position/scale/rotation/alpha of one object at time `now` (seconds)."""
-    s = dict(x=o["x"], y=o["y"], sc=1.0, rot=0.0, alpha=0.0 if o["appear"] else 1.0, glow=0.0, dx=0.0, orbit=None)
+    s = dict(x=o["x"], y=o["y"], sc=1.0, rot=0.0, alpha=0.0 if o["appear"] else 1.0, glow=0.0, dx=0.0, orbit=None, amp=1.0)
     for a in o["acts"]:
         if now < a["t"]:
             break
@@ -471,6 +559,8 @@ def _state_of(o, now, others):
             s["sc"] *= 1 + 0.2 * math.sin(math.pi * p * 2) ** 2 * (1 if p < 1 else 0)
         elif do == "shake" and p < 1:
             s["dx"] += 0.015 * math.sin(p * 40) * (1 - p)
+        elif do == "flatten":
+            s["amp"] = 1 - _ease_io(p)
         elif do == "highlight" and p < 1:
             s["glow"] = max(s["glow"], math.sin(math.pi * p))
     if s["orbit"] and others is not None:
@@ -484,14 +574,19 @@ def _state_of(o, now, others):
     return s
 
 
+WAVES = {"sine_wave": (41, 182, 246, 0.0), "sine_wave_red": (239, 83, 80, math.pi)}
+
+
 def draw(c, prep, now, S):
-    """Draws all objects at time `now` onto Ctx `c` (supersampled by S)."""
+    """Draws links, then all objects, at time `now` onto Ctx `c` (supersampled by S)."""
     portrait = prep["portrait"]
     sx0, sx1 = (0.05, 0.95) if portrait else (0.08, 0.92)
-    sy0, sy1 = (0.20, 0.60) if portrait else (0.20, 0.86)
+    sy0, sy1 = (0.17, 0.69) if portrait else (0.20, 0.86)
     SW, SH = (sx1 - sx0) * c.W, (sy1 - sy0) * c.H
     objs = prep["objs"]
     centres = {a["around"] for o in objs for a in o["acts"] if a["do"] == "orbit" and a["around"] is not None}
+    cam = 1.0 + 0.06 * min(1.0, now / max(prep.get("duration", 5.0), 1.0))          # slow push-in on the whole picture
+    ccx, ccy = (sx0 + sx1) / 2 * c.W, (sy0 + sy1) / 2 * c.H
 
     def eff_w(i):
         o = objs[i]
@@ -516,40 +611,114 @@ def draw(c, prep, now, S):
     for i, o in enumerate(objs):
         o["i"] = i
 
+    geo = []
     for i, o in enumerate(objs):
         st = _state_of(o, now, centre)
-        if st["alpha"] <= 0.01:
-            continue
         ow = eff_w(i)
         w_f = ow * SW * st["sc"]
         h_f = (o["h"] * SH * st["sc"]) if o["h"] else w_f * aspect(o["name"])
         k = min(1.0, 0.62 * SH / max(h_f, 1.0), 1.05 * SW / max(w_f, 1.0)) if not o["h"] else 1.0   # tall things fit the stage
         w_px, h_px = max(8, int(w_f * k)), max(8, int(h_f * k))
-        base = sprite(o["name"], o["label"], int(w_px * S), int(h_px * S))
-        bb = base.getchannel("A").getbbox() or (0, 0, base.width, base.height)
-        bot = (bb[3] - base.height / 2) / S                  # visible bottom of the picture, relative to centre
-        im = base
-        if st["rot"] % 360:
-            im = base.rotate(-st["rot"], resample=Image.BICUBIC, expand=True)
-        if st["alpha"] < 0.99:
-            a = im.getchannel("A").point(lambda v: int(v * st["alpha"]))
-            im = im.copy()
-            im.putalpha(a)
         cx = (sx0 + (st["x"] + st["dx"]) * (sx1 - sx0)) * c.W
         cy = (sy0 + st["y"] * (sy1 - sy0)) * c.H
-        half_w, half_h = w_px / 2, h_px / 2                           # keep inside the picture area
-        cx = min(max(cx, sx0 * c.W + half_w * 0.6), sx1 * c.W - half_w * 0.6)
-        cy = min(max(cy, sy0 * c.H + half_h * 0.6), sy1 * c.H)
-        if st["glow"] > 0.02:                                         # soft highlight panel behind the object
-            vx0, vy0 = cx + (bb[0] - base.width / 2) / S, cy + (bb[1] - base.height / 2) / S
-            vx1, vy1 = cx + (bb[2] - base.width / 2) / S, cy + bot
-            g = c.u * 0.03
-            c.rrect(vx0 - g, vy0 - g, vx1 + g, vy1 + g, g * 1.5, (255, 235, 140, int(60 * st["glow"])),
-                    outline=(255, 225, 120, int(200 * st["glow"])), width=max(1.5, c.u * 0.004))
-        if o["name"] != "ground" and o["w"] < 0.9:                    # soft contact shadow
-            c.d.ellipse([(cx - w_px * 0.3) * S, (cy + bot - h_px * 0.02) * S, (cx + w_px * 0.3) * S, (cy + bot + h_px * 0.04) * S],
-                        fill=(0, 0, 0, int(55 * st["alpha"])))
-        c.img.paste(im, (int(cx * S - im.width / 2), int(cy * S - im.height / 2)), im)
+        cx = min(max(cx, sx0 * c.W + w_px * 0.5), sx1 * c.W - w_px * 0.5)             # keep inside the picture area
+        cy = min(max(cy, sy0 * c.H + h_px * 0.5), sy1 * c.H - h_px * 0.35)
+        if st["alpha"] > 0.95 and o["w"] < 0.9:                       # idle motion: objects gently float while visible
+            cy += math.sin(now * 2.3 + i * 1.7) * SH * 0.007
+            cx += math.sin(now * 1.6 + i * 2.1) * SW * 0.004
+        cx, cy = ccx + (cx - ccx) * cam, ccy + (cy - ccy) * cam
+        w2, h2 = max(8, int(w_px * cam)), max(8, int(h_px * cam))
+        if o["w"] < 0.9:                                              # the push-in must not carry objects out of the frame
+            cx = min(max(cx, sx0 * c.W + w2 * 0.5), sx1 * c.W - w2 * 0.5)
+        geo.append((st, cx, cy, w2, h2))
+
+    # ---- links: lines that draw themselves, and particles that flow along them
+    for L in prep.get("links", []):
+        if now < L["t"]:
+            continue
+        (sa, ax, ay, aw, ah), (sb, bx, by, bw, bh) = geo[L["a"]], geo[L["b"]]
+        if min(sa["alpha"], sb["alpha"]) < 0.05:
+            continue
+        dx, dy = bx - ax, by - ay
+        dist = math.hypot(dx, dy)
+        ux, uy = (dx / dist, dy / dist) if dist > 1 else (1.0, 0.0)
+
+        def edge(w, h):                                              # distance from an object's centre to its edge along (ux,uy)
+            return min(w / 2 / max(abs(ux), 1e-3), h / 2 / max(abs(uy), 1e-3)) * 0.95 + c.u * 0.012
+        p0 = (ax + ux * edge(aw, ah), ay + uy * edge(aw, ah))
+        p1 = (bx - ux * edge(bw, bh), by - uy * edge(bw, bh))
+        if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < c.u * 0.03:
+            continue
+        p = _ease_out((now - L["t"]) / 0.9)
+        tip = (p0[0] + (p1[0] - p0[0]) * p, p0[1] + (p1[1] - p0[1]) * p)
+        wline = max(2.0, c.u * 0.0065)
+        col = (130, 205, 255, 215) if L["kind"] == "connect" else (130, 205, 255, 110)
+        c.d.line([(p0[0] * S, p0[1] * S), (tip[0] * S, tip[1] * S)], fill=col, width=int(wline * S))
+        if L["kind"] == "connect" and p > 0.15:                       # arrow head
+            ah_len, ah_w = c.u * 0.022, c.u * 0.014
+            bxp, byp = tip[0] - ux * ah_len, tip[1] - uy * ah_len
+            c.d.polygon([(tip[0] * S, tip[1] * S), ((bxp - uy * ah_w) * S, (byp + ux * ah_w) * S),
+                         ((bxp + uy * ah_w) * S, (byp - ux * ah_w) * S)], fill=(130, 205, 255, 235))
+        if L["kind"] == "flow":
+            n = 7
+            for j in range(n):
+                u = ((now - L["t"]) * 0.5 + j / n) % 1.0
+                px, py = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u
+                a = int(255 * min(1.0, u * 6, (1 - u) * 6))
+                r = c.u * 0.012
+                c.d.ellipse([(px - r * 2.2) * S, (py - r * 2.2) * S, (px + r * 2.2) * S, (py + r * 2.2) * S], fill=(255, 220, 110, a // 5))
+                c.d.ellipse([(px - r) * S, (py - r) * S, (px + r) * S, (py + r) * S], fill=(255, 240, 170, a))
+
+    # ---- objects
+    for i, o in enumerate(objs):
+        st, cx, cy, w_px, h_px = geo[i]
+        if st["alpha"] <= 0.01:
+            continue
+        a255 = int(255 * min(1.0, st["alpha"]))
+        if o["name"] in WAVES:                                       # waves are drawn live, so they TRAVEL
+            r, g, b, ph0 = WAVES[o["name"]]
+            n, A = 56, h_px * 0.42 * st["amp"]
+            pts = [((cx - w_px / 2 + w_px * j / n) * S,
+                    (cy + A * math.sin(2 * math.pi * 2.2 * j / n - now * 5.5 + ph0)) * S) for j in range(n + 1)]
+            c.d.line(pts, fill=(r, g, b, a255), width=int(max(3.0, c.u * 0.011) * S), joint="curve")
+            bot = h_px * 0.42
+        else:
+            base = sprite(o["name"], o["label"], int(w_px * S), int(h_px * S))
+            bb = base.getchannel("A").getbbox() or (0, 0, base.width, base.height)
+            bot = (bb[3] - base.height / 2) / S                      # visible bottom of the picture, relative to centre
+            im = base
+            if st["rot"] % 360:
+                im = base.rotate(-st["rot"], resample=Image.BICUBIC, expand=True)
+            if st["alpha"] < 0.99:
+                a = im.getchannel("A").point(lambda v: int(v * st["alpha"]))
+                im = im.copy()
+                im.putalpha(a)
+            if st["glow"] > 0.02:                                     # soft highlight panel behind the object
+                vx0, vy0 = cx + (bb[0] - base.width / 2) / S, cy + (bb[1] - base.height / 2) / S
+                vx1, vy1 = cx + (bb[2] - base.width / 2) / S, cy + bot
+                g = c.u * 0.03
+                c.rrect(vx0 - g, vy0 - g, vx1 + g, vy1 + g, g * 1.5, (255, 235, 140, int(60 * st["glow"])),
+                        outline=(255, 225, 120, int(200 * st["glow"])), width=max(1.5, c.u * 0.004))
+            if o["name"] != "ground" and o["w"] < 0.9 and o["name"] is not None and st["alpha"] > 0.05:
+                try:                                                  # coloured halo = the "premium" glow
+                    g, pad = _glow_of((o["name"], base.width, base.height), base)
+                    if st["alpha"] < 0.99:
+                        g = g.copy()
+                        g.putalpha(g.getchannel("A").point(lambda v: int(v * st["alpha"])))
+                    c.img.paste(g, (int(cx * S - g.width / 2), int(cy * S - g.height / 2)), g)
+                except Exception:  # noqa: BLE001
+                    pass
+            if o["name"] != "ground" and o["w"] < 0.9:                # soft contact shadow
+                c.d.ellipse([(cx - w_px * 0.3) * S, (cy + bot - h_px * 0.02) * S, (cx + w_px * 0.3) * S, (cy + bot + h_px * 0.04) * S],
+                            fill=(0, 0, 0, int(55 * st["alpha"])))
+            c.img.paste(im, (int(cx * S - im.width / 2), int(cy * S - im.height / 2)), im)
         if o["show_label"] and o["label"] and st["alpha"] > 0.5:
-            c.text(cx, cy + bot + c.u * 0.04, o["label"], c.u * 0.034, maxw=w_px * 1.6 + c.u * 0.1, maxlines=1)
+            from animations import font
+            ly, fs = cy + bot + c.u * 0.045, c.u * 0.034
+            f = font(fs * S, o["label"])
+            tw = c.d.textlength(o["label"], font=f) / S
+            pop = min(1.0, (st["alpha"] - 0.5) * 2)
+            c.rrect(cx - tw / 2 - fs * 0.6, ly - fs * 0.75, cx + tw / 2 + fs * 0.6, ly + fs * 0.75, fs * 0.75,
+                    (12, 20, 44, int(190 * pop)), outline=(120, 190, 255, int(220 * pop)), width=max(1.2, c.u * 0.0035))
+            c.text(cx, ly, o["label"], fs, maxw=w_px * 1.6 + c.u * 0.1, maxlines=1)
         c.d = ImageDraw.Draw(c.img, "RGBA")
