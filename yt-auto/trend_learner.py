@@ -52,17 +52,28 @@ def _iso_seconds(d):
     return h * 3600 + mi * 60 + s
 
 
-def find_trending(key):
-    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+def _search_ids(key, q, since):
     r = requests.get(f"{YT}/search", timeout=40, params=dict(
         part="id", type="video", videoDuration="short", order="viewCount", maxResults=30,
-        q=getattr(config, "NICHE", "science"), publishedAfter=since), headers={"x-goog-api-key": key})
+        q=q, publishedAfter=since), headers={"x-goog-api-key": key})
     r.raise_for_status()
-    ids = [i["id"]["videoId"] for i in r.json().get("items", [])]
+    return [i["id"]["videoId"] for i in r.json().get("items", [])]
+
+
+def find_trending(key):
+    """Short search phrases work far better than the long NICHE sentence (that one found nothing)."""
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    queries = getattr(config, "TREND_QUERIES", None) or [str(getattr(config, "NICHE", "science"))[:40]]
+    ids = []
+    for q in queries:
+        try:
+            ids += [i for i in _search_ids(key, q, since) if i not in ids]
+        except Exception as e:  # noqa: BLE001
+            print(f"[trend] search '{q}' failed: {str(e)[:120]}")
     if not ids:
         return []
     r = requests.get(f"{YT}/videos", timeout=40, params=dict(
-        part="contentDetails,statistics,snippet", id=",".join(ids)), headers={"x-goog-api-key": key})
+        part="contentDetails,statistics,snippet", id=",".join(ids[:50])), headers={"x-goog-api-key": key})
     r.raise_for_status()
     now = dt.datetime.now(dt.timezone.utc)
     scored = []
