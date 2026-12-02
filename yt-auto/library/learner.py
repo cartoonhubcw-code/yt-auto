@@ -29,6 +29,7 @@ LIB = Path(__file__).with_name("library.json")
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 YT = "https://www.googleapis.com/youtube/v3"
 NICHE = os.environ.get("LIB_NICHE", "science and technology")
+QUERIES = [q.strip() for q in os.environ.get("LIB_QUERIES", "cars explained,gaming explained,how it works,blender 3d").split(",") if q.strip()]
 MAX_NEW = int(os.environ.get("LIB_MAX_NEW", "8"))
 PICK, DAYS, MAX_OBJECTS, MAX_EXAMPLES, TRIES = 2, 14, 300, 40, 3
 ACTIONS = ["appear", "fall", "rise", "move", "grow", "shrink", "pulse", "shake", "spin", "orbit", "fade", "highlight"]
@@ -139,12 +140,18 @@ TITLES = {}
 
 def trending(key):
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    r = requests.get(f"{YT}/search", timeout=40, params=dict(part="id", type="video", videoDuration="short",
-                     order="viewCount", maxResults=30, q=NICHE, publishedAfter=since), headers={"x-goog-api-key": key})
-    r.raise_for_status()
-    ids = [i["id"]["videoId"] for i in r.json().get("items", [])]
+    ids = []
+    for q in QUERIES:                                        # short phrases find far more than one long sentence
+        try:
+            r = requests.get(f"{YT}/search", timeout=40, params=dict(part="id", type="video", videoDuration="short",
+                             order="viewCount", maxResults=30, q=q, publishedAfter=since), headers={"x-goog-api-key": key})
+            r.raise_for_status()
+            ids += [i["id"]["videoId"] for i in r.json().get("items", []) if i["id"]["videoId"] not in ids]
+        except Exception as e:  # noqa: BLE001
+            log(f"search '{q}' failed:", str(e)[:120])
     if not ids:
         return []
+    ids = ids[:50]
     r = requests.get(f"{YT}/videos", timeout=40, params=dict(part="contentDetails,statistics,snippet",
                      id=",".join(ids)), headers={"x-goog-api-key": key})
     r.raise_for_status()
@@ -233,7 +240,7 @@ thing that would work as a stock-photo search or a simple icon (e.g. "stethoscop
 {{"alternatives": ["...", "...", "..."]}}"""
 
 
-def fetch(names, rounds=4, budget_s=300):
+def fetch(names, rounds=4, budget_s=300, patient=True):
     """ON-DEMAND mode: keep trying until every requested object exists (or rounds / time budget run out).
     Each round tries: drawing -> detailed drawing -> Pexels photo, then retries with simpler alternative words.
     Saves into library.json as soon as an object is found. Returns {name: entry} of what it got."""
@@ -249,6 +256,10 @@ def fetch(names, rounds=4, budget_s=300):
             try:
                 entry = draw_object(n)
             except RateLimited:
+                if not patient:                          # inside a video run: never sit and wait - the nightly library bot does it
+                    log("Gemini rate limit - not waiting; the library bot will draw the rest later")
+                    todo = [t for t in todo if t in got]
+                    break
                 log("Gemini rate limit - waiting 60 s")
                 time.sleep(60)
                 continue
@@ -259,7 +270,8 @@ def fetch(names, rounds=4, budget_s=300):
                         if entry:
                             break
                 except RateLimited:
-                    time.sleep(60)
+                    if patient:
+                        time.sleep(60)
                 except Exception as e:  # noqa: BLE001
                     log("alternatives failed:", e)
             if entry:
