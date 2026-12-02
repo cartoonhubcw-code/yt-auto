@@ -60,8 +60,39 @@ def clean(recipe):
     return {"parts": out}
 
 
-def render(recipe, size=256, bg=None):
-    """RGBA image of the object (transparent background unless bg is given)."""
+def polish(img):
+    """Makes a flat drawing look finished: soft top-left light, darker bottom edge, a glossy highlight and a dark outline.
+    Pure Pillow/numpy, no downloads."""
+    import numpy as np
+    from PIL import ImageFilter
+    a = img.getchannel("A")
+    if not a.getbbox():
+        return img
+    arr = np.asarray(img).astype(np.float32)
+    h, w = arr.shape[:2]
+    yy = np.linspace(0, 1, h)[:, None]
+    xx = np.linspace(0, 1, w)[None, :]
+    light = 1.12 - 0.30 * yy - 0.07 * xx
+    arr[..., :3] = np.clip(arr[..., :3] * light[..., None], 0, 255)
+    body = Image.fromarray(arr.astype("uint8"), "RGBA")
+    # glossy sheen: a soft white band across the upper third, only where the object is
+    sheen = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(sheen).ellipse([-w * 0.25, -h * 0.55, w * 0.95, h * 0.32], fill=46)
+    sheen = sheen.filter(ImageFilter.GaussianBlur(max(2, w // 40)))
+    sheen = Image.fromarray((np.asarray(sheen).astype(np.float32) * np.asarray(a).astype(np.float32) / 255.0).astype("uint8"), "L")
+    white = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    white.putalpha(sheen)
+    body = Image.alpha_composite(body, white)
+    # outline
+    r = max(2, w // 110)
+    edge = a.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(0.8))
+    out = Image.new("RGBA", (w, h), (14, 22, 48, 0))
+    out.putalpha(edge.point(lambda v: min(255, int(v * 1.0))))
+    return Image.alpha_composite(out, body)
+
+
+def render(recipe, size=256, bg=None, shine=True):
+    """RGBA image of the object (transparent background unless bg is given). shine=True adds shading + outline."""
     r = clean(recipe)
     S = 3
     px = size * S
@@ -97,4 +128,10 @@ def render(recipe, size=256, bg=None):
                 d.line(pts + [pts[0]], fill=stroke, width=w, joint="curve")
         elif t == "line":
             d.line([X(a) for a in p["pts"]], fill=stroke or fill or "#000000", width=w, joint="curve")
-    return img.resize((size, size), Image.LANCZOS)
+    img = img.resize((size, size), Image.LANCZOS)
+    if shine and bg is None:
+        try:
+            img = polish(img)
+        except Exception:  # noqa: BLE001  (never lose an object because of decoration)
+            pass
+    return img

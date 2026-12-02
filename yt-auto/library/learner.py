@@ -19,6 +19,9 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # keys.py lives next to main.py
+import keys  # noqa: E402
+
 import seed
 import shapes
 
@@ -81,7 +84,7 @@ _MODELS = []
 def models():
     if _MODELS:
         return _MODELS
-    key = os.environ["GEMINI_API_KEY"]
+    key = keys.first()
     r = requests.get(f"{BASE}/models", headers={"x-goog-api-key": key}, params={"pageSize": 200}, timeout=60)
     r.raise_for_status()
     found = []
@@ -98,11 +101,13 @@ def models():
 def gemini(parts, temperature=0.3, timeout=100):
     """Calls Gemini; waits and retries on busy/limit errors (429/5xx), then tries the next model."""
     import time
-    key, last, limited = os.environ["GEMINI_API_KEY"], None, False
+    last, limited = None, False
     for model in models():
         for wait in (0, 12):
             if wait:
-                time.sleep(wait)
+                if len(keys.all_keys()) < 2 or not keys.ready_keys() or keys._COOL.get(keys.ready_keys()[0], 0) > time.monotonic():
+                    time.sleep(wait)
+            key = keys.first()
             try:
                 r = requests.post(f"{BASE}/models/{model}:generateContent", timeout=timeout,
                                   headers={"x-goog-api-key": key},
@@ -121,6 +126,7 @@ def gemini(parts, temperature=0.3, timeout=100):
             last = f"{model} HTTP {r.status_code} {r.text[:120]!r}"
             if r.status_code == 429:
                 limited = True
+                keys.limited(key)
             if r.status_code not in (429, 500, 502, 503, 504):
                 break
     if limited:
@@ -319,7 +325,7 @@ def run(watch=None, draw=None, find=None):
     d = load()
     save(d)                                              # make sure a valid library.json always exists
     ykey = os.environ.get("YOUTUBE_API_KEY", "")
-    if find is trending and (not ykey or not os.environ.get("GEMINI_API_KEY")):
+    if find is trending and (not ykey or not keys.have()):
         log("YOUTUBE_API_KEY / GEMINI_API_KEY missing - library unchanged")
         return d
     ids = find(ykey)
