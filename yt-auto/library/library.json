@@ -9197,6 +9197,312 @@
    },
    "source": "learned",
    "added": "2026-12-02"
+  },
+  "air_filter": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       20.0,
+       18.0,
+       60.0,
+       64.0
+      ],
+      "radius": 6.0,
+      "fill": "#FF6B35",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        25.0,
+        22.0
+       ],
+       [
+        75.0,
+        22.0
+       ]
+      ],
+      "stroke": "#FF9E7A",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       26.0,
+       24.0,
+       48.0,
+       52.0
+      ],
+      "radius": 3.0,
+      "fill": "#FFFFFF",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       26.0,
+       24.0,
+       8.0,
+       52.0
+      ],
+      "radius": 0,
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       34.0,
+       24.0,
+       8.0,
+       52.0
+      ],
+      "radius": 0,
+      "fill": "#F8FAFC",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       42.0,
+       24.0,
+       8.0,
+       52.0
+      ],
+      "radius": 0,
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       50.0,
+       24.0,
+       8.0,
+       52.0
+      ],
+      "radius": 0,
+      "fill": "#F8FAFC",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       58.0,
+       24.0,
+       8.0,
+       52.0
+      ],
+      "radius": 0,
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       66.0,
+       24.0,
+       8.0,
+       52.0
+      ],
+      "radius": 0,
+      "fill": "#F8FAFC",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        34.0,
+        24.0
+       ],
+       [
+        34.0,
+        76.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        42.0,
+        24.0
+       ],
+       [
+        42.0,
+        76.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        50.0,
+        24.0
+       ],
+       [
+        50.0,
+        76.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        58.0,
+        24.0
+       ],
+       [
+        58.0,
+        76.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        66.0,
+        24.0
+       ],
+       [
+        66.0,
+        76.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        5.0,
+        34.0
+       ],
+       [
+        17.0,
+        34.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        9.0,
+        50.0
+       ],
+       [
+        19.0,
+        50.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        6.0,
+        66.0
+       ],
+       [
+        16.0,
+        66.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       11.0,
+       42.0
+      ],
+      "r": 2.0,
+      "fill": "#64748B",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        81.0,
+        34.0
+       ],
+       [
+        93.0,
+        34.0
+       ]
+      ],
+      "stroke": "#38BDF8",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        79.0,
+        50.0
+       ],
+       [
+        95.0,
+        50.0
+       ]
+      ],
+      "stroke": "#38BDF8",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        82.0,
+        66.0
+       ],
+       [
+        92.0,
+        66.0
+       ]
+      ],
+      "stroke": "#38BDF8",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       87.0,
+       42.0
+      ],
+      "r": 2.0,
+      "fill": "#7DD3FC",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-02"
   }
  },
  "examples": [
@@ -9447,13 +9753,13 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 25,
-  "stylus_pen": 25,
-  "glass_panel": 25,
-  "transparent_layer": 25,
-  "sponge": 25,
-  "grid_paper": 25,
-  "winter_glove": 25,
+  "glass_layer": 30,
+  "stylus_pen": 30,
+  "glass_panel": 30,
+  "transparent_layer": 30,
+  "sponge": 30,
+  "grid_paper": 30,
+  "winter_glove": 30,
   "hand": 1,
   "glass_cutter": 1,
   "glass_sheet": 1,
@@ -9468,19 +9774,21 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 11,
+  "fire": 16,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 20,
-  "muscle_car": 20,
-  "turbocharger": 60,
-  "oxygen": 20,
-  "exhaust_gas": 20,
-  "fan": 20,
-  "turbine": 15,
-  "compressor_fan": 15,
-  "air": 15,
-  "suitcase": 15
+  "hatchback": 25,
+  "muscle_car": 25,
+  "turbocharger": 75,
+  "oxygen": 25,
+  "exhaust_gas": 40,
+  "fan": 25,
+  "turbine": 20,
+  "compressor_fan": 20,
+  "air": 20,
+  "suitcase": 20,
+  "turbine_wheel": 10,
+  "compressor_wheel": 5
  },
  "attempts": {
   "microscope": 3,

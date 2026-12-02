@@ -11,11 +11,15 @@
  "muscle_car": 1,
  "turbocharger": 3,
  "oxygen": 1,
- "exhaust_gas": 1,
+ "exhaust_gas": 4,
  "fan": 1,
  "turbine": 1,
  "compressor_fan": 1,
  "air": 1,
  "suitcase": 1,
- "fire": 1
+ "fire": 1,
+ "turbine_wheel": 2,
+ "compressor_wheel": 1,
+ "air_molecules": 1,
+ "smooth_tyre": 3
 }
