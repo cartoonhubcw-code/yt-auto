@@ -7,7 +7,7 @@ MAKE_SHORT = True                         # a separate 9:16 YouTube Short on its
 # ---- Channel content ----
 NICHE = "how cars, video games, 3D graphics (Blender) and gadgets work"          # what your channel is about
 AUDIENCE = "Indian teens and young adults who love cars, gaming and tech"            # who you are explaining to
-LANGUAGE = "Hinglish"                      # script language
+LANGUAGE = "English"                       # script language ("Hinglish" = Hindi voice, "English" = Kokoro af_heart voice)
 # Long video: ~150 words per minute of narration.  900 words ~ 6 minutes.
 TARGET_WORDS = 900
 SCENES = 12                               # number of scenes in the long video
@@ -18,9 +18,13 @@ SHORT_SCENES = 5
 
 # ---- Voice (edge-tts, free). List all voices:  edge-tts --list-voices ----
 # Free Hindi voices: "hi-IN-SwaraNeural" (female) and "hi-IN-MadhurNeural" (male). Change this ONE line to switch.
-VOICE = "hi-IN-SwaraNeural"
+VOICE = "en-US-AvaMultilingualNeural"   # edge-tts voice, also the backup if Kokoro fails. Hinglish: "hi-IN-SwaraNeural"
+# Main voice for English: Kokoro (free, natural, runs on the GitHub runner CPU). Used only when LANGUAGE = "English".
+TTS_ENGINE = "kokoro"                     # "kokoro" | "edge"
+KOKORO_VOICE = "af_heart"                 # other good ones: af_bella, am_michael, af_nicole
+KOKORO_SPEED = 1.0
 # The voice reads Devanagari (real Hindi spelling) far more naturally than Roman letters; captions stay Roman.
-SPEECH_DEVANAGARI = True
+SPEECH_DEVANAGARI = False                # only for Hinglish with a Hindi voice
 VOICE_RATE = "+0%"                        # e.g. "-5%" slower, "+10%" faster
 SHORT_VOICE_RATE = "+8%"                  # Shorts feel better a little faster
 
