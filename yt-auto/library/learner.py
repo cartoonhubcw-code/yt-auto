@@ -106,8 +106,8 @@ def gemini(parts, temperature=0.3, timeout=100):
     for model in models():
         for wait in (0, 12):
             if wait:
-                if len(keys.all_keys()) < 2 or not keys.ready_keys() or keys._COOL.get(keys.ready_keys()[0], 0) > time.monotonic():
-                    time.sleep(wait)
+                if not keys.ready_keys():
+                    time.sleep(min(wait, keys.wait_needed() or wait))
             key = keys.first()
             try:
                 r = requests.post(f"{BASE}/models/{model}:generateContent", timeout=timeout,
@@ -127,7 +127,7 @@ def gemini(parts, temperature=0.3, timeout=100):
             last = f"{model} HTTP {r.status_code} {r.text[:120]!r}"
             if r.status_code == 429:
                 limited = True
-                keys.limited(key)
+                keys.limited(key, 65, False, "(library)")
             if r.status_code not in (429, 500, 502, 503, 504):
                 break
     if limited:
