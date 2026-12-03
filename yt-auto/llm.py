@@ -1,7 +1,16 @@
 """Free LLM access: tries Gemini first, then Groq. Both have free tiers (no card).
 
-Gemini models are auto-discovered from the API, so retired model names
-(or a stale GEMINI_MODELS setting) can no longer cause 404 errors.
+Fixes compared with the old version:
+  * Quota cooldowns are tracked per (key, MODEL). Gemini's free limits are per model, so
+    one exhausted model no longer blocks the other models that still have quota.
+  * A request that hit a quota error (429) is never retried on the same model.
+  * Server-busy errors (5xx) are not hammered: go to the next model after a short pause.
+  * Only bad output (invalid JSON / failed validation) gets ONE retry on the same model.
+  * Hard cap on the number of API requests per run (LLM_MAX_REQUESTS, default 30).
+  * Short per-minute limits are waited out even when a Groq key exists.
+  * The Gemini / Groq model lists are fetched once per run, not on every call.
+  * Groq errors now show the real reason (response body) instead of a bare "404".
+  * Every failure is printed immediately, so the log shows what really happened.
 """
 import json
 import os
@@ -13,7 +22,25 @@ import requests
 import keys
 
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+GROQ_BASE = "https://api.groq.com/openai/v1"
 DEFAULT_GEMINI_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite"
+DEFAULT_GROQ_MODELS = "llama-3.3-70b-versatile"
+
+MAX_REQUESTS = int(os.getenv("LLM_MAX_REQUESTS", "30"))   # hard cap per run
+DAILY_COOLDOWN = 6 * 3600                                  # seconds a daily-limited model is skipped
+
+_used = 0                    # generate requests sent in this run
+_cool = {}                   # (key, model) -> time.time() when it may be used again
+_gemini_models_cache = None
+_groq_models_cache = None
+
+
+class QuotaExhausted(RuntimeError):
+    """Every provider failed only because of quota limits (retrying cannot help)."""
+
+
+class RequestBudgetExceeded(RuntimeError):
+    """Too many API requests in one run; stopped to protect the free quota."""
 
 
 def _clean_json(text: str):
@@ -22,21 +49,26 @@ def _clean_json(text: str):
     return json.loads(text)
 
 
+def _count_request():
+    global _used
+    if _used >= MAX_REQUESTS:
+        raise RequestBudgetExceeded(
+            f"LLM request budget of {MAX_REQUESTS} reached - stopping to protect the free quota")
+    _used += 1
+
+
+# ----------------------------------------------------------------------------- Gemini
 def _gemini_available_models():
     """Return the model IDs this API key can call with generateContent."""
     key = keys.first()
     names = []
     token = None
-    for _ in range(5):  # a few pages is plenty
+    for _ in range(5):
         params = {"pageSize": 200}
         if token:
             params["pageToken"] = token
-        r = requests.get(
-            f"{GEMINI_BASE}/models",
-            headers={"x-goog-api-key": key},
-            params=params,
-            timeout=60,
-        )
+        r = requests.get(f"{GEMINI_BASE}/models", headers={"x-goog-api-key": key},
+                         params=params, timeout=60)
         r.raise_for_status()
         data = r.json()
         for m in data.get("models", []):
@@ -49,8 +81,7 @@ def _gemini_available_models():
 
 
 def _auto_pick(available):
-    """Newest stable text models: gemini-<ver>-flash and -flash-lite only
-    (skips preview, image, tts, live, etc.). Newest version first, flash before lite."""
+    """Newest stable text models: gemini-<ver>-flash and -flash-lite only."""
     found = []
     for name in available:
         m = re.match(r"^gemini-(\d+(?:\.\d+)*)-flash(-lite)?$", name)
@@ -62,15 +93,15 @@ def _auto_pick(available):
 
 
 def _gemini_models():
-    configured = [
-        m.strip()
-        for m in os.getenv("GEMINI_MODELS", DEFAULT_GEMINI_MODELS).split(",")
-        if m.strip()
-    ]
+    global _gemini_models_cache
+    if _gemini_models_cache is not None:
+        return _gemini_models_cache
+    configured = [m.strip() for m in os.getenv("GEMINI_MODELS", DEFAULT_GEMINI_MODELS).split(",") if m.strip()]
     try:
         available = set(_gemini_available_models())
     except Exception as e:  # noqa: BLE001
         print(f"[llm] could not list Gemini models ({e}); using configured names")
+        _gemini_models_cache = configured
         return configured
     ordered = [m for m in configured if m in available]
     for m in _auto_pick(available):
@@ -81,23 +112,9 @@ def _gemini_models():
         print(f"[llm] configured models not available for this key, skipped: {skipped}")
     if not ordered:
         print("[llm] no suitable Gemini models found for this key")
+    print(f"[llm] Gemini models in order: {ordered}")
+    _gemini_models_cache = ordered
     return ordered
-
-
-def _gemini(prompt: str, model: str, key: str | None = None):
-    key = key or keys.first()
-    url = f"{GEMINI_BASE}/models/{model}:generateContent"
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
-    }
-    r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=120)
-    if r.status_code == 429:
-        delay, daily, msg = quota_info(r)
-        keys.limited(key, (delay or 60) + 2, daily, f"({model})")
-        raise requests.HTTPError(f"429 {'daily' if daily else 'per-minute'} limit: {msg}", response=r)
-    r.raise_for_status()
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
 
 
 def quota_info(r):
@@ -119,11 +136,38 @@ def quota_info(r):
     return delay, daily, str(err.get("message", ""))[:110]
 
 
+def _ready_keys(model):
+    """Keys that are not cooling down FOR THIS MODEL."""
+    now = time.time()
+    return [k for k in keys.ready_keys() if _cool.get((k, model), 0) <= now]
+
+
+def _gemini(prompt: str, model: str, key: str | None = None):
+    key = key or keys.first()
+    _count_request()
+    url = f"{GEMINI_BASE}/models/{model}:generateContent"
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
+    }
+    r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=120)
+    if r.status_code == 429:
+        delay, daily, msg = quota_info(r)
+        wait = DAILY_COOLDOWN if daily else (delay or 60) + 2
+        _cool[(key, model)] = time.time() + wait      # ONLY this model is paused
+        print(f"[keys] {model}: {'DAILY' if daily else 'per-minute'} limit hit - "
+              f"pausing only this model for {int(wait)}s")
+        raise requests.HTTPError(f"429 {'daily' if daily else 'per-minute'} limit: {msg}", response=r)
+    r.raise_for_status()
+    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+
 def _gemini_any_key(prompt: str, model: str):
+    ready = _ready_keys(model)
+    if not ready:
+        raise requests.HTTPError(f"429 {model} is paused (no request sent)")
     err = None
-    if not keys.ready_keys():
-        raise requests.HTTPError("429 all Gemini keys are resting")
-    for key in keys.ready_keys():
+    for key in ready:
         try:
             return _gemini(prompt, model, key)
         except requests.HTTPError as e:
@@ -134,10 +178,40 @@ def _gemini_any_key(prompt: str, model: str):
     raise err or RuntimeError("no Gemini key")
 
 
+# ----------------------------------------------------------------------------- Groq
+_GROQ_SKIP = re.compile(r"guard|whisper|tts|orpheus|playai|distil|embed|vision|safeguard", re.I)
+
+
+def _groq_models():
+    """Configured Groq models that really exist; if none do, pick current chat models from Groq's list."""
+    global _groq_models_cache
+    if _groq_models_cache is not None:
+        return _groq_models_cache
+    configured = [m.strip() for m in os.getenv("GROQ_MODELS", DEFAULT_GROQ_MODELS).split(",") if m.strip()]
+    try:
+        r = requests.get(f"{GROQ_BASE}/models",
+                         headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"}, timeout=30)
+        r.raise_for_status()
+        available = [m["id"] for m in r.json().get("data", []) if m.get("active", True)]
+    except Exception as e:  # noqa: BLE001
+        print(f"[llm] could not list Groq models ({e}); using configured names")
+        _groq_models_cache = configured
+        return configured
+    good = [m for m in configured if m in available]
+    if not good:
+        chat = [m for m in available if not _GROQ_SKIP.search(m)]
+        chat.sort(key=lambda m: (not re.search(r"70b|120b|versatile", m), m))
+        good = chat[:2]
+        print(f"[llm] Groq models {configured} not found. Using: {good}")
+    _groq_models_cache = good
+    return good
+
+
 def _groq(prompt: str, model: str):
     key = os.environ["GROQ_API_KEY"]
+    _count_request()
     r = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
+        f"{GROQ_BASE}/chat/completions",
         headers={"Authorization": f"Bearer {key}"},
         json={
             "model": model,
@@ -147,7 +221,9 @@ def _groq(prompt: str, model: str):
         },
         timeout=120,
     )
-    r.raise_for_status()
+    if not r.ok:
+        # show WHY (e.g. "model does not exist"), not just the status code
+        raise requests.HTTPError(f"{r.status_code} {r.text[:200]}", response=r)
     return r.json()["choices"][0]["message"]["content"]
 
 
@@ -156,42 +232,71 @@ def _providers():
     out = []
     if keys.have():
         for m in _gemini_models():
-            # each model is tried with every key: a limited key is skipped, the next key answers
             out.append((f"gemini:{m}", lambda p, m=m: _gemini_any_key(p, m)))
     if os.getenv("GROQ_API_KEY"):
-        for m in os.getenv("GROQ_MODELS", "llama-3.3-70b-versatile").split(","):
-            m = m.strip()
-            if m:
-                out.append((f"groq:{m}", lambda p, m=m: _groq(p, m)))
+        for m in _groq_models():
+            out.append((f"groq:{m}", lambda p, m=m: _groq(p, m)))
     return out
 
 
+# ----------------------------------------------------------------------------- main entry
+def _kind(e: Exception) -> str:
+    """quota = limit reached, busy = server overloaded / network, http = other API error, bad_output = JSON/validation."""
+    if str(e).startswith("429"):
+        return "quota"
+    if isinstance(e, requests.HTTPError):
+        code = getattr(e.response, "status_code", None)
+        if code == 429:
+            return "quota"
+        return "busy" if (code is not None and code >= 500) else "http"
+    if isinstance(e, (requests.Timeout, requests.ConnectionError)):
+        return "busy"
+    return "bad_output"
+
+
 def generate_json(prompt: str, validate=None):
-    """Tries every Gemini key and model, then Groq. If everything is only RESTING (per-minute limit) it waits a minute and
-    tries again (up to 3 times) instead of losing the whole day's video."""
+    """Tries each Gemini model (every key), then Groq.
+
+    * quota error      -> next model at once (never the same model again)
+    * server busy      -> short pause, next model
+    * other API error  -> next model
+    * bad / invalid JSON -> ONE retry on the same model, then next model
+    * if only short (per-minute) limits are blocking, waits for them and sweeps again (max 3 sweeps)
+    """
     providers = _providers()
     if not providers:
         raise RuntimeError("No LLM key found. Set GEMINI_API_KEY and/or GROQ_API_KEY.")
-    errors = []
-    for sweep in range(4):
+    errors, kinds = [], []
+    for sweep in range(3):
         for label, fn in providers:
             for attempt in range(2):
-                if attempt and label.startswith("gemini") and not keys.ready_keys():
-                    break                     # every key is resting: go on to the next model / Groq
                 try:
                     data = _clean_json(fn(prompt))
                     if validate:
                         validate(data)
-                    print(f"[llm] ok via {label}")
+                    print(f"[llm] ok via {label}  (requests used this run: {_used}/{MAX_REQUESTS})")
                     return data
+                except RequestBudgetExceeded:
+                    raise
                 except Exception as e:  # noqa: BLE001
-                    errors.append(f"{label} attempt {attempt + 1}: {e}")
-                    if not str(e).startswith("429"):
-                        time.sleep(3)
-        wait = keys.wait_needed() if keys.have() else None
-        if sweep < 3 and wait is not None and not os.getenv("GROQ_API_KEY"):
-            print(f"[llm] Gemini free limit reached - waiting {int(wait) + 3} s and trying again ({sweep + 1}/3)", flush=True)
-            time.sleep(wait + 3)
+                    kind = _kind(e)
+                    errors.append(f"{label} attempt {attempt + 1} [{kind}]: {e}")
+                    kinds.append(kind)
+                    print(f"[llm] {label} attempt {attempt + 1} failed [{kind}]: {str(e)[:150]}", flush=True)
+                    if kind == "bad_output" and attempt == 0:
+                        continue              # one retry for bad output only
+                    if kind == "busy":
+                        time.sleep(2)
+                    break
+        now = time.time()
+        soon = [t - now for t in _cool.values() if 0 < t - now <= 90]
+        if sweep < 2 and soon:
+            wait = min(soon) + 1
+            print(f"[llm] short limit only - waiting {int(wait)}s, then sweeping again ({sweep + 1}/2)", flush=True)
+            time.sleep(wait)
             continue
         break
-    raise RuntimeError("All LLM providers failed:\n" + "\n".join(errors[-8:]))
+    msg = "\n".join(errors[-8:])
+    if kinds and all(k == "quota" for k in kinds):
+        raise QuotaExhausted("All LLM providers are out of quota:\n" + msg)
+    raise RuntimeError("All LLM providers failed:\n" + msg)

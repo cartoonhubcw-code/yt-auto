@@ -77,6 +77,8 @@ def _with_fallback(fn, *a):
     rather than losing the whole day's video."""
     try:
         return fn(*a)
+    except llm.QuotaExhausted:
+        raise  # out of quota: retrying without Devanagari cannot help and would only burn more requests
     except RuntimeError as e:
         if not getattr(config, "SPEECH_DEVANAGARI", False):
             raise
