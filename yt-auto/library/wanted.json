@@ -24,5 +24,7 @@
  "smooth_tyre": 3,
  "pump": 1,
  "fuel_air_mixture": 2,
- "exhaust_pipe": 1
+ "exhaust_pipe": 1,
+ "sensor": 1,
+ "wing": 4
 }
