@@ -1,11 +1,12 @@
 """Several free Gemini keys: when one hits its free limit the next one is used automatically.
 
 Secrets: GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3 ... (a key may also hold several keys separated by commas).
-Use keys from DIFFERENT Google accounts - the free quota is counted per project."""
+Use keys from DIFFERENT Google accounts/projects - the free quota is counted per project."""
 import os
 import time
 
 _COOL = {}          # key -> time (monotonic) until which it is resting after a 429
+DAILY_REST = 6 * 3600
 
 
 def all_keys():
@@ -20,23 +21,38 @@ def all_keys():
 
 
 def ready_keys():
-    """Keys that are not resting; if all are resting, the one that recovers first."""
+    """Keys that are not resting right now (may be empty)."""
     now = time.monotonic()
-    ks = all_keys()
-    ok = [k for k in ks if _COOL.get(k, 0) <= now]
-    return ok or sorted(ks, key=lambda k: _COOL.get(k, 0))[:1]
+    return [k for k in all_keys() if _COOL.get(k, 0) <= now]
 
 
 def first():
+    """A usable key; if every key is resting, the one that recovers first (for harmless calls like listing models)."""
     ks = ready_keys()
-    return ks[0] if ks else None
+    if ks:
+        return ks[0]
+    ks = all_keys()
+    return sorted(ks, key=lambda k: _COOL.get(k, 0))[0] if ks else None
 
 
-def limited(key, seconds=90):
+def limited(key, seconds=65, daily=False, why=""):
     """Call when a key got HTTP 429: it rests, the next key takes over."""
-    _COOL[key] = time.monotonic() + seconds
-    n = all_keys().index(key) + 1 if key in all_keys() else 0
-    print(f"[keys] Gemini key #{n} is at its free limit -> using the next key ({len(all_keys())} total)", flush=True)
+    _COOL[key] = time.monotonic() + (DAILY_REST if daily else max(5, min(float(seconds), 120)))
+    ks = all_keys()
+    n = ks.index(key) + 1 if key in ks else 0
+    kind = "DAILY free limit used up (resting for hours)" if daily else f"per-minute limit (resting ~{int(min(float(seconds), 120))} s)"
+    print(f"[keys] Gemini key #{n} of {len(ks)}: {kind} {why}".rstrip(), flush=True)
+
+
+def wait_needed():
+    """Seconds until the first resting key is usable again, or None when waiting would not help (daily limit / no keys)."""
+    ks = all_keys()
+    if not ks:
+        return None
+    now = time.monotonic()
+    waits = [max(0.0, _COOL.get(k, 0) - now) for k in ks]
+    best = min(waits)
+    return best if best <= 130 else None
 
 
 def have():
