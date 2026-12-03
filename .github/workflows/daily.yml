@@ -2,7 +2,8 @@ name: daily-video
 
 on:
   schedule:
-    - cron: "30 6 * * *"
+    - cron: "30 8 * * *"      # 14:00 IST - the main run, just AFTER the Gemini free quota resets (about 13:30 IST)
+    - cron: "30 11 * * *"     # 17:00 IST - a second chance if the first run failed (skips what is already done today)
   workflow_dispatch:
     inputs:
       test_mode:
