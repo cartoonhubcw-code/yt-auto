@@ -25,6 +25,7 @@ PROFILE = Path(__file__).with_name("style_profile.json")
 KEEP = 6                 # rolling number of learned trend profiles
 PICK = 1                 # Shorts analysed per run (video input is heavy on the free Gemini limits)
 DAYS = 14
+REFRESH_DAYS = 6          # learn from trending Shorts about once a week (each watch uses a lot of the free quota)
 YT = "https://www.googleapis.com/youtube/v3"
 
 PROMPT = """You are a video-editing analyst. Watch this vertical YouTube Short and describe ONLY its editing and
@@ -89,24 +90,23 @@ def find_trending(key):
 
 
 def analyse(video_id):
-    """Asks Gemini to watch the public Short by URL."""
+    """Asks Gemini to watch the public Short by URL. Watching a video is the most expensive thing the free quota does, so:
+    low video resolution, and at the first 'limit reached' this STOPS (the daily video needs that quota more than this does)."""
     last = None
-    for model in llm._auto_pick(llm._gemini_available_models()) or ["gemini-3.5-flash"]:
+    models = (llm._auto_pick(llm._gemini_available_models()) or ["gemini-3.5-flash"])[:2]
+    for model in models:
         body = {"contents": [{"parts": [
             {"file_data": {"file_uri": f"https://www.youtube.com/watch?v={video_id}"}},
             {"text": PROMPT}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
-        import time
-        for wait in (0, 25, 60):                            # busy / free-tier limit: wait and retry
-            if wait:
-                time.sleep(wait)
-            key = keys.first()
-            r = requests.post(f"{llm.GEMINI_BASE}/models/{model}:generateContent", json=body, timeout=240,
-                              headers={"x-goog-api-key": key})
-            if r.status_code == 429:
-                keys.limited(key)
-            if r.status_code not in (429, 500, 503):
-                break
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2,
+                                 "mediaResolution": "MEDIA_RESOLUTION_LOW"}}
+        key = keys.first()
+        r = requests.post(f"{llm.GEMINI_BASE}/models/{model}:generateContent", json=body, timeout=240,
+                          headers={"x-goog-api-key": key})
+        if r.status_code == 429:
+            delay, daily, msg = llm.quota_info(r)
+            keys.limited(key, (delay or 60) + 2, daily, f"({model}, style learning)")
+            raise RuntimeError("free Gemini limit reached - style learning skipped so the video can use the quota")
         if r.status_code == 200:
             try:
                 return llm._clean_json(r.json()["candidates"][0]["content"]["parts"][0]["text"])
@@ -150,10 +150,14 @@ def main():
         print("[trend] YOUTUBE_API_KEY / GEMINI_API_KEY not set - keeping existing style profile")
         return 0
     try:
-        ids = find_trending(ykey)
-        print(f"[trend] trending Shorts picked: {ids}")
         data = json.loads(PROFILE.read_text(encoding="utf-8")) if PROFILE.exists() else {"profiles": {}}
         profs = data.setdefault("profiles", {})
+        newest = max((p.get("learned", "") for k, p in profs.items() if k.startswith("trend_")), default="")
+        if newest and (dt.date.today() - dt.date.fromisoformat(newest)).days < REFRESH_DAYS:
+            print(f"[trend] style was learned on {newest} (refreshes every {REFRESH_DAYS} days) - skipping, saving the free quota")
+            return 0
+        ids = find_trending(ykey)
+        print(f"[trend] trending Shorts picked: {ids}")
         got = 0
         for vid in ids:
             try:
