@@ -93,13 +93,36 @@ def _gemini(prompt: str, model: str, key: str | None = None):
     }
     r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=120)
     if r.status_code == 429:
-        keys.limited(key)
+        delay, daily, msg = quota_info(r)
+        keys.limited(key, (delay or 60) + 2, daily, f"({model})")
+        raise requests.HTTPError(f"429 {'daily' if daily else 'per-minute'} limit: {msg}", response=r)
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]["parts"][0]["text"]
 
 
+def quota_info(r):
+    """(retry seconds or None, is it the DAILY quota?, short message) from a Gemini 429 answer."""
+    try:
+        err = r.json().get("error", {})
+    except Exception:  # noqa: BLE001
+        return None, False, ""
+    txt = json.dumps(err)
+    delay = None
+    for d in err.get("details", []) or []:
+        rd = d.get("retryDelay") if isinstance(d, dict) else None
+        if rd:
+            try:
+                delay = float(str(rd).rstrip("s"))
+            except ValueError:
+                pass
+    daily = "PerDay" in txt or "per day" in txt.lower()
+    return delay, daily, str(err.get("message", ""))[:110]
+
+
 def _gemini_any_key(prompt: str, model: str):
     err = None
+    if not keys.ready_keys():
+        raise requests.HTTPError("429 all Gemini keys are resting")
     for key in keys.ready_keys():
         try:
             return _gemini(prompt, model, key)
@@ -144,21 +167,31 @@ def _providers():
 
 
 def generate_json(prompt: str, validate=None):
+    """Tries every Gemini key and model, then Groq. If everything is only RESTING (per-minute limit) it waits a minute and
+    tries again (up to 3 times) instead of losing the whole day's video."""
     providers = _providers()
     if not providers:
         raise RuntimeError("No LLM key found. Set GEMINI_API_KEY and/or GROQ_API_KEY.")
     errors = []
-    for label, fn in providers:
-        for attempt in range(2):
-            if attempt and label.startswith("gemini") and not [k for k in keys.ready_keys() if keys._COOL.get(k, 0) <= time.monotonic()]:
-                break                         # every key is resting: go on to the next model / Groq
-            try:
-                data = _clean_json(fn(prompt))
-                if validate:
-                    validate(data)
-                print(f"[llm] ok via {label}")
-                return data
-            except Exception as e:  # noqa: BLE001
-                errors.append(f"{label} attempt {attempt + 1}: {e}")
-                time.sleep(3)
-    raise RuntimeError("All LLM providers failed:\n" + "\n".join(errors))
+    for sweep in range(4):
+        for label, fn in providers:
+            for attempt in range(2):
+                if attempt and label.startswith("gemini") and not keys.ready_keys():
+                    break                     # every key is resting: go on to the next model / Groq
+                try:
+                    data = _clean_json(fn(prompt))
+                    if validate:
+                        validate(data)
+                    print(f"[llm] ok via {label}")
+                    return data
+                except Exception as e:  # noqa: BLE001
+                    errors.append(f"{label} attempt {attempt + 1}: {e}")
+                    if not str(e).startswith("429"):
+                        time.sleep(3)
+        wait = keys.wait_needed() if keys.have() else None
+        if sweep < 3 and wait is not None and not os.getenv("GROQ_API_KEY"):
+            print(f"[llm] Gemini free limit reached - waiting {int(wait) + 3} s and trying again ({sweep + 1}/3)", flush=True)
+            time.sleep(wait + 3)
+            continue
+        break
+    raise RuntimeError("All LLM providers failed:\n" + "\n".join(errors[-8:]))
