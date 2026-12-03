@@ -9503,6 +9503,233 @@
    },
    "source": "learned",
    "added": "2026-12-02"
+  },
+  "pump": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       88.0
+      ],
+      "rx": 28.0,
+      "ry": 3.5,
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        42.0,
+        72.0
+       ],
+       [
+        20.0,
+        72.0
+       ],
+       [
+        16.0,
+        56.0
+       ],
+       [
+        24.0,
+        44.0
+       ]
+      ],
+      "stroke": "#1E293B",
+      "w": 6.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        42.0,
+        72.0
+       ],
+       [
+        20.0,
+        72.0
+       ],
+       [
+        16.0,
+        56.0
+       ],
+       [
+        24.0,
+        44.0
+       ]
+      ],
+      "stroke": "#475569",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       21.0,
+       38.0,
+       6.0,
+       8.0
+      ],
+      "radius": 1.0,
+      "fill": "#F59E0B",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       26.0,
+       78.0,
+       48.0,
+       8.0
+      ],
+      "radius": 3.0,
+      "fill": "#334155",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       47.0,
+       18.0,
+       6.0,
+       20.0
+      ],
+      "radius": 0,
+      "fill": "#94A3B8",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       41.0,
+       36.0,
+       18.0,
+       43.0
+      ],
+      "radius": 2.0,
+      "fill": "#EF4444",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       43.0,
+       38.0,
+       3.0,
+       39.0
+      ],
+      "radius": 1.0,
+      "fill": "#FCA5A5",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       39.0,
+       34.0,
+       22.0,
+       5.0
+      ],
+      "radius": 2.0,
+      "fill": "#334155",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       59.0,
+       61.0,
+       6.0,
+       5.0
+      ],
+      "radius": 0,
+      "fill": "#334155",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       71.0,
+       63.5
+      ],
+      "r": 10.0,
+      "fill": "#334155",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       71.0,
+       63.5
+      ],
+      "r": 7.5,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        71.0,
+        63.5
+       ],
+       [
+        75.0,
+        59.5
+       ]
+      ],
+      "stroke": "#EF4444",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       71.0,
+       63.5
+      ],
+      "r": 1.5,
+      "fill": "#1E293B",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       45.0,
+       12.0,
+       10.0,
+       8.0
+      ],
+      "radius": 2.0,
+      "fill": "#D97706",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       24.0,
+       14.0,
+       52.0,
+       7.0
+      ],
+      "radius": 3.5,
+      "fill": "#F59E0B",
+      "stroke": "#1E293B",
+      "w": 2.0
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-03"
   }
  },
  "examples": [
@@ -9753,13 +9980,13 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 35,
-  "stylus_pen": 35,
-  "glass_panel": 35,
-  "transparent_layer": 35,
-  "sponge": 35,
-  "grid_paper": 35,
-  "winter_glove": 35,
+  "glass_layer": 45,
+  "stylus_pen": 45,
+  "glass_panel": 45,
+  "transparent_layer": 45,
+  "sponge": 45,
+  "grid_paper": 45,
+  "winter_glove": 45,
   "hand": 1,
   "glass_cutter": 1,
   "glass_sheet": 1,
@@ -9774,23 +10001,23 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 21,
+  "fire": 31,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 30,
-  "muscle_car": 30,
-  "turbocharger": 90,
-  "oxygen": 30,
-  "exhaust_gas": 60,
-  "fan": 30,
-  "turbine": 25,
-  "compressor_fan": 25,
-  "air": 25,
-  "suitcase": 25,
-  "turbine_wheel": 20,
-  "compressor_wheel": 10,
-  "air_molecules": 5,
-  "smooth_tyre": 15
+  "hatchback": 40,
+  "muscle_car": 40,
+  "turbocharger": 120,
+  "oxygen": 40,
+  "exhaust_gas": 100,
+  "fan": 40,
+  "turbine": 35,
+  "compressor_fan": 35,
+  "air": 35,
+  "suitcase": 35,
+  "turbine_wheel": 40,
+  "compressor_wheel": 20,
+  "air_molecules": 15,
+  "smooth_tyre": 45
  },
  "attempts": {
   "microscope": 3,
