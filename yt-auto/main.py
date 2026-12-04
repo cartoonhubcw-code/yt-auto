@@ -42,7 +42,9 @@ RUNS = ROOT / "runs.json"
 WORK = ROOT / "work"
 TEST_MODE = os.getenv("TEST_MODE", "").lower() in ("1", "true", "yes")
 TEST_SCENES = int(os.getenv("TEST_SCENES", "3"))
-PLAN_ONLY_ENV = os.getenv("PLAN_ONLY", "").lower() in ("1", "true", "yes")
+_PLAN_ENV_RAW = os.getenv("PLAN_ONLY", "").strip().lower()
+PLAN_ONLY_FORCE_ON = _PLAN_ENV_RAW in ("1", "true", "yes")
+PLAN_ONLY_FORCE_OFF = _PLAN_ENV_RAW in ("0", "false", "no")
 
 
 def topic_path(kind):
@@ -197,8 +199,31 @@ def credits_text(credits):
     return "\n\nStock footage: Pexels (" + ", ".join(credits) + ")" if credits else ""
 
 
-def _write_plan_summary(entries):
-    """Build & emit the plan report when PLAN_ONLY is enabled."""
+def _write_summary_md(heading, body_text):
+    gh_sum = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
+    if gh_sum:
+        try:
+            with open(gh_sum, "a", encoding="utf-8") as f:
+                f.write(f"## {heading}\n\n```\n{body_text}\n```\n")
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _clear_plan_only_flags(briefs):
+    for b in briefs:
+        p = Path(b.get("path", ""))
+        if p.exists():
+            try:
+                txt = p.read_text(encoding="utf-8")
+                new_txt = re.sub(r"(?im)^plan_only:\s*true\s*$", "plan_only: false", txt)
+                if new_txt != txt:
+                    p.write_text(new_txt, encoding="utf-8")
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _write_plan_summary(entries, briefs=()):
+    """Build & emit the plan report when PLAN_ONLY is enabled, then clear plan_only in the brief for next run."""
     lines = ["=== VIDEO PLAN (awaiting your approval - not rendered or uploaded) ===", ""]
     for kind, topic, script, prof, disc in entries:
         syn = (disc or {}).get("synthesis") or {}
@@ -225,15 +250,11 @@ def _write_plan_summary(entries):
         lines.append("")
     if _NOTES:
         lines.extend(_NOTES)
+    lines.append("Next step: re-run the workflow with plan_only unchecked (and leave topic blank to use this saved brief, or enter a new topic) to render and upload.")
     text = "\n".join(lines)
     (ROOT / "latest_plan.txt").write_text(text, encoding="utf-8")
-    gh_sum = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
-    if gh_sum:
-        try:
-            with open(gh_sum, "a", encoding="utf-8") as f:
-                f.write("## Planned Video Brief\n\n```\n" + text + "\n```\n")
-        except Exception:  # noqa: BLE001
-            pass
+    _clear_plan_only_flags(briefs)
+    _write_summary_md("Planned Video Brief", text)
     print(text)
     notify.telegram(text)
 
@@ -267,7 +288,7 @@ def main():
     if not (req_long or req_short):
         raise SystemExit("config.py: enable MAKE_LONG and/or MAKE_SHORT")
 
-    skip = set() if (dry or TEST_MODE or PLAN_ONLY_ENV or os.getenv("FORCE_RUN")) else done_today()
+    skip = set() if (dry or TEST_MODE or PLAN_ONLY_FORCE_ON or os.getenv("FORCE_RUN")) else done_today()
     want_long = req_long and "long" not in skip
     want_short = req_short and "short" not in skip
     if skip:
@@ -276,17 +297,13 @@ def main():
         print("[daily cap] nothing left to make today")
         return
 
-    plan_only = PLAN_ONLY_ENV or any(b.get("plan_only") for b in pending_briefs)
-    if TEST_MODE:
-        print("[test mode] videos upload as PRIVATE and nothing is saved")
-    if plan_only:
-        print("[plan mode] will stop after discovery, script & fact-check (no render/upload)")
-
-    # Determine active profile for each requested format
+    # Determine active profile & active briefs for each requested format
     active_prof = niche.active_from_env()
+    active_briefs = []
     for kind in (("long",) if want_long else ()) + (("short",) if want_short else ()):
         brief_for_kind = next((b for b in pending_briefs if b["kind"] == kind), None)
         if brief_for_kind:
+            active_briefs.append(brief_for_kind)
             _PROFILES[kind] = brief_for_kind["profile"]
         elif active_prof:
             _PROFILES[kind] = active_prof
@@ -297,6 +314,18 @@ def main():
         else:
             _PROFILES[kind] = niche.build_profile(config.NICHE, "")
         _FOCUS[kind] = _PROFILES[kind]["key"]
+
+    if PLAN_ONLY_FORCE_ON:
+        plan_only = True
+    elif PLAN_ONLY_FORCE_OFF:
+        plan_only = False
+    else:
+        plan_only = any(b.get("plan_only") for b in active_briefs)
+
+    if TEST_MODE:
+        print("[test mode] videos upload as PRIVATE and nothing is saved")
+    if plan_only:
+        print("[plan mode] will stop after discovery, script & fact-check (no render/upload)")
 
     # Apply the primary profile to config (if short+long, prefer short or first active)
     primary_prof = _PROFILES.get("short") or _PROFILES.get("long") or active_prof
@@ -386,7 +415,7 @@ def main():
             plan_entries.append(("long", long_topic, long_script, _PROFILES["long"], _DISCOVERY.get("long")))
         if short_script:
             plan_entries.append(("short", short_topic, short_script, _PROFILES["short"], _DISCOVERY.get("short")))
-        _write_plan_summary(plan_entries)
+        _write_plan_summary(plan_entries, active_briefs)
         return
 
     # Drop blocked scripts before rendering
@@ -478,7 +507,9 @@ def main():
             if "short" in _MINE:
                 my_content.finish(_MINE["short"])
 
-    notify.telegram("\n\n".join(messages + _NOTES))
+    summary_text = "\n\n".join(messages + _NOTES)
+    _write_summary_md("Video Run Output", summary_text)
+    notify.telegram(summary_text)
     if any("FAILED" in m for m in messages) and not any(("youtu" in m or "instagram" in m) for m in messages):
         sys.exit(1)
 
