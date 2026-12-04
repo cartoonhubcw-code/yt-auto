@@ -131,6 +131,7 @@ Rules:
 - About {config.TARGET_WORDS} words of narration in total, split into exactly {config.SCENES} scenes (roughly equal length).
 - Scene 1 is a strong hook (a surprising question or fact). Middle scenes explain step by step, with ONE concrete analogy or example per major idea. Last scene is a short recap and a friendly call to subscribe.
 - Structure: hook -> why it matters to the viewer -> the idea in 3-4 clear steps (each step shown as something you can SEE) -> a surprising detail -> a one-line recap. Last scene: a friendly one-line reminder to subscribe.
+- TOPIC ANCHOR: Keep the title, hook, and every scene focused specifically on "{topic}" (not generic background on the broader category).
 - ORIGINALITY: NEVER copy sentences, wording, or scene order from YouTube videos or source pages. Write fresh narration in your own voice.
 - ACCURACY: Use ONLY facts supported by the reference material. Where sources/traditions differ, explicitly name the source or say "in some accounts". Never invent numbers, dates, or quotes.
 {_SPEAK}
@@ -178,6 +179,7 @@ Rules:
 - Middle scenes = the complete answer in clear steps (one visible cause/moment per scene) -> the surprising detail.
 - Last scene = the punchline: the answer in one short, satisfying line that connects back to the hook, so the Short loops when it replays.
 - ABSOLUTELY NO "watch the full video", "link in description", "part 2", "check the channel" or any pointer to other content. No call to action except an optional 3-word one ("follow for more").
+- TOPIC ANCHOR: The title, hook, and scenes MUST stay centered on "{topic}" — never drift into generic trivia about the parent platform/category.
 - ORIGINALITY: NEVER copy another creator's lines or structure verbatim; use only general pacing/hook patterns with fresh narration.
 - ACCURACY: Use ONLY facts supported by the reference material. Name the tradition/source when tellings differ. Never invent numbers, dates, or quotes.
 {_SPEAK}
