@@ -201,7 +201,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
-          PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.plan_only && '1' || '' }}
+          PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && (inputs.plan_only && '1' || '0') || '' }}
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
           BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
           BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
@@ -223,6 +223,20 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_APP_ID: ${{ secrets.IG_APP_ID }}
           IG_APP_SECRET: ${{ secrets.IG_APP_SECRET }}
+
+      - name: Upload rendered video & plan artifacts (downloadable from this run)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-videos-and-plan
+          path: |
+            yt-auto/work/short/final.mp4
+            yt-auto/work/long/final.mp4
+            yt-auto/work/long/thumb.jpg
+            yt-auto/dry_run_*.mp4
+            yt-auto/latest_plan.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Save progress
         if: success()
