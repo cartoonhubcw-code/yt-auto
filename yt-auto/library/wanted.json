@@ -26,5 +26,12 @@
  "fuel_air_mixture": 2,
  "exhaust_pipe": 1,
  "sensor": 1,
- "wing": 4
+ "wing": 4,
+ "star": 2,
+ "sage": 1,
+ "forest": 2,
+ "anjana": 2,
+ "diya": 1,
+ "ayodhya": 1,
+ "lotus": 1
 }
