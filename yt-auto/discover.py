@@ -62,25 +62,36 @@ def _past_titles() -> list[str]:
     return titles[-120:]
 
 
-def _yt_search(key: str, queries: list[str], duration: str = "any", order: str = "viewCount", max_per_q: int = 15) -> list[str]:
+def _yt_search(key: str, queries: list[str], duration: str = "any", order: str = "viewCount", max_per_q: int = 12) -> list[str]:
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     ids = []
-    for q in queries[:4]:
-        q = str(q or "").strip()
-        if not q:
+    seen_q = set()
+    for q in queries:
+        q = re.sub(r"\s+", " ", str(q or "").strip())
+        if not q or q.lower() in seen_q:
             continue
+        seen_q.add(q.lower())
+        if len(seen_q) > 2:
+            break
         params = dict(part="id", type="video", order=order, maxResults=max_per_q, q=q, publishedAfter=since)
         if duration in ("short", "medium", "long"):
             params["videoDuration"] = duration
-        try:
-            r = requests.get(f"{YT}/search", timeout=30, headers={"x-goog-api-key": key}, params=params)
-            r.raise_for_status()
-            for item in r.json().get("items", []):
-                vid = (item.get("id") or {}).get("videoId")
-                if vid and vid not in ids:
-                    ids.append(vid)
-        except Exception as e:  # noqa: BLE001
-            print(f"[discover] youtube search '{q}' failed: {str(e)[:140]}")
+        for attempt in range(2):
+            try:
+                r = requests.get(f"{YT}/search", timeout=30, headers={"x-goog-api-key": key}, params=params)
+                if r.status_code == 429 and attempt == 0:
+                    time.sleep(2.5)
+                    continue
+                r.raise_for_status()
+                for item in r.json().get("items", []):
+                    vid = (item.get("id") or {}).get("videoId")
+                    if vid and vid not in ids:
+                        ids.append(vid)
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"[discover] youtube search '{q}' failed: {str(e)[:140]}")
+                break
+        time.sleep(0.3)
     return ids
 
 
@@ -298,6 +309,26 @@ Return ONLY JSON:
         return _fallback()
 
 
+def _cache_key(profile: dict, category_type: str = "", format_kind: str = "short") -> str:
+    cat_norm = niche.norm_key(category_type or profile.get("category") or "story")
+    sig = "|".join([
+        niche.norm_key(profile.get("key") or ""),
+        niche.norm_key(profile.get("main_topic") or ""),
+        niche.norm_key(profile.get("sub_topic") or ""),
+        cat_norm,
+        niche.norm_key(format_kind or "short"),
+    ])
+    return hashlib.sha1(sig.encode()).hexdigest()[:16]
+
+
+def cached_for(profile: dict, category_type: str = "", format_kind: str = "short") -> dict | None:
+    ckey = _cache_key(profile, category_type, format_kind)
+    hit = _load_cache().get(ckey)
+    if hit and time.time() - hit.get("ts", 0) < CACHE_TTL_HOURS * 3600:
+        return hit
+    return None
+
+
 def run_discovery(
     profile: dict,
     category_type: str = "",
@@ -305,9 +336,7 @@ def run_discovery(
     force: bool = False,
 ) -> dict:
     """Run Category -> Topic -> Trending/Weak discovery and return the structured discovery pack."""
-    ckey = hashlib.sha1(
-        f"{profile.get('key')}|{profile.get('main_topic')}|{profile.get('sub_topic')}|{category_type}|{format_kind}".encode()
-    ).hexdigest()[:16]
+    ckey = _cache_key(profile, category_type, format_kind)
     cache = _load_cache()
     hit = cache.get(ckey)
     if not force and hit and time.time() - hit.get("ts", 0) < CACHE_TTL_HOURS * 3600:
