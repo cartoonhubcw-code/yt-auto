@@ -14,6 +14,7 @@ from pathlib import Path
 import requests
 
 import config
+import discover
 import focus
 import llm
 import niche
@@ -145,7 +146,12 @@ def _past_history():
 
 def research_profile(prof, ideas):
     key = prof["key"]
-    yt = youtube_titles(prof.get("yt_queries") or [prof.get("label")])
+    cached_disc = discover.cached_for(prof, os.getenv("BRIEF_CATEGORY", ""), "short")
+    if cached_disc and (cached_disc.get("topic_top") or cached_disc.get("category_top")):
+        merged = (cached_disc.get("topic_top") or []) + (cached_disc.get("category_top") or [])
+        yt = sorted({r["id"]: (r["vph"], r["views"], r["title"]) for r in merged}.values(), reverse=True)[:15]
+    else:
+        yt = youtube_titles(prof.get("yt_queries") or [prof.get("label")])
     ig = instagram_posts((prof.get("hashtags") or [])[:3])
     if not (yt or ig or ideas):
         print(f"[viral] {key}: no YOUTUBE_API_KEY, no Instagram token and no instagram_ideas.txt - skipping")
