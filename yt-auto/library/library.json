@@ -11046,33 +11046,364 @@
    },
    "source": "learned",
    "added": "2026-12-04"
+  },
+  "kesari": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       52.0
+      ],
+      "r": 36.0,
+      "fill": "#800020",
+      "stroke": "#2B1B17",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       52.0
+      ],
+      "r": 31.0,
+      "fill": "#FFB300",
+      "stroke": "#2B1B17",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       52.0
+      ],
+      "r": 25.0,
+      "fill": "#E65100",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       25.0,
+       35.0
+      ],
+      "rx": 5.0,
+      "ry": 7.0,
+      "fill": "#FFD700",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       75.0,
+       35.0
+      ],
+      "rx": 5.0,
+      "ry": 7.0,
+      "fill": "#FFD700",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        10.0
+       ],
+       [
+        63.0,
+        30.0
+       ],
+       [
+        37.0,
+        30.0
+       ]
+      ],
+      "fill": "#FFD700",
+      "stroke": "#2B1B17",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       22.0
+      ],
+      "r": 4.0,
+      "fill": "#00ACC1",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       35.0,
+       28.0,
+       30.0,
+       6.0
+      ],
+      "radius": 2.0,
+      "fill": "#800020",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        33.0,
+        34.0
+       ],
+       [
+        67.0,
+        34.0
+       ],
+       [
+        63.0,
+        68.0
+       ],
+       [
+        50.0,
+        82.0
+       ],
+       [
+        37.0,
+        68.0
+       ]
+      ],
+      "fill": "#FF9800",
+      "stroke": "#2B1B17",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        25.0,
+        45.0
+       ],
+       [
+        35.0,
+        38.0
+       ],
+       [
+        35.0,
+        60.0
+       ]
+      ],
+      "fill": "#008080",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        75.0,
+        45.0
+       ],
+       [
+        65.0,
+        38.0
+       ],
+       [
+        65.0,
+        60.0
+       ]
+      ],
+      "fill": "#008080",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        34.0
+       ],
+       [
+        56.0,
+        46.0
+       ],
+       [
+        50.0,
+        52.0
+       ],
+       [
+        44.0,
+        46.0
+       ]
+      ],
+      "fill": "#800020",
+      "stroke": "#FFD700",
+      "w": 1.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       41.0,
+       47.0
+      ],
+      "rx": 6.0,
+      "ry": 4.0,
+      "fill": "#FFF8E1",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       59.0,
+       47.0
+      ],
+      "rx": 6.0,
+      "ry": 4.0,
+      "fill": "#FFF8E1",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       42.0,
+       47.0
+      ],
+      "r": 2.5,
+      "fill": "#2B1B17",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       58.0,
+       47.0
+      ],
+      "r": 2.5,
+      "fill": "#2B1B17",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       43.0,
+       46.0
+      ],
+      "r": 0.8,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       59.0,
+       46.0
+      ],
+      "r": 0.8,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       65.0
+      ],
+      "rx": 13.0,
+      "ry": 9.0,
+      "fill": "#FFD700",
+      "stroke": "#2B1B17",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        65.0
+       ],
+       [
+        43.0,
+        56.0
+       ],
+       [
+        57.0,
+        56.0
+       ]
+      ],
+      "fill": "#800020",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        36.0,
+        68.0
+       ],
+       [
+        44.0,
+        65.0
+       ],
+       [
+        50.0,
+        68.0
+       ],
+       [
+        56.0,
+        65.0
+       ],
+       [
+        64.0,
+        68.0
+       ]
+      ],
+      "stroke": "#800020",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        43.0,
+        78.0
+       ],
+       [
+        50.0,
+        91.0
+       ],
+       [
+        57.0,
+        78.0
+       ]
+      ],
+      "fill": "#FFD700",
+      "stroke": "#2B1B17",
+      "w": 1.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       83.0
+      ],
+      "r": 2.5,
+      "fill": "#00ACC1",
+      "stroke": "#2B1B17",
+      "w": 0.8
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-04"
   }
  },
  "examples": [
-  {
-   "idea": "Introduction to laboratory-based human reproduction technologies",
-   "objects": [
-    "artificial_womb",
-    "fetus",
-    "lab"
-   ],
-   "motion": "Futuristic pods containing floating fetuses slowly rotate within a high-tech laboratory.",
-   "video": "c_bqQZF8jWM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "In vitro fertilization process step by step",
-   "objects": [
-    "egg",
-    "sperm",
-    "petri_dish",
-    "syringe",
-    "uterus"
-   ],
-   "motion": "Sperm cells swim toward an egg in a dish before the resulting embryo is inserted into the uterus.",
-   "video": "c_bqQZF8jWM",
-   "added": "2026-11-30"
-  },
   {
    "idea": "Surrogacy where another mother carries the fetus",
    "objects": [
@@ -11415,6 +11746,73 @@
    "motion": "The finished handcrafted clay figure stands stationary on a reflective platform.",
    "video": "PmhknQegrjM",
    "added": "2026-12-04"
+  },
+  {
+   "idea": "Introducing an exclusive movie scene cut from the Indian release",
+   "objects": [
+    "ram",
+    "sita",
+    "arrow_indicator"
+   ],
+   "motion": "A red arrow points to the character while text overlays highlight the topic.",
+   "video": "2FeKh3e_rzs",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "Ram fights thousands of demons in a forest battle sequence",
+   "objects": [
+    "ram",
+    "bow",
+    "tree"
+   ],
+   "motion": "Ram jumps across the screen while fighting enemies in a CGI forest.",
+   "video": "2FeKh3e_rzs",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "Foreign theatre audiences cheer intensely for the high-octane scene",
+   "objects": [
+    "audience"
+   ],
+   "motion": "The camera pans across cheering moviegoers in a dark theatre.",
+   "video": "2FeKh3e_rzs",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "Injured Lakshman and Sita face a pack of aggressive wolves",
+   "objects": [
+    "lakshman",
+    "sita",
+    "wolf"
+   ],
+   "motion": "Wild wolves surge out from a rocky cave towards the heroes.",
+   "video": "2FeKh3e_rzs",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "Sita picks up a sword as Lakshman steps up to defend her",
+   "objects": [
+    "sita",
+    "lakshman",
+    "sword",
+    "wolf"
+   ],
+   "motion": "Sita raises a sword as Lakshman positions himself in front of the pack.",
+   "video": "2FeKh3e_rzs",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "Ram lands dramatically to protect Sita and Lakshman from wolves",
+   "objects": [
+    "ram",
+    "lakshman",
+    "sita",
+    "wolf",
+    "bow"
+   ],
+   "motion": "Ram drops down in front of the charging wolves in slow motion.",
+   "video": "2FeKh3e_rzs",
+   "added": "2026-12-04"
   }
  ],
  "wanted": {
@@ -11435,18 +11833,18 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 60,
-  "stylus_pen": 60,
-  "glass_panel": 60,
-  "transparent_layer": 60,
-  "sponge": 60,
-  "grid_paper": 60,
-  "winter_glove": 60,
+  "glass_layer": 70,
+  "stylus_pen": 70,
+  "glass_panel": 70,
+  "transparent_layer": 70,
+  "sponge": 70,
+  "grid_paper": 70,
+  "winter_glove": 70,
   "hand": 2,
   "glass_cutter": 1,
   "glass_sheet": 1,
   "crack": 1,
-  "arrow": 3,
+  "arrow": 4,
   "laser_head": 1,
   "laser_beam": 1,
   "cutout_shape": 1,
@@ -11456,27 +11854,27 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 46,
+  "fire": 56,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 55,
-  "muscle_car": 55,
+  "hatchback": 65,
+  "muscle_car": 65,
   "turbocharger": 150,
-  "oxygen": 55,
+  "oxygen": 65,
   "exhaust_gas": 140,
-  "fan": 55,
-  "turbine": 50,
-  "compressor_fan": 50,
-  "air": 50,
-  "suitcase": 50,
-  "turbine_wheel": 70,
-  "compressor_wheel": 35,
-  "air_molecules": 30,
-  "smooth_tyre": 90,
-  "fuel_air_mixture": 40,
-  "exhaust_pipe": 20,
-  "sensor": 15,
-  "wing": 60,
+  "fan": 65,
+  "turbine": 60,
+  "compressor_fan": 60,
+  "air": 60,
+  "suitcase": 60,
+  "turbine_wheel": 90,
+  "compressor_wheel": 45,
+  "air_molecules": 40,
+  "smooth_tyre": 120,
+  "fuel_air_mixture": 60,
+  "exhaust_pipe": 30,
+  "sensor": 25,
+  "wing": 100,
   "plastic_doll": 1,
   "clay_block": 1,
   "sculpting_tool": 1,
@@ -11486,16 +11884,23 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "sage": 5,
-  "forest": 10,
-  "anjana": 10,
+  "sage": 15,
+  "forest": 30,
+  "anjana": 30,
   "diya": 5,
-  "ayodhya": 5,
-  "lotus": 5,
+  "ayodhya": 15,
+  "lotus": 15,
   "kumbhakarna": 1,
   "trumpet": 1,
   "crown": 1,
-  "clay_model": 1
+  "clay_model": 1,
+  "sita": 1,
+  "lakshman": 1,
+  "bow": 1,
+  "sword": 1,
+  "wolf": 1,
+  "audience": 1,
+  "arrow_indicator": 1
  },
  "attempts": {
   "microscope": 3,
