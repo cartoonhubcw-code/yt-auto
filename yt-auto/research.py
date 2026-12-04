@@ -114,7 +114,12 @@ def material_info(topic, profile_or_name=None, extra_queries=None):
     cache = _load()
     hit = cache.get(key)
     if hit and time.time() - hit.get("t", 0) < MAX_AGE_DAYS * 86400 and hit.get("text"):
-        return {"text": hit["text"], "pages": int(hit.get("pages", 1)), "sources": hit.get("sources", [])}
+        return {
+            "text": hit["text"],
+            "pages": int(hit.get("pages", 1)),
+            "sources": hit.get("sources", []),
+            "sub_matched": bool(hit.get("sub_matched", True)),
+        }
 
     titles = list(prof.get("wiki") or [])
     q_clean = re.sub(r"[^\w\s]", " ", str(topic or "")).strip()
@@ -153,24 +158,35 @@ def material_info(topic, profile_or_name=None, extra_queries=None):
             sources.append(f"Wikipedia: {title}")
             used += len(text)
 
-    # Fallback if Wikipedia gave 0 pages (e.g., 429 across all calls)
-    if not parts and q_clean:
-        ddg = _ddg_fallback(q_clean)
+    # Fallback if Wikipedia gave 0 pages OR didn't match the specific sub-topic
+    sub_topic = str(prof.get("sub_topic") or "").strip()
+    sub_matched = (not sub_topic) or any(sub_topic.lower() in p.lower() for p in parts)
+    if (not parts or not sub_matched) and q_clean:
+        ddg_q = f"{sub_topic} {prof.get('main_topic') or ''}".strip() if sub_topic else q_clean
+        ddg = _ddg_fallback(ddg_q)
         if ddg:
-            parts.append(ddg[:TOTAL_CHARS])
-            sources.append(f"WebSummary: {q_clean[:40]}")
+            parts.insert(0, ddg[:TOTAL_CHARS])
+            sources.insert(0, f"WebSummary: {ddg_q[:40]}")
+            sub_matched = (not sub_topic) or any(sub_topic.lower() in p.lower() for p in parts)
 
-    text = "\n\n".join(parts)
+    text = "\n\n".join(parts)[:TOTAL_CHARS]
     if text:
-        cache[key] = {"t": time.time(), "text": text, "pages": len(parts), "sources": sources, "topic": topic[:80]}
+        cache[key] = {
+            "t": time.time(),
+            "text": text,
+            "pages": len(parts),
+            "sources": sources,
+            "sub_matched": sub_matched,
+            "topic": topic[:80],
+        }
         for k in sorted(cache, key=lambda k: cache[k]["t"])[:-MAX_ENTRIES]:
             del cache[k]
         try:
             CACHE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-    print(f"[research] '{topic[:50]}' ({prof_key}): {len(parts)} source pages, {len(text)} chars")
-    return {"text": text, "pages": len(parts), "sources": sources}
+    print(f"[research] '{topic[:50]}' ({prof_key}): {len(parts)} source pages, {len(text)} chars, sub_matched={sub_matched}")
+    return {"text": text, "pages": len(parts), "sources": sources, "sub_matched": sub_matched}
 
 
 def material(topic, profile_or_name=None):
@@ -186,10 +202,19 @@ def prompt_block(topic, profile_or_name=None, extra_queries=None):
 
     prof = profile_or_name if isinstance(profile_or_name, dict) else niche.get_preset(profile_or_name or "ramayana")
     text = info["text"]
+    sub_topic = str(prof.get("sub_topic") or "").strip()
+    sub_note = ""
+    if sub_topic and not info.get("sub_matched", True):
+        sub_note = (
+            f"\nSUB-TOPIC ANCHOR WARNING: The retrieved pages above only describe the broader subject ('{prof.get('main_topic') or prof.get('niche')}'), "
+            f"NOT '{sub_topic}' specifically. Do NOT turn this script into a generic overview of '{prof.get('main_topic') or prof.get('niche')}'! "
+            f"Keep the title, hook, and every scene focused on '{sub_topic}', and do NOT invent unverified real-world dates or numbers about '{sub_topic}'."
+        )
     if not text or info["pages"] < 1:
         return (
             f"RESEARCH WARNING: 0 verified reference pages could be retrieved for '{topic}' (niche: {prof.get('niche')}). "
             "Use ONLY broad, universally accepted statements. Do NOT state specific dates, statistics, quotes, or disputed claims."
+            + sub_note
         )
     if prof.get("is_ramayana"):
         return (
@@ -197,11 +222,14 @@ def prompt_block(topic, profile_or_name=None, extra_queries=None):
             + text
             + "\nUse ONLY facts supported by this material or primary Ramayana texts. Name the tradition when tellings differ "
             "(Valmiki Ramayana, Ramcharitmanas, regional or folk tellings) and say \"kuch kathaon mein\" where they vary."
+            + sub_note
         )
     return (
         "REFERENCE MATERIAL (retrieved from independent sources; retell in your own words, never copy sentences):\n"
         + text
-        + f"\nNiche context: {prof.get('niche')}. Use ONLY facts supported by this material. "
+        + f"\nNiche context: {prof.get('niche')}. Use ONLY facts supported by this material for real-world claims. "
         "Where traditions, interpretations, or sources differ, explicitly state 'according to [source/tradition]' or 'in some accounts'. "
         "Any number, date, or name not backed by the sources must be omitted."
+        + sub_note
     )
+
