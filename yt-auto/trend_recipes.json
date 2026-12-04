@@ -1,0 +1,220 @@
+{
+ "recipes": [
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "visual transformation preview",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "adding six drainpipes to exhaust",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "old car base model",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "complete bosozoku build with takeyari pipes and deppa spoiler",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Step-by-step automotive modification transformation with clear focal subject.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "High engagement rate driven by a clear, fascinating visual transformation of an obscure subculture into a simple, digestible format.",
+   "id": "UfHrEK4oVaw",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 5962739,
+   "title": "Bosozoku explained in a simple way",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "direct introduction hook with energetic voiceover and on-screen title",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "context visual",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "key reveal",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Inferred from metadata and engagement signals.",
+   "id": "ME-mx6cNGSE",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 1776523,
+   "title": "Dandy introduces all the mains In Dandys World New Update Animation #roblox #dandysworld #usa",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "urgency-driven topic explanation hook",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "important title highlight",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "roka fruits gameplay context",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "stand out mechanics reveal",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "High view velocity and strong engagement driven by addressing a specific, searched-for mechanic in a popular Roblox game crossover.",
+   "id": "D6VipAnJyOk",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 884053,
+   "title": "IMPORTANT ROKA FRUITS EXPLAINED IN STAND OUT #roblox #jjba #standout #robloxgames",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "question‑based curiosity hook with emojis (e.g., \"SOLVED?!? 🔍\")",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline with emojis",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "context visual of Roblox game screen",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "key reveal of classification solution",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Bright high‑contrast background featuring the Dandy avatar, kinetic on‑screen text, and minimal clutter",
+   "animation_moves": [
+    "slow push‑in",
+    "word‑synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom‑center highlighted captions",
+   "voice": "confident, steady pace with extra emphasis on the opening hook",
+   "audio_bed": "subtle ambient bed with low‑key game sounds",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5‑second intro"
+   ],
+   "why_it_works": "The title mixes mystery (\"SOLVED?!?\"), emojis, and multiple hashtags to trigger curiosity and algorithmic surfacing. High view count despite low engagement rate indicates viewers click out of intrigue, a hallmark of weak‑cringe clickbait patterns.",
+   "id": "4nSuxuJ_IQ0",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 753358,
+   "title": "DANDY'S WORLD CLASSIFICATIONS SOLVED?!?! 🔍 | #dandysworld #dandysworldroblox #roblox #dandy #horror",
+   "learned": "2026-12-04"
+  }
+ ]
+}
