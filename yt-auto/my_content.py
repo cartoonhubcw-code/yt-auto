@@ -1,52 +1,35 @@
-"""Write your own content; the bot fact-checks it, optionally makes it more viral, and animates it.
+"""Content briefs & multi-tier fact-checking for any niche, content type, and output format.
 
-Put one text file per video in my_content/ (files starting with _ are ignored):
-
-    main_topic: Angad                 # the subject (Ramayana, Hanuman, Angad, ... or any new name)
-    sub_topic: His foot in Ravana's court
-    category: story                   # story | facts | lessons | relatable | character | myth_vs_truth | qa
-    video_type: short+reel            # short | reel | short+reel | long
-    mode: polish                      # exact | polish | notes   (notes = write it for me)
-    title: optional title
-    ---
-    your text here (optional: with no text the bot writes the video from the main topic, sub topic and category).
-    Blank lines separate scenes (or just write sentences; they are split into scenes for you).
-
-Modes
-  exact   your words are kept exactly. The bot adds the voice text, picture words, description and tags, and FACT-CHECKS every claim.
-  polish  keeps all your facts and ideas, rewrites the hook, rhythm and ending to match what is viral now (trend recipes), then fact-checks.
-  notes   your text is treated as rough notes / facts to include; the bot writes the full script around them (research + viral patterns).
-
-Fact check: each claim is compared with reference text fetched from public sources (research.py). Verdicts: supported / not_in_sources
-(varies by telling or not found: it is only reported) / contradicted (clearly wrong: the video is NOT made and your file moves to
-my_content/needs_review/ with a report, unless config.MY_CONTENT_BLOCK_CONTRADICTED = False).
-After a real (non-test) upload your file moves to my_content/done/.
+Verdicts on every factual claim:
+  - verified            : directly supported by retrieved reference sources
+  - tradition_dependent : varies by tradition/school/source (allowed only if the narration names the tradition/source)
+  - unverified          : not found in retrieved sources (stripped or softened in notes/polish mode)
+  - contradicted        : clearly wrong vs. retrieved sources (blocks the build & moves brief to needs_review/)
 """
-import json
 import re
 import shutil
 from pathlib import Path
 
 import config
-import focus
 import llm
+import niche
 import research
 import script_gen
+import trend_recipe
 
 DIR = Path(__file__).parent / "my_content"
-WPS = 2.5                                   # narration words per second (to estimate length)
-
+WPS = 2.5
 
 CATEGORIES = {
     "story": "Tell it as one complete story: a gripping opening beat, the events in order, a turning point and a closing line.",
     "facts": "Surprising-facts format: open with the most surprising verified fact, then 3-5 more quick facts, one per scene, each short and concrete.",
-    "lessons": "Life-lesson format: the moment from the Ramayana, what it teaches, and one thing a viewer can do with it today.",
-    "relatable": "Relatable / POV format: open with 'POV:' or an everyday situation viewers recognise, connect it to the episode, stay respectful and warm.",
-    "character": "Character-profile format: who they are, their greatest strength, their hardest moment and why they are remembered.",
-    "myth_vs_truth": "Myth-vs-truth format: state a common belief, then what the sources actually say; name the tradition where tellings differ.",
-    "qa": "Question-and-answer format: ask the question viewers really have, then answer it simply step by step.",
+    "lessons": "Life-lesson format: the key real-world or narrative moment, what it teaches, and one practical takeaway for the viewer.",
+    "relatable": "Relatable / POV format: open with 'POV:' or an everyday situation viewers recognise, connect it to the topic, stay respectful and clear.",
+    "character": "Profile format: who or what it is, its defining trait or strength, its hardest test or turning point, and why it matters.",
+    "myth_vs_truth": "Myth-vs-truth format: state a common belief clearly, then explain what verified sources actually say; name the tradition/source where interpretations differ.",
+    "qa": "Question-and-answer format: ask the exact question viewers really have, then answer it clearly step by step.",
 }
-VIDEO_TYPES = {  # video_type -> (kind, publish targets)
+VIDEO_TYPES = {
     "short": ("short", ["youtube"]), "shorts": ("short", ["youtube"]),
     "reel": ("short", ["instagram"]), "reels": ("short", ["instagram"]),
     "short+reel": ("short", ["youtube", "instagram"]), "shorts+reels": ("short", ["youtube", "instagram"]),
@@ -55,7 +38,6 @@ VIDEO_TYPES = {  # video_type -> (kind, publish targets)
 }
 
 
-# ------------------------------------------------------------------ reading files
 def _slug_cat(c):
     c = re.sub(r"[^a-z]+", "_", str(c).lower()).strip("_")
     for k in CATEGORIES:
@@ -67,57 +49,76 @@ def _slug_cat(c):
 def parse(path):
     raw = Path(path).read_text(encoding="utf-8").replace("\r\n", "\n")
     head, sep, body = raw.partition("\n---\n")
-    if not sep:                              # no header block: the whole file is the body
+    if not sep:
         head, body = "", raw
-    meta = {"kind": "", "mode": "polish", "focus": "", "title": "", "main_topic": "", "sub_topic": "", "category": "", "video_type": ""}
+    meta = {
+        "niche": "", "kind": "", "mode": "polish", "focus": "", "title": "",
+        "main_topic": "", "sub_topic": "", "category": "", "video_type": "", "plan_only": "false",
+    }
     for line in head.splitlines():
         if ":" in line and not line.strip().startswith("#"):
             k, v = line.split(":", 1)
             meta[k.strip().lower()] = v.split("  #")[0].strip()
+
     vt = meta["video_type"].lower().replace(" ", "")
     if vt in VIDEO_TYPES:
         meta["kind"], meta["targets"] = VIDEO_TYPES[vt][0], list(VIDEO_TYPES[vt][1])
     else:
         meta["kind"] = "long" if meta["kind"].lower().startswith("l") else "short"
         meta["targets"] = list(getattr(config, "PUBLISH_TARGETS", {}).get(meta["kind"], ["youtube"]))
+
     meta["mode"] = meta["mode"].lower() if meta["mode"].lower() in ("exact", "polish", "notes") else "polish"
-    meta["category"] = _slug_cat(meta["category"]) if meta["category"] else ""
+    meta["category"] = _slug_cat(meta["category"]) if meta["category"] else "story"
+    meta["plan_only"] = str(meta.get("plan_only", "")).lower() in ("1", "true", "yes")
     meta["body"] = body.strip()
     meta["path"] = str(path)
-    main, sub = meta["main_topic"], meta["sub_topic"]
-    if not meta["body"]:                     # no text written: the bot writes it from the topic, sub topic and category
-        if not (main or sub):
+
+    niche_text, main, sub = meta["niche"], meta["main_topic"], meta["sub_topic"]
+    if not meta["body"]:
+        if not (niche_text or main or sub):
             return meta
         meta["mode"] = "notes"
-        meta["body"] = f"Main topic: {main}. Sub topic: {sub}." if sub else f"Main topic: {main}."
-    meta["focus"] = meta["focus"].lower() or (focus.resolve(main) if main else "")
-    if meta["focus"] and meta["focus"] not in focus.FOCI:
-        meta["focus"] = focus.resolve(meta["focus"])
-    meta["topic"] = (f"{main}: {sub}" if main and sub else main or sub or "")
+        parts = [f"Niche: {niche_text}." if niche_text else "", f"Main topic: {main}." if main else "", f"Sub topic: {sub}." if sub else ""]
+        meta["body"] = " ".join(p for p in parts if p)
+
+    prof = niche.build_profile(niche_text=niche_text, main_topic=main or meta["focus"], sub_topic=sub, category=meta["category"])
+    meta["profile"] = prof
+    meta["focus"] = prof["key"]
+    meta["topic"] = (f"{main}: {sub}" if main and sub else main or sub or niche_text or "")
     if not meta["title"]:
-        meta["title"] = (sub or main or meta["body"].split("\n")[0] or Path(path).stem)[:70]
+        meta["title"] = (sub or main or niche_text or meta["body"].split("\n")[0] or Path(path).stem)[:70]
     return meta
 
 
-def take(kind):
-    """The next pending file for this kind (or None)."""
+def list_pending():
+    """Return all valid pending briefs, newest first so fresh workflow briefs take priority."""
     if not DIR.exists():
-        return None
-    for p in sorted(list(DIR.glob("*.txt")) + list(DIR.glob("*.md"))):
+        return []
+    out = []
+    files = sorted(
+        list(DIR.glob("*.txt")) + list(DIR.glob("*.md")),
+        key=lambda p: (-p.stat().st_mtime, p.name),
+    )
+    for p in files:
         if p.name.startswith("_") or not p.is_file():
             continue
         try:
             item = parse(p)
+            if item.get("body"):
+                out.append(item)
         except Exception as e:  # noqa: BLE001
             print(f"[my content] cannot read {p.name}: {e}")
-            continue
-        if item["kind"] == kind and item["body"]:
+    return out
+
+
+def take(kind):
+    for item in list_pending():
+        if item["kind"] == kind:
             return item
     return None
 
 
 def finish(item):
-    """After a real upload: move the file to my_content/done/."""
     _move(item, "done")
 
 
@@ -129,7 +130,6 @@ def _move(item, sub):
         shutil.move(str(p), str(dest / p.name))
 
 
-# ------------------------------------------------------------------ scenes
 def split_scenes(text, n_target):
     paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     if n_target * 0.6 <= len(paras) <= n_target * 1.5:
@@ -158,70 +158,131 @@ def _target(kind):
 
 
 def _skeleton(item, scenes):
-    return {"title": item["title"][:70], "description": item["title"], "tags": [], "scenes": [
-        {"narration": n, "visual_keyword": "temple", "on_screen_text": "", "visual": {"type": "kinetic", "words": n.split()[:3] or ["Ram"]}}
-        for n in scenes]}
+    first_word = (item["title"].split() or ["Topic"])[0]
+    return {
+        "title": item["title"][:70],
+        "description": item["title"],
+        "tags": list((item.get("profile") or {}).get("tags") or []),
+        "scenes": [
+            {"narration": n, "visual_keyword": first_word.lower(), "on_screen_text": "", "visual": {"type": "kinetic", "words": n.split()[:3] or [first_word]}}
+            for n in scenes
+        ],
+    }
 
 
-# ------------------------------------------------------------------ LLM steps
-def _finish_and_check(item, scenes, material):
-    """exact mode: ONE call that adds voice text / picture words / description / tags and fact-checks, without changing a word."""
+def _finish_and_check(item, scenes, material, prof, source_pages):
+    """exact mode: preserves creator wording, generates voice/metadata, and fact-checks."""
     deva = bool(getattr(config, "SPEECH_DEVANAGARI", False))
     lines = "\n".join(f'{i}: "{n}"' for i, n in enumerate(scenes))
-    prompt = f"""You are a careful fact-checker and script finisher for a Ramayana story channel. The creator wrote these scenes (language: {config.LANGUAGE}).
-Do NOT change their wording. Title: "{item['title']}".
+    niche_label = prof.get("niche") or "educational"
+    prompt = f"""You are a careful fact-checker and script finisher for a {niche_label} channel.
+The creator wrote these scenes (language: {config.LANGUAGE}). Do NOT change their wording. Title: "{item['title']}".
 
 {lines}
 
 {material}
+Retrieved source page count: {source_pages}.
 
 Tasks:
-1. "fact_check": list every factual claim about the Ramayana story in the scenes (names, relationships, who did what, order of events, numbers).
-   For each: {{"claim": "short", "status": "supported" | "not_in_sources" | "contradicted", "note": "one line; cite 'Wikipedia: <title>' or 'Valmiki Ramayana' only when you are sure"}}.
-   Be strict and fair: "contradicted" only when the material or the Valmiki Ramayana clearly says otherwise; where tellings differ or it is a folk tale, use
-   "not_in_sources" and write "varies by telling". Opinions and lessons are not claims.
-2. "scenes": for every scene number: {"{"}"i": n, {'"speech": "the SAME words written in Devanagari for a Hindi voice (transliterate only, add nothing)", ' if deva else ''}"on_screen_text": "max 4 words", "words": ["2-4 big words for a title card"]{"}"}.
-3. "description": 2 sentences saying what moment of the Ramayana this is and that it is told as a short animated story. "tags": 5 search tags.
+1. "fact_check": list every factual claim (names, relationships, dates, numbers, cause-and-effect, quotes).
+   For each: {{"claim": "short", "status": "verified" | "tradition_dependent" | "unverified" | "contradicted", "note": "cite source or explain"}}.
+   Rules:
+   - "verified": clearly supported by the retrieved reference material.
+   - "tradition_dependent": varies across traditions/schools/accounts (keep only if narration names the tradition/source).
+   - "unverified": not supported by the retrieved material (or if source pages == 0 and claim has specific numbers/dates/disputed facts).
+   - "contradicted": clearly false according to the retrieved material or established consensus.
+2. "scenes": for every scene number: {{"i": n, {'"speech": "the SAME words written in Devanagari for a Hindi voice (transliterate only, add nothing)", ' if deva else ''}"on_screen_text": "max 4 words", "words": ["2-4 big words for a title card"]}}.
+3. "description": 2 sentences summarizing this {niche_label} topic. "tags": 5 search tags.
 Return ONLY JSON: {{"fact_check": [...], "scenes": [...], "description": "...", "tags": ["..."]}}"""
     return llm.generate_json(prompt, validate=lambda x: x["scenes"])
 
 
-def fact_check(script, material):
-    """polish / notes mode: check the FINAL narration."""
+def fact_check(script, material, prof, source_pages):
+    """Verify every factual claim in the generated narration against retrieved reference material."""
     lines = "\n".join(f'{i}: "{s["narration"]}"' for i, s in enumerate(script["scenes"]))
-    prompt = f"""You are a strict but fair fact-checker for a Ramayana story channel. Scenes ({config.LANGUAGE}):
+    niche_label = prof.get("niche") or "educational"
+    prompt = f"""You are a strict fact-checker for a {niche_label} channel.
+Scenes ({config.LANGUAGE}):
 {lines}
 
 {material}
+Retrieved source page count: {source_pages}.
 
-List every factual claim (names, relationships, who did what, order of events, numbers) as
-{{"claim": "short", "status": "supported" | "not_in_sources" | "contradicted", "note": "one line"}}.
-"contradicted" only when the material or the Valmiki Ramayana clearly says otherwise; folk or regional tellings and details missing from the material are
-"not_in_sources" with the note "varies by telling". Return ONLY JSON: {{"fact_check": [...]}}"""
+List every factual claim (especially names, numbers, dates, relationships, historical/scriptural events, technical specs) as:
+{{"claim": "short claim", "status": "verified" | "tradition_dependent" | "unverified" | "contradicted", "note": "one line citing source or gap"}}.
+Rules:
+- "verified": directly supported by the reference material above.
+- "tradition_dependent": differs across traditions/versions (only valid if the script names which tradition/source).
+- "unverified": missing from retrieved sources, or specific numbers/dates when source_pages == 0.
+- "contradicted": clearly contradicted by the reference material or established facts.
+Return ONLY JSON: {{"fact_check": [...]}}"""
     return llm.generate_json(prompt, validate=lambda x: "fact_check" in x)["fact_check"]
 
 
-def report(item, checks):
+def _soften_unverified(script, unverified_claims, material):
+    """Rewrite scenes minimally to remove or soften unverified claims while preserving structure & timing."""
+    if not unverified_claims:
+        return script
+    claims_txt = "\n".join(f"- {c.get('claim')}: {c.get('note')}" for c in unverified_claims[:8])
+    scenes_json = [{"i": i, "narration": s["narration"]} for i, s in enumerate(script["scenes"])]
+    deva = bool(getattr(config, "SPEECH_DEVANAGARI", False))
+    prompt = f"""Revise ONLY the scenes needed to remove or soften the UNVERIFIED claims below.
+Keep the same number of scenes, similar word count, and keep verified facts intact.
+If a claim is tradition-dependent, explicitly name the source/tradition (e.g. "According to Puranic tradition..." or "In some accounts..."). If completely unverified, remove the specific number/date/claim.
+
+UNVERIFIED CLAIMS TO FIX:
+{claims_txt}
+
+REFERENCE MATERIAL:
+{material[:3500]}
+
+CURRENT SCENES:
+{scenes_json}
+
+Return ONLY JSON: {{"scenes": [{{"i": 0, "narration": "..."{', "speech": "..."' if deva else ''}}}]}}"""
+    try:
+        d = llm.generate_json(prompt, validate=lambda x: isinstance(x.get("scenes"), list))
+        by = {int(x["i"]): x for x in d["scenes"] if isinstance(x, dict) and "i" in x}
+        for i, sc in enumerate(script["scenes"]):
+            if i in by and by[i].get("narration"):
+                sc["narration"] = by[i]["narration"]
+                if deva and by[i].get("speech"):
+                    sc["speech"] = by[i]["speech"]
+    except Exception as e:  # noqa: BLE001
+        print(f"[fact check] softening pass skipped ({str(e)[:120]})")
+    return script
+
+
+def report(checks):
+    verified = [c for c in checks if c.get("status") in ("verified", "supported")]
+    trad = [c for c in checks if c.get("status") == "tradition_dependent"]
+    unverified = [c for c in checks if c.get("status") in ("unverified", "not_in_sources")]
     bad = [c for c in checks if c.get("status") == "contradicted"]
-    unsure = [c for c in checks if c.get("status") == "not_in_sources"]
-    return bad, unsure
+    return verified, trad, unverified, bad
 
 
-def to_script(item, kind, focus_name, dry=False):
-    """Builds the script dict main.py expects. May set script['_blocked'] (fact check failed) and script['_fact'] (summary)."""
+def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_queries=None):
+    """Build script dict with research, discovery context, viral recipe, and strict fact-checking."""
+    prof = prof or item.get("profile") or niche.build_profile(item.get("niche", ""), item.get("main_topic", ""), item.get("sub_topic", ""), item.get("category", ""))
     n = _target(kind)
-    name = focus_name if focus_name in focus.FOCI else "ramayana"
     scenes = split_scenes(item["body"], n)
     words = sum(len(s.split()) for s in scenes)
-    print(f"[my content:{kind}] {len(scenes)} scenes, {words} words (~{words / WPS:.0f} s of narration), mode {item['mode']}, subject {name}")
+    print(f"[my content:{kind}] {len(scenes)} scenes, {words} words (~{words / WPS:.0f} s), mode={item['mode']}, niche={prof.get('niche')}, topic={prof.get('label')}")
     if kind == "short" and words / WPS > 175:
-        print("[my content] warning: over about 3 minutes - YouTube Shorts allow up to 3 minutes, so trim it")
+        print("[my content] warning: over ~3 minutes - YouTube Shorts allow up to 3 minutes")
     if dry:
-        return _skeleton(item, scenes)
-    material = research.prompt_block(item["title"] + " " + " ".join(scenes[:2])[:120], name)
+        sk = _skeleton(item, scenes)
+        sk["_fact"] = {"supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": 0, "sources": [], "checks": []}
+        return sk
+
+    q_topic = item.get("topic") or item["title"]
+    res_info = research.material_info(q_topic, prof, extra_queries=extra_queries)
+    material_block = research.prompt_block(q_topic, prof, extra_queries=extra_queries)
+    recipe_block = trend_recipe.prompt_block(prof["key"], kind)
+
     if item["mode"] == "exact":
         sk = _skeleton(item, scenes)
-        d = _finish_and_check(item, scenes, material)
+        d = _finish_and_check(item, scenes, material_block, prof, res_info["pages"])
         by = {int(s["i"]): s for s in d["scenes"] if isinstance(s, dict) and "i" in s}
         for i, sc in enumerate(sk["scenes"]):
             x = by.get(i) or {}
@@ -231,44 +292,72 @@ def to_script(item, kind, focus_name, dry=False):
             if x.get("words"):
                 sc["visual"]["words"] = [str(w)[:14] for w in x["words"]][:4]
         sk["description"] = d.get("description") or sk["description"]
-        sk["tags"] = [str(t) for t in (d.get("tags") or [])][:8]
+        sk["tags"] = [str(t) for t in (d.get("tags") or prof.get("tags") or [])][:8]
         checks = d.get("fact_check") or []
         script = sk
     else:
         draft = item["body"]
         if item["mode"] == "polish":
-            extra = (f"CREATOR'S DRAFT (their own words). KEEP every fact, name, order of events and the creator's intent and voice. Improve ONLY the hook, "
-                     f"rhythm, pacing and the closing line so it fits the viral patterns above. Do not add facts that are not supported by the reference material.\n"
-                     f"{draft}\n")
+            extra = (
+                "CREATOR'S DRAFT. KEEP every verified fact and the creator's intent. Improve ONLY the hook, rhythm, pacing, and closing line.\n"
+                f"{draft}\n"
+            )
         else:
-            extra = (f"CREATOR'S NOTES (rough ideas and facts they want included, in their words):\n{draft}\n"
-                     "Use these facts and angle; write the full script around them.\n")
+            extra = (
+                f"CREATOR'S BRIEF / NOTES:\n{draft}\n"
+                "Write a completely original script around these inputs.\n"
+            )
         if item.get("category") in CATEGORIES:
             extra += f"CONTENT CATEGORY: {CATEGORIES[item['category']]}\n"
         if item.get("sub_topic"):
-            extra += f"The video is about '{item['sub_topic']}' within the main topic '{item.get('main_topic') or name}'. Stay on that sub topic.\n"
+            extra += f"Stay focused on sub-topic '{item['sub_topic']}' within '{item.get('main_topic') or prof.get('label')}'.\n"
+        if res_info["pages"] < 1:
+            extra += "LOW-SOURCE CONSTRAINT: Keep statements broad and universally established; omit specific dates, numbers, or disputed claims.\n"
+
         gen = script_gen.write_short_script if kind == "short" else script_gen.write_script
-        script = gen(item.get("topic") or item["title"], focus=name, extra=extra)
-        checks = fact_check(script, material)
-    bad, unsure = report(item, checks)
-    script["_fact"] = {"supported": len(checks) - len(bad) - len(unsure), "unsure": unsure[:8], "contradicted": bad}
-    print(f"[fact check] {script['_fact']['supported']} supported, {len(unsure)} not in sources / vary by telling, {len(bad)} contradicted")
+        script = gen(
+            q_topic,
+            profile=prof,
+            extra=extra,
+            material_block=material_block,
+            recipe_block=recipe_block,
+            discovery_block=discovery_block,
+        )
+        checks = fact_check(script, material_block, prof, res_info["pages"])
+        _, _, unverified, bad = report(checks)
+        if unverified and not bad:
+            script = _soften_unverified(script, unverified, res_info["text"])
+            checks = fact_check(script, material_block, prof, res_info["pages"])
+
+    verified, trad, unverified, bad = report(checks)
+    script["_fact"] = {
+        "supported": len(verified),
+        "tradition": trad[:6],
+        "unsure": unverified[:8],
+        "contradicted": bad,
+        "source_pages": res_info["pages"],
+        "sources": res_info["sources"],
+        "checks": checks[:15],
+    }
+    print(
+        f"[fact check] sources={res_info['pages']} pages | "
+        f"{len(verified)} verified, {len(trad)} tradition-dependent, {len(unverified)} unverified, {len(bad)} contradicted"
+    )
     for c in bad:
         print(f"   CONTRADICTED: {c.get('claim')} - {c.get('note')}")
-    for c in unsure[:5]:
-        print(f"   check: {c.get('claim')} - {c.get('note')}")
+    for c in unverified[:4]:
+        print(f"   UNVERIFIED: {c.get('claim')} - {c.get('note')}")
     if bad and getattr(config, "MY_CONTENT_BLOCK_CONTRADICTED", True):
         script["_blocked"] = bad
     return script
 
 
 def block(item, script, move=True):
-    """Moves a file whose fact check failed to my_content/needs_review/ with a report; returns the report text."""
     lines = [f"Fact check failed for: {item['title']}", ""]
     for c in script["_blocked"]:
         lines.append(f"- CONTRADICTED: {c.get('claim')} -> {c.get('note')}")
-    for c in script["_fact"]["unsure"]:
-        lines.append(f"- not in sources / varies by telling: {c.get('claim')} -> {c.get('note')}")
+    for c in script["_fact"].get("unsure", []):
+        lines.append(f"- unverified: {c.get('claim')} -> {c.get('note')}")
     rep = "\n".join(lines)
     if move:
         _move(item, "needs_review")

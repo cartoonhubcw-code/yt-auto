@@ -37,7 +37,7 @@ def pick(fmt):
     if want != "auto":
         return {k: v for k, v in profiles.items() if k.lower() == want}
     orient = "vertical" if fmt["height"] > fmt["width"] else "horizontal"
-    if getattr(config, "CONTENT_MODE", "") == "ramayana" and getattr(config, "STYLE_ONLY_RAMAYANA", True):
+    if config.is_ramayana() and getattr(config, "STYLE_ONLY_RAMAYANA", True):
         rama = {k: v for k, v in profiles.items() if k.startswith("ramayana_") or v.get("mode") == "ramayana"}
         profiles = rama or profiles               # tech-channel profiles (cars, USB...) must not steer a Ramayana video
     same = {k: v for k, v in profiles.items() if v.get("format") == orient}
@@ -87,7 +87,7 @@ def visual_hint(fmt_vertical=True):
     """One line for the script prompt: visual styles seen in the learned trending Shorts (may be empty)."""
     try:
         profs = [p for p in _load().values() if p.get("visual_types")
-                 and (getattr(config, "CONTENT_MODE", "") != "ramayana" or p.get("mode") == "ramayana")]
+                 and (not config.is_ramayana() or p.get("mode") == "ramayana")]
         if not profs:
             return ""
         seen = []

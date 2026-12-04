@@ -15,7 +15,8 @@ from pathlib import Path
 
 import requests
 
-import focus
+import niche
+
 
 GRAPH = "https://graph.facebook.com/v21.0"
 RUPLOAD = "https://rupload.facebook.com/ig-api-upload/v21.0"
@@ -29,9 +30,15 @@ def _cfg():
     return uid, tok
 
 
-def build_caption(script, focus_name=None):
+def build_caption(script, profile=None):
     tags = []
-    for t in (focus.get(focus_name)["short_tags"] if focus_name else []) + list(script.get("tags", [])):
+    if isinstance(profile, dict):
+        base_tags = profile.get("short_tags") or []
+    elif profile:
+        base_tags = niche.get_preset(profile).get("short_tags") or []
+    else:
+        base_tags = []
+    for t in list(base_tags) + list(script.get("tags", [])):
         h = "#" + re.sub(r"[^0-9A-Za-z_]", "", str(t))
         if len(h) > 2 and h.lower() not in [x.lower() for x in tags] and h.lower() != "#shorts":
             tags.append(h)

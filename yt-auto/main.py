@@ -1,4 +1,4 @@
-"""Daily pipeline: topic -> script -> voice -> video (+ Short) -> scheduled YouTube upload.
+"""Daily pipeline: niche/topic selection -> discovery -> fact-check -> plan review -> voice & video -> upload.
 
 Usage:
     python main.py              # full run
@@ -17,31 +17,41 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import config
-import llm
-import notify
 import director
+import discover
 import focus
+import llm
 import my_content
+import niche
+import notify
+import research
 import script_gen
+import trend_recipe
 import tts
 import video
 
 ROOT = Path(__file__).parent
-_FOCUS = {}                      # kind -> content focus chosen for THIS run (see focus.py)
-_MINE = {}                       # kind -> the my_content/ file used for this run
-_TARGETS = {}                    # kind -> where to publish (youtube / instagram)
-_NOTES = []                      # messages about my_content files (fact-check failures)
+_FOCUS = {}
+_PROFILES = {}
+_MINE = {}
+_TARGETS = {}
+_DISCOVERY = {}
+_NOTES = []
 HISTORY = ROOT / "history.json"
 RUNS = ROOT / "runs.json"
 WORK = ROOT / "work"
-TEST_MODE = os.getenv("TEST_MODE", "").lower() in ("1", "true", "yes")   # private upload, nothing is saved
-TEST_SCENES = int(os.getenv("TEST_SCENES", "3"))   # in test mode only render this many scenes per video
+TEST_MODE = os.getenv("TEST_MODE", "").lower() in ("1", "true", "yes")
+TEST_SCENES = int(os.getenv("TEST_SCENES", "3"))
+PLAN_ONLY_ENV = os.getenv("PLAN_ONLY", "").lower() in ("1", "true", "yes")
 
 
 def topic_path(kind):
-    if getattr(config, "CONTENT_MODE", "") != "ramayana":
-        return ROOT / ("topics.csv" if kind == "long" else "short_topics.csv")
-    return ROOT / focus.topic_file(_FOCUS.get(kind) or focus.pick_name(kind), kind)
+    prof = _PROFILES.get(kind)
+    if prof:
+        return ROOT / niche.topic_file(prof["key"], kind)
+    if config.is_ramayana():
+        return ROOT / focus.topic_file(_FOCUS.get(kind) or focus.pick_name(kind), kind)
+    return ROOT / ("topics.csv" if kind == "long" else "short_topics.csv")
 
 
 def load_topics(kind="long"):
@@ -53,43 +63,49 @@ def load_topics(kind="long"):
 
 
 def save_topics(rows, kind="long"):
-    with open(topic_path(kind), "w", newline="", encoding="utf-8") as f:
+    p = topic_path(kind)
+    with open(p, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["topic", "used"])
         w.writeheader()
         w.writerows(rows)
 
 
 def _niche(kind):
-    if getattr(config, "CONTENT_MODE", "") == "ramayana" and _FOCUS.get(kind):
-        return focus.niche(_FOCUS[kind])
+    prof = _PROFILES.get(kind)
+    if prof:
+        return f"{prof.get('label')}: {prof.get('about')}"
     return config.NICHE
 
 
 def pick_topic(kind, dry_run):
+    disc = _DISCOVERY.get(kind) or {}
+    syn = disc.get("synthesis") or {}
+    if syn.get("chosen_topic") and not dry_run:
+        return syn["chosen_topic"], None
     rows = load_topics(kind)
     for r in rows:
-        if r["used"].strip() != "1":
+        if r.get("used", "").strip() != "1":
             return r["topic"], r
     if dry_run:
-        return "Sample topic", None
-    past = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
-    what = ("a quick one-idea YouTube Short (a myth, a 'why does X happen', or one surprising fact)"
-            if kind == "short" else "a deeper YouTube explainer video")
+        prof = _PROFILES.get(kind) or {}
+        return prof.get("main_topic") or prof.get("niche") or "Sample topic", None
+    past = json.loads(HISTORY.read_text(encoding="utf-8")) if HISTORY.exists() else []
+    what = ("a quick standalone vertical Short/Reel" if kind == "short" else "a deeper 6-minute YouTube explainer video")
     d = llm.generate_json(
-        f'Suggest ONE new topic for {what} about {_niche(kind)} for {config.AUDIENCE}. '
+        f'Suggest ONE fresh, non-duplicate topic for {what} about {_niche(kind)} for {config.AUDIENCE}. '
         f'Avoid these past topics: {past[-80:]}. Return JSON: {{"topic": "..."}}',
-        validate=lambda x: x["topic"])
+        validate=lambda x: x["topic"],
+    )
     return d["topic"], None
 
 
-# ---- one long video and one Short per day, even if the workflow is started by hand twice ----
 def _today():
     return dt.datetime.now(ZoneInfo(config.PUBLISH_TZ)).strftime("%Y-%m-%d")
 
 
 def done_today():
     try:
-        d = json.loads(RUNS.read_text())
+        d = json.loads(RUNS.read_text(encoding="utf-8"))
         return set(d.get("kinds", [])) if d.get("date") == _today() else set()
     except Exception:  # noqa: BLE001
         return set()
@@ -97,11 +113,10 @@ def done_today():
 
 def mark_run(kind):
     kinds = done_today() | {kind}
-    RUNS.write_text(json.dumps({"date": _today(), "kinds": sorted(kinds)}))
+    RUNS.write_text(json.dumps({"date": _today(), "kinds": sorted(kinds)}), encoding="utf-8")
 
 
 def prosody(kind, i, n):
-    """(rate, pitch) per scene so the voice has a natural rhythm: lively hook, calm middle, slower landing."""
     base = config.SHORT_VOICE_RATE if kind == "short" else config.VOICE_RATE
     try:
         b = int(re.sub(r"[^\d+-]", "", base) or 0)
@@ -115,7 +130,7 @@ def prosody(kind, i, n):
         dr, pitch = 0, "+1Hz"
     else:
         dr, pitch = -2, "+0Hz"
-    try:                                   # shift the whole voice (e.g. -4 = deeper, like the reference narrator)
+    try:
         hz = int(re.sub(r"[^\d+-]", "", pitch) or 0) + int(getattr(config, "VOICE_PITCH_OFFSET", 0))
         pitch = f"{hz:+d}Hz"
     except ValueError:
@@ -124,22 +139,27 @@ def prosody(kind, i, n):
 
 
 def build(kind, script, dry):
-    """Voiceover + video for one format. kind = 'long' or 'short'.
-    Returns (final_path, credits, thumb_or_None)."""
     fmt = config.LONG_FORMAT if kind == "long" else config.SHORT_FORMAT
     work = WORK / kind
     work.mkdir(parents=True)
     if TEST_MODE and not dry:
-        script["scenes"] = script["scenes"][:TEST_SCENES]   # a private test doesn't need the full-length video
+        script["scenes"] = script["scenes"][:TEST_SCENES]
     if not dry and getattr(config, "STORY_VISUALS", True):
         script = director.direct(script, fmt["height"] > fmt["width"])
     n = len(script["scenes"])
     audios = []
     for i, s in enumerate(script["scenes"]):
         rate, pitch = prosody(kind, i, n)
-        audios.append(tts.synth(s["narration"], str(work / f"voice{i}.mp3"), dry_run=dry, rate=rate,
-                                speech=s.get("speech") if getattr(config, "SPEECH_DEVANAGARI", False) else None,
-                                pitch=pitch))
+        audios.append(
+            tts.synth(
+                s["narration"],
+                str(work / f"voice{i}.mp3"),
+                dry_run=dry,
+                rate=rate,
+                speech=s.get("speech") if getattr(config, "SPEECH_DEVANAGARI", False) else None,
+                pitch=pitch,
+            )
+        )
     final, credits = video.assemble(script, audios, work, fmt)
     thumb = video.make_thumbnail(final, script["title"], work / "thumb.jpg", fmt, script) if kind == "long" else None
     print(f"[{kind}] {final} ({video.duration(final):.0f} sec)")
@@ -151,22 +171,25 @@ def targets(kind):
 
 
 def reel_publish(final, script):
-    """Posts the Short's video as an Instagram Reel. Returns (published, message)."""
     if TEST_MODE:
         return False, "Instagram Reel: skipped in test mode (Instagram has no private upload)"
     if not getattr(config, "INSTAGRAM_PUBLISH", False):
         return False, "Instagram Reel NOT posted: set INSTAGRAM_PUBLISH = True in config.py (see INSTAGRAM_SETUP.md)"
     import instagram_uploader
-    _, link = instagram_uploader.upload_reel(final, instagram_uploader.build_caption(script, _FOCUS.get("short")))
+    _, link = instagram_uploader.upload_reel(final, instagram_uploader.build_caption(script, _PROFILES.get("short")))
     left = instagram_uploader.token_days_left()
     warn = f"\nWARNING: your Instagram token expires in {left} days - renew it (INSTAGRAM_SETUP.md, step 8)" if left is not None and left < 10 else ""
     return True, f"Reel: {script['title']}\n{link}{warn}"
 
 
 def _fact_line(f):
-    line = f"\nFact check: {f['supported']} supported, {len(f['unsure'])} unverified"
+    trad_n = len(f.get("tradition") or [])
+    line = (
+        f"\nFact check ({f.get('source_pages', 0)} source page(s)): "
+        f"{f['supported']} verified, {trad_n} tradition-dependent, {len(f['unsure'])} unverified"
+    )
     for c in f["unsure"][:3]:
-        line += f"\n - check: {c.get('claim')} ({c.get('note')})"
+        line += f"\n - unverified: {c.get('claim')} ({c.get('note')})"
     return line
 
 
@@ -174,79 +197,210 @@ def credits_text(credits):
     return "\n\nStock footage: Pexels (" + ", ".join(credits) + ")" if credits else ""
 
 
+def _write_plan_summary(entries):
+    """Build & emit the plan report when PLAN_ONLY is enabled."""
+    lines = ["=== VIDEO PLAN (awaiting your approval - not rendered or uploaded) ===", ""]
+    for kind, topic, script, prof, disc in entries:
+        syn = (disc or {}).get("synthesis") or {}
+        fact = script.get("_fact") or {}
+        lines.append(f"Format: {kind.upper()} -> targets: {', '.join(targets(kind))}")
+        lines.append(f"Niche: {prof.get('niche')} | Visual mode: {config.VISUAL_STYLE} | Language: {config.LANGUAGE}")
+        lines.append(f"Topic: {topic}")
+        lines.append(f"Title: {script.get('title')}")
+        if syn.get("unique_angle"):
+            lines.append(f"Unique angle: {syn['unique_angle']}")
+        if syn.get("why_different"):
+            lines.append(f"Why different: {syn['why_different']}")
+        if syn.get("avoid_patterns"):
+            lines.append(f"Avoid (weak/cringe): {', '.join(syn['avoid_patterns'][:4])}")
+        if script.get("scenes"):
+            lines.append(f"Hook (scene 1): {script['scenes'][0].get('narration', '')[:180]}")
+        lines.append(
+            f"Fact check ({fact.get('source_pages', 0)} sources): "
+            f"{fact.get('supported', 0)} verified, {len(fact.get('tradition', []))} tradition-dependent, "
+            f"{len(fact.get('unsure', []))} unverified, {len(fact.get('contradicted', []))} contradicted"
+        )
+        for c in (fact.get("checks") or [])[:8]:
+            lines.append(f"  [{c.get('status')}] {c.get('claim')} ({c.get('note')})")
+        lines.append("")
+    if _NOTES:
+        lines.extend(_NOTES)
+    text = "\n".join(lines)
+    (ROOT / "latest_plan.txt").write_text(text, encoding="utf-8")
+    gh_sum = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
+    if gh_sum:
+        try:
+            with open(gh_sum, "a", encoding="utf-8") as f:
+                f.write("## Planned Video Brief\n\n```\n" + text + "\n```\n")
+        except Exception:  # noqa: BLE001
+            pass
+    print(text)
+    notify.telegram(text)
+
+
+def _requested_formats(pending_briefs):
+    """Respect explicit brief formats or workflow video_type so we never make an unwanted second video."""
+    if pending_briefs:
+        kinds = []
+        for b in pending_briefs:
+            if b["kind"] not in kinds:
+                kinds.append(b["kind"])
+        return ("long" in kinds), ("short" in kinds), kinds
+    vt = os.getenv("BRIEF_TYPE", "").strip().lower()
+    if vt:
+        if "everything" in vt or vt == "all":
+            return True, True, ["long", "short"]
+        if "long" in vt:
+            return True, False, ["long"]
+        return False, True, ["short"]
+    return bool(config.MAKE_LONG), bool(config.MAKE_SHORT), (["long"] if config.MAKE_LONG else []) + (["short"] if config.MAKE_SHORT else [])
+
+
 def main():
     dry = "--dry-run" in sys.argv
-    if not (config.MAKE_LONG or config.MAKE_SHORT):
-        raise SystemExit("config.py: enable MAKE_LONG and/or MAKE_SHORT")
     if WORK.exists():
         shutil.rmtree(WORK)
     WORK.mkdir()
 
-    skip = set() if (dry or TEST_MODE or os.getenv("FORCE_RUN")) else done_today()
-    want_long = config.MAKE_LONG and "long" not in skip
-    want_short = config.MAKE_SHORT and "short" not in skip
+    pending_briefs = my_content.list_pending() if getattr(config, "MY_CONTENT_FIRST", True) else []
+    req_long, req_short, _ = _requested_formats(pending_briefs)
+    if not (req_long or req_short):
+        raise SystemExit("config.py: enable MAKE_LONG and/or MAKE_SHORT")
+
+    skip = set() if (dry or TEST_MODE or PLAN_ONLY_ENV or os.getenv("FORCE_RUN")) else done_today()
+    want_long = req_long and "long" not in skip
+    want_short = req_short and "short" not in skip
     if skip:
         print(f"[daily cap] already published today: {sorted(skip)} - skipping those (set FORCE_RUN=1 to override)")
     if not (want_long or want_short):
         print("[daily cap] nothing left to make today")
         return
+
+    plan_only = PLAN_ONLY_ENV or any(b.get("plan_only") for b in pending_briefs)
     if TEST_MODE:
         print("[test mode] videos upload as PRIVATE and nothing is saved")
-    if getattr(config, "CONTENT_MODE", "") == "ramayana":
-        _FOCUS.update(focus.today())
-        print(f"[focus] long video: {_FOCUS['long']} | Short: {_FOCUS['short']}")
+    if plan_only:
+        print("[plan mode] will stop after discovery, script & fact-check (no render/upload)")
 
-    # ---- 1. scripts: the long video and the Short have DIFFERENT topics and different structure ----
+    # Determine active profile for each requested format
+    active_prof = niche.active_from_env()
+    for kind in (("long",) if want_long else ()) + (("short",) if want_short else ()):
+        brief_for_kind = next((b for b in pending_briefs if b["kind"] == kind), None)
+        if brief_for_kind:
+            _PROFILES[kind] = brief_for_kind["profile"]
+        elif active_prof:
+            _PROFILES[kind] = active_prof
+        elif config.is_ramayana():
+            key = focus.pick_name(kind)
+            _FOCUS[kind] = key
+            _PROFILES[kind] = niche.get_preset(key)
+        else:
+            _PROFILES[kind] = niche.build_profile(config.NICHE, "")
+        _FOCUS[kind] = _PROFILES[kind]["key"]
+
+    # Apply the primary profile to config (if short+long, prefer short or first active)
+    primary_prof = _PROFILES.get("short") or _PROFILES.get("long") or active_prof
+    niche.apply_to_config(primary_prof)
+    print(f"[niche] active='{primary_prof.get('niche')}' topic='{primary_prof.get('label')}' visual='{config.VISUAL_STYLE}' formats={[k for k, v in (('long', want_long), ('short', want_short)) if v]}")
+
+    # Run discovery per requested kind (skipped in --dry-run)
+    for kind, prof in _PROFILES.items():
+        if dry:
+            _DISCOVERY[kind] = {}
+        else:
+            cat = next((b.get("category") for b in pending_briefs if b["kind"] == kind), os.getenv("BRIEF_CATEGORY", ""))
+            _DISCOVERY[kind] = discover.run_discovery(prof, category_type=cat, format_kind=kind)
+
     long_topic = short_topic = None
     long_row = short_row = None
     long_script = short_script = None
 
     def make(kind):
-        """The script for one format: your own file from my_content/ first (if any), otherwise the next topic."""
+        prof = _PROFILES[kind]
+        niche.apply_to_config(prof)
+        disc = _DISCOVERY.get(kind) or {}
+        d_block = discover.prompt_block(disc)
+        yt_ideas = (disc.get("synthesis") or {}).get("youtube_ideas") or []
+
         if getattr(config, "MY_CONTENT_FIRST", True):
             mine = my_content.take(kind)
             if mine:
-                if mine.get("focus") in focus.FOCI and getattr(config, "CONTENT_MODE", "") == "ramayana":
-                    _FOCUS[kind] = mine["focus"]
+                # If user left sub_topic empty, enrich with discovered non-duplicate sub-topic
+                if not mine.get("sub_topic") and (disc.get("synthesis") or {}).get("chosen_topic") and not mine.get("main_topic"):
+                    mine["topic"] = disc["synthesis"]["chosen_topic"]
+                    mine["title"] = disc["synthesis"]["chosen_topic"][:70]
                 print(f"[my content:{kind}] using {Path(mine['path']).name}: {mine['title']}")
                 try:
-                    sc = my_content.to_script(mine, kind, _FOCUS.get(kind), dry)
+                    sc = my_content.to_script(
+                        mine, kind, prof=prof, dry=dry, discovery_block=d_block, extra_queries=yt_ideas
+                    )
                     if sc.get("_blocked"):
-                        rep = my_content.block(mine, sc, move=not TEST_MODE)
-                        _NOTES.append(f"Your {kind} file '{mine['title']}' was NOT published: fact check found errors.\n{rep[:700]}")
+                        rep = my_content.block(mine, sc, move=(not TEST_MODE and not plan_only))
+                        _NOTES.append(f"Your {kind} brief '{mine['title']}' was BLOCKED by fact check:\n{rep[:700]}")
                         print(rep)
-                    else:
-                        _MINE[kind] = mine
-                        _TARGETS[kind] = mine.get("targets") or []
-                        print(f"[script:{kind}] {sc['title']} ({len(sc['scenes'])} scenes)")
                         return mine["title"], None, sc
+                    _MINE[kind] = mine
+                    _TARGETS[kind] = mine.get("targets") or []
+                    print(f"[script:{kind}] {sc['title']} ({len(sc['scenes'])} scenes)")
+                    return mine["title"], None, sc
                 except Exception as e:  # noqa: BLE001
-                    print(f"[my content:{kind}] failed ({str(e)[:200]}) - using the next topic instead")
+                    print(f"[my content:{kind}] failed ({str(e)[:200]}) - falling back to topic picker")
+
         topic, row = pick_topic(kind, dry)
         print(f"[topic:{kind}] {topic}")
         if dry:
             sc = script_gen.sample_script(topic) if kind == "long" else script_gen.sample_short_script(topic)
-        elif kind == "long":
-            sc = script_gen.write_script(topic, focus=_FOCUS.get("long"))
+            sc["_fact"] = {"supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": 0, "sources": [], "checks": []}
         else:
-            sc = script_gen.write_short_script(topic, focus=_FOCUS.get("short"))
+            res_info = research.material_info(topic, prof, extra_queries=yt_ideas)
+            mat_block = research.prompt_block(topic, prof, extra_queries=yt_ideas)
+            rec_block = trend_recipe.prompt_block(prof["key"], kind)
+            if kind == "long":
+                sc = script_gen.write_script(topic, profile=prof, material_block=mat_block, recipe_block=rec_block, discovery_block=d_block)
+            else:
+                sc = script_gen.write_short_script(topic, profile=prof, material_block=mat_block, recipe_block=rec_block, discovery_block=d_block)
+            checks = my_content.fact_check(sc, mat_block, prof, res_info["pages"])
+            verified, trad, unverified, bad = my_content.report(checks)
+            if unverified and not bad:
+                sc = my_content._soften_unverified(sc, unverified, res_info["text"])
+                checks = my_content.fact_check(sc, mat_block, prof, res_info["pages"])
+                verified, trad, unverified, bad = my_content.report(checks)
+            sc["_fact"] = {
+                "supported": len(verified), "tradition": trad[:6], "unsure": unverified[:8],
+                "contradicted": bad, "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": checks[:15],
+            }
+            if bad and getattr(config, "MY_CONTENT_BLOCK_CONTRADICTED", True):
+                sc["_blocked"] = bad
+                _NOTES.append(f"Auto-picked {kind} '{topic}' was BLOCKED by fact check.")
         print(f"[script:{kind}] {sc['title']} ({len(sc['scenes'])} scenes)")
         return topic, row, sc
 
-    with ThreadPoolExecutor(max_workers=2) as ex:      # the two scripts are independent -> write them at the same time
-        f_long = ex.submit(make, "long") if want_long else None
-        f_short = ex.submit(make, "short") if want_short else None
-        if f_long:
-            long_topic, long_row, long_script = f_long.result()
-        if f_short:
-            short_topic, short_row, short_script = f_short.result()
+    if want_long:
+        long_topic, long_row, long_script = make("long")
+    if want_short:
+        short_topic, short_row, short_script = make("short")
 
-    if getattr(config, "CONTENT_MODE", "") == "ramayana":
-        config.DEFAULT_TAGS = focus.get(_FOCUS["long"])["tags"]
-        config.SHORT_TAGS = focus.get(_FOCUS["short"])["short_tags"]
+    if plan_only:
+        plan_entries = []
+        if long_script:
+            plan_entries.append(("long", long_topic, long_script, _PROFILES["long"], _DISCOVERY.get("long")))
+        if short_script:
+            plan_entries.append(("short", short_topic, short_script, _PROFILES["short"], _DISCOVERY.get("short")))
+        _write_plan_summary(plan_entries)
+        return
 
-    # ---- 2. render ----
-    with ThreadPoolExecutor(max_workers=2) as ex:      # render long + Short at the same time (separate work dirs)
+    # Drop blocked scripts before rendering
+    if long_script and long_script.get("_blocked"):
+        long_script = None
+    if short_script and short_script.get("_blocked"):
+        short_script = None
+    if not (long_script or short_script):
+        if _NOTES:
+            notify.telegram("\n\n".join(_NOTES))
+        print("[main] nothing passed fact-check to render")
+        return
+
+    with ThreadPoolExecutor(max_workers=2) as ex:
         f_l = ex.submit(build, "long", long_script, dry) if long_script else None
         f_s = ex.submit(build, "short", short_script, dry) if short_script else None
         long_out = f_l.result() if f_l else None
@@ -261,7 +415,6 @@ def main():
         print("[dry-run] done -> dry_run_long.mp4 / dry_run_short.mp4")
         return
 
-    # ---- 3. upload ----
     import uploader
     messages = []
 
@@ -271,10 +424,11 @@ def main():
             desc = long_script.get("description", "") + credits_text(credits)
             if config.AI_DISCLOSURE:
                 desc += "\n\nNarration generated with AI text-to-speech."
-            long_id, at = uploader.upload(final, thumb, long_script["title"], desc, long_script.get("tags", []),
-                                          test=TEST_MODE)
-            messages.append(f"Long: {long_script['title']}\nhttps://youtu.be/{long_id}\n"
-                            + ("PRIVATE test upload" if TEST_MODE else f"Publishes {at} (UTC)"))
+            long_id, at = uploader.upload(final, thumb, long_script["title"], desc, long_script.get("tags", []), test=TEST_MODE)
+            messages.append(
+                f"Long: {long_script['title']}\nhttps://youtu.be/{long_id}\n"
+                + ("PRIVATE test upload" if TEST_MODE else f"Publishes {at} (UTC)")
+            )
             if long_script.get("_fact"):
                 messages[-1] += _fact_line(long_script["_fact"])
             if not TEST_MODE:
@@ -297,10 +451,11 @@ def main():
                 if config.AI_DISCLOSURE:
                     desc += "\n\nNarration generated with AI text-to-speech."
                 desc += "\n\n#Shorts"
-                sid, at = uploader.upload(final, None, short_script["title"], desc,
-                                          short_script.get("tags", []), short=True, test=TEST_MODE)
-                messages.append(f"Short: {short_script['title']}\nhttps://youtube.com/shorts/{sid}\n"
-                                + ("PRIVATE test upload" if TEST_MODE else f"Publishes {at} (UTC)"))
+                sid, at = uploader.upload(final, None, short_script["title"], desc, short_script.get("tags", []), short=True, test=TEST_MODE)
+                messages.append(
+                    f"Short: {short_script['title']}\nhttps://youtube.com/shorts/{sid}\n"
+                    + ("PRIVATE test upload" if TEST_MODE else f"Publishes {at} (UTC)")
+                )
                 if short_script.get("_fact"):
                     messages[-1] += _fact_line(short_script["_fact"])
                 published = True
@@ -335,9 +490,9 @@ def mark_done(topic, row, title, kind="long"):
             if r["topic"] == topic:
                 r["used"] = "1"
         save_topics(rows, kind)
-    past = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
+    past = json.loads(HISTORY.read_text(encoding="utf-8")) if HISTORY.exists() else []
     past.append(title)
-    HISTORY.write_text(json.dumps(past[-300:], indent=1))
+    HISTORY.write_text(json.dumps(past[-300:], indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

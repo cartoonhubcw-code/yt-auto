@@ -64,7 +64,7 @@ def library():
 def _rama_mode():
     try:
         import config
-        return getattr(config, "CONTENT_MODE", "") == "ramayana"
+        return config.is_ramayana()
     except Exception:  # noqa: BLE001
         return False
 

@@ -102,74 +102,120 @@ ON_DEMAND_MAX = 4              # at most this many missing objects are drawn dur
 TREND_QUERIES = ["cars explained", "gaming explained", "how it works", "blender 3d"]
 
 # =====================================================================================================
-# CONTENT MODE: "ramayana" = animated folk-puppet Ramayana stories (like your two reference Shorts)
-#               "tech"     = the original cars / gaming / gadgets explainers (nothing above is changed)
-# Everything below only overrides the settings above, so switching back is one word.
+# CONTENT MODE: "auto"     = follows your selected niche, topic, content type and output format (recommended)
+#               "ramayana" = legacy automatic Ramayana rotation when no brief/niche is given
+#               "tech"     = cars / gaming / gadgets explainers
 # =====================================================================================================
-CONTENT_MODE = "ramayana"
+CONTENT_MODE = "auto"
+ACTIVE_NICHE = NICHE
+ACTIVE_PROFILE = {}
+CAPTION_FONT = "DejaVu Sans"
+CAPTION_ACTIVE = "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}"
+VOICE_PITCH_OFFSET = 0
+VOICE_FX = False
+PUBLISH_TARGETS = {"long": ["youtube"], "short": ["youtube"]}
+INSTAGRAM_PUBLISH = False
+MY_CONTENT_FIRST = True
+MY_CONTENT_BLOCK_CONTRADICTED = True
+RECIPE_REFRESH_DAYS = 2
+RECIPE_PER_FOCUS = 3
+CONTENT_FOCUS = "auto"
+FOCI_ENABLED = ["ramayana", "hanuman", "angad"]
+TREND_REFRESH_DAYS = 3
+STYLE_ONLY_RAMAYANA = False
 
-if CONTENT_MODE == "ramayana":
+
+def is_ramayana():
+    """True only when the active profile/mode is explicitly the Ramayana folk-puppet preset."""
+    if isinstance(ACTIVE_PROFILE, dict) and ACTIVE_PROFILE:
+        return bool(ACTIVE_PROFILE.get("is_ramayana"))
+    return CONTENT_MODE == "ramayana"
+
+
+def apply_ramayana_preset():
+    """Apply the folk-puppet Ramayana look, voice and pacing (used only when Ramayana preset is active)."""
+    global NICHE, AUDIENCE, LANGUAGE, TTS_ENGINE, KOKORO_VOICE, VOICE, SPEECH_DEVANAGARI
+    global VOICE_RATE, SHORT_VOICE_RATE, VOICE_PITCH_OFFSET, VOICE_FX
+    global VISUAL_STYLE, BLENDER_3D, BROLL, CAPTION_FONT, CAPTION_ACTIVE
+    global SHORT_WORDS, SHORT_SCENES, TARGET_WORDS, SCENES, MAX_3D_SCENES, MAX_3D_SCENES_SHORT
+    global CATEGORY_ID, DEFAULT_TAGS, SHORT_TAGS, TREND_QUERIES, STYLE_ONLY_RAMAYANA
+
     NICHE = "Ramayana stories retold as short animated folk-puppet tales: little-known moments, a character's point of view, and the life lessons inside them"
     AUDIENCE = "Indian youth and families who love mythology, devotion and good storytelling"
-    # --- language / voice. Reference Short 1 = Hindi, Reference Short 2 = English. Switch with ONE word:
-    LANGUAGE = "Hinglish"                 # "Hinglish" = Hindi male voice below | "English" = Kokoro male storyteller voice
-    if LANGUAGE == "English":
-        TTS_ENGINE = "kokoro"
-        KOKORO_VOICE = "am_michael"       # deeper male voice (reference narrator median pitch is about 100-115 Hz)
-        VOICE = "en-IN-PrabhatNeural"     # edge-tts backup voice
-        SPEECH_DEVANAGARI = False
-    else:
-        TTS_ENGINE = "edge"
-        VOICE = "hi-IN-MadhurNeural"      # male Hindi voice
-        SPEECH_DEVANAGARI = True          # the voice reads real Devanagari far more naturally; captions stay Roman
-    VOICE_RATE = "-6%"                    # calm storyteller pace
+    LANGUAGE = "Hinglish"
+    TTS_ENGINE = "edge"
+    VOICE = "hi-IN-MadhurNeural"
+    SPEECH_DEVANAGARI = True
+    VOICE_RATE = "-6%"
     SHORT_VOICE_RATE = "-3%"
-    VOICE_PITCH_OFFSET = -4               # Hz, added to every scene's pitch: deeper, like the reference narrator
-    VOICE_FX = True                       # warm low end + a touch of room (ffmpeg), timings unchanged
-
-    # --- look: dark maroon night sky, warm glow, stars, vignette, folk-puppet cast (library/ramayana_seed.py)
+    VOICE_PITCH_OFFSET = -4
+    VOICE_FX = True
     VISUAL_STYLE = "ramayana"
     BLENDER_3D = False
     LONG_FORMAT["max_3d"] = 0
     SHORT_FORMAT["max_3d"] = 0
-    BROLL = False                         # no stock footage: the story is told by the animated cast
-    CAPTION_FONT = "DejaVu Serif"         # storybook serif like reference 2 ...
-    CAPTION_ACTIVE = "{\\1c&H00C8DC50&\\3c&H00101010&}"   # ... with the spoken word lit in teal
+    BROLL = False
+    CAPTION_FONT = "DejaVu Serif"
+    CAPTION_ACTIVE = "{\\1c&H00C8DC50&\\3c&H00101010&}"
     SHORT_FORMAT.update(cap_upper=False, words_per_caption=4)
     LONG_FORMAT.update(words_per_caption=5)
-
-    # --- length: the reference Shorts run 80-106 seconds with a new picture every 3-6 seconds
     SHORT_WORDS = 190
     SHORT_SCENES = 14
     TARGET_WORDS = 900
     SCENES = 14
     MAX_3D_SCENES = MAX_3D_SCENES_SHORT = 0
-
-    # --- YouTube metadata
-    CATEGORY_ID = "24"                    # Entertainment
+    CATEGORY_ID = "24"
     DEFAULT_TAGS = ["ramayan", "ramayana", "ram", "hanuman", "sita", "ravan", "indian mythology", "hindu mythology stories"]
     SHORT_TAGS = ["shorts", "ramayan", "ramayana", "hanuman", "indianmythology"]
     TREND_QUERIES = ["ramayan story", "ramayana explained", "hanuman story", "ram sita story", "ravan story"]
+    STYLE_ONLY_RAMAYANA = True
 
-    # --- WHAT each day's videos are about. Each subject has its own topic lists, trend-search words, fact sources and cast (focus.py).
-    #     "auto" = rotate through FOCI_ENABLED (the Short always differs from the long video) | "hanuman" | ["hanuman", "angad"]
-    #     Available: ramayana, hanuman, angad, ravana, sita, lakshman. You can also pick one for a single run (workflow input "focus").
-    # --- WHERE each format is published. "instagram" = Instagram Reels (needs the setup in INSTAGRAM_SETUP.md and INSTAGRAM_PUBLISH = True).
-    #     Your brief / my_content file can override this per video ("video_type: reel | short | short+reel | long").
-    PUBLISH_TARGETS = {"long": ["youtube"], "short": ["youtube"]}      # e.g. "short": ["youtube", "instagram"] to cross-post every Short
-    INSTAGRAM_PUBLISH = False              # safety switch: nothing is posted to Instagram until you set this to True
 
-    # --- your own content: text files in my_content/ are used BEFORE the auto topics (see my_content.py and my_content/_example.txt)
-    MY_CONTENT_FIRST = True
-    MY_CONTENT_BLOCK_CONTRADICTED = True   # a fact check that finds a clear error stops that video and moves the file to my_content/needs_review/
-    RECIPE_REFRESH_DAYS = 2                # how often trend_recipe.py learns new viral recipes per subject (each uses free Gemini quota)
-    RECIPE_PER_FOCUS = 2                   # trending videos analysed per subject per refresh (YouTube Shorts and, if the API returns them, Instagram reels)
+def apply_general_preset(profile):
+    """Apply niche-neutral settings for any custom niche/category (Mythology, Cars, Finance, Tech, etc.)."""
+    global VISUAL_STYLE, BLENDER_3D, BROLL, CAPTION_FONT, CAPTION_ACTIVE
+    global VOICE_PITCH_OFFSET, VOICE_FX, STYLE_ONLY_RAMAYANA, SHORT_WORDS, SHORT_SCENES, TARGET_WORDS, SCENES
+    global LANGUAGE, TTS_ENGINE, VOICE, SPEECH_DEVANAGARI, VOICE_RATE, SHORT_VOICE_RATE
 
-    CONTENT_FOCUS = "auto"
-    FOCI_ENABLED = ["ramayana", "hanuman", "angad"]
-    TREND_REFRESH_DAYS = 3                # how often viral_trends.py re-researches each subject
+    niche_low = str((profile or {}).get("niche", "") + " " + (profile or {}).get("main_topic", "")).lower()
+    is_myth = any(k in niche_low for k in ("myth", "hindu", "shiva", "krishna", "vishnu", "puran", "epic"))
+    VISUAL_STYLE = "studio"
+    BLENDER_3D = False
+    LONG_FORMAT["max_3d"] = 0
+    SHORT_FORMAT["max_3d"] = 0
+    BROLL = bool(__import__("os").getenv("PEXELS_API_KEY", "").strip())
+    CAPTION_FONT = "DejaVu Serif" if is_myth else "DejaVu Sans"
+    CAPTION_ACTIVE = "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}"
+    STYLE_ONLY_RAMAYANA = False
+    if is_myth:
+        LANGUAGE = "Hinglish"
+        TTS_ENGINE = "edge"
+        VOICE = "hi-IN-MadhurNeural"
+        SPEECH_DEVANAGARI = True
+        VOICE_RATE = "-4%"
+        SHORT_VOICE_RATE = "-2%"
+        VOICE_PITCH_OFFSET = -2
+        VOICE_FX = True
+        SHORT_WORDS = 160
+        SHORT_SCENES = 10
+        TARGET_WORDS = 850
+        SCENES = 12
+        SHORT_FORMAT.update(cap_upper=False, words_per_caption=4)
+    else:
+        LANGUAGE = "English"
+        TTS_ENGINE = "kokoro"
+        VOICE = "en-US-AvaMultilingualNeural"
+        SPEECH_DEVANAGARI = False
+        VOICE_RATE = "+0%"
+        SHORT_VOICE_RATE = "+8%"
+        VOICE_PITCH_OFFSET = 0
+        VOICE_FX = False
+        SHORT_WORDS = 115
+        SHORT_SCENES = 6
+        TARGET_WORDS = 900
+        SCENES = 12
+        SHORT_FORMAT.update(cap_upper=True, words_per_caption=3)
 
-    # --- Instagram trend ideas (see instagram_trends.py). Needs IG_USER_ID + IG_ACCESS_TOKEN secrets, or paste ideas into
-    # instagram_ideas.txt. With neither, this step is silently skipped.
-    # (hashtags and YouTube search words now come from each subject in focus.py)
-    STYLE_ONLY_RAMAYANA = True            # learn pacing/zoom/captions only from Ramayana references and Ramayana trends
+
+if CONTENT_MODE == "ramayana":
+    apply_ramayana_preset()

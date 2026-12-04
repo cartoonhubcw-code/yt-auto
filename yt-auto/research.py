@@ -1,50 +1,95 @@
-"""Fact research for a topic, before the script is written.
+"""Multi-source fact research for any niche/topic before script writing & verification.
 
-Pulls public reference text (Wikipedia: the focus's main pages plus the best matches for the topic words) and hands it to the
-script writer as 'reference material', so scripts are built on retrieved facts instead of only the model's memory. Cached on
-disk for 30 days. Never fails the run: with no network the script is written without it (the prompt then says to leave out any
-detail the writer is not sure of).
-
-Honest limits: Wikipedia is a good starting point, not scripture. The prompt asks the writer to use only supported facts, to name
-the source tradition (Valmiki / Ramcharitmanas / folk telling) and to say 'in some tellings' where traditions differ.
+Pulls reference text from Wikipedia (with 429 retry/backoff + REST summary fallback) and
+DuckDuckGo Instant Answer fallback when Wikipedia rate-limits.
+Returns both text and metadata (source page count & titles) so fact-checking knows how well
+the topic is grounded and restricts unverified claims when sources are sparse.
 """
 import hashlib
 import json
 import re
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 
-import focus
+import niche
 
 CACHE = Path(__file__).with_name("research_cache.json")
 API = "https://en.wikipedia.org/w/api.php"
-UA = {"User-Agent": "yt-auto-research/1.0 (educational storytelling bot; contact via GitHub repo)"}
+REST_SUMMARY = "https://en.wikipedia.org/api/rest_v1/page/summary/"
+DDG_API = "https://api.duckduckgo.com/"
+UA = {"User-Agent": "yt-auto-research/2.0 (educational video fact-checker; contact via GitHub repo)"}
 MAX_AGE_DAYS = 30
 MAX_ENTRIES = 300
 PAGE_CHARS = 2600
-TOTAL_CHARS = 7000
+TOTAL_CHARS = 7500
 
 
-def _get(params):
-    r = requests.get(API, params=dict(params, format="json"), headers=UA, timeout=20)
-    r.raise_for_status()
-    return r.json()
+def _get(url, params=None, retries=3):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            r = requests.get(url, params=params, headers=UA, timeout=20)
+            if r.status_code == 429:
+                wait = min(15, 2 * (attempt + 1))
+                time.sleep(wait)
+                continue
+            r.raise_for_status()
+            return r.json()
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_err
+
+
+def _wiki_get(params):
+    return _get(API, params=dict(params, format="json"))
 
 
 def extract(title, chars=PAGE_CHARS):
-    d = _get(dict(action="query", prop="extracts", explaintext=1, exsectionformat="plain", redirects=1,
-                  exchars=chars, titles=title))
-    for p in d.get("query", {}).get("pages", {}).values():
-        if p.get("extract"):
-            return p.get("title", title), re.sub(r"\n{3,}", "\n\n", p["extract"]).strip()
+    try:
+        d = _wiki_get(dict(
+            action="query", prop="extracts", explaintext=1, exsectionformat="plain",
+            redirects=1, exchars=chars, titles=title,
+        ))
+        for p in d.get("query", {}).get("pages", {}).values():
+            if p.get("extract"):
+                return p.get("title", title), re.sub(r"\n{3,}", "\n\n", p["extract"]).strip()
+    except Exception:  # noqa: BLE001
+        pass
+    # REST summary fallback (often succeeds even when action=query hits 429)
+    try:
+        slug = quote(str(title).strip().replace(" ", "_"))
+        d = _get(f"{REST_SUMMARY}{slug}")
+        if d.get("extract"):
+            return d.get("title", title), str(d["extract"])[:chars].strip()
+    except Exception:  # noqa: BLE001
+        pass
     return None
 
 
-def search(q, n=3):
-    d = _get(dict(action="query", list="search", srsearch=q, srlimit=n))
+def search(q, n=4):
+    d = _wiki_get(dict(action="query", list="search", srsearch=q, srlimit=n))
     return [h["title"] for h in d.get("query", {}).get("search", [])]
+
+
+def _ddg_fallback(query):
+    """Fallback encyclopedic/web summary when Wikipedia is rate-limited."""
+    try:
+        d = _get(DDG_API, params={"q": query, "format": "json", "no_html": 1, "skip_disambig": 1}, retries=2)
+        bits = []
+        if d.get("AbstractText"):
+            src = d.get("AbstractSource") or "Reference"
+            bits.append(f"[{src}: {d.get('Heading') or query}]\n{d['AbstractText']}")
+        for rt in (d.get("RelatedTopics") or [])[:4]:
+            if isinstance(rt, dict) and rt.get("Text"):
+                bits.append("- " + str(rt["Text"])[:280])
+        return "\n".join(bits).strip()
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def _load():
@@ -54,20 +99,45 @@ def _load():
         return {}
 
 
-def material(topic, name="ramayana"):
-    """Reference text for the topic ('' if nothing could be fetched)."""
-    key = hashlib.sha1(f"{name}|{topic}".encode()).hexdigest()[:16]
+def material_info(topic, profile_or_name=None, extra_queries=None):
+    """Fetch reference text + metadata: {'text': str, 'pages': int, 'sources': [str]}."""
+    if isinstance(profile_or_name, dict):
+        prof = profile_or_name
+    elif profile_or_name:
+        prof = niche.get_preset(str(profile_or_name))
+    else:
+        prof = niche.build_profile("", topic)
+
+    prof_key = prof.get("key") or "custom"
+    extra_sig = "|".join((extra_queries or [])[:4])
+    key = hashlib.sha1(f"{prof_key}|{topic}|{extra_sig}".encode()).hexdigest()[:16]
     cache = _load()
     hit = cache.get(key)
-    if hit and time.time() - hit["t"] < MAX_AGE_DAYS * 86400:
-        return hit["text"]
-    titles = list(focus.get(name)["wiki"])
-    try:
-        words = re.sub(r"[^\w\s]", " ", topic)
-        titles += [t for t in search(f"{words} Ramayana", 3) if t not in titles]
-    except Exception as e:  # noqa: BLE001
-        print(f"[research] search failed: {str(e)[:120]}")
-    parts, used = [], 0
+    if hit and time.time() - hit.get("t", 0) < MAX_AGE_DAYS * 86400 and hit.get("text"):
+        return {"text": hit["text"], "pages": int(hit.get("pages", 1)), "sources": hit.get("sources", [])}
+
+    titles = list(prof.get("wiki") or [])
+    q_clean = re.sub(r"[^\w\s]", " ", str(topic or "")).strip()
+    niche_ctx = re.sub(r"[^\w\s]", " ", str(prof.get("niche") or "")).strip()
+    search_queries = []
+    if q_clean:
+        search_queries.append(q_clean)
+    if q_clean and niche_ctx and niche_ctx.lower() not in q_clean.lower():
+        search_queries.append(f"{q_clean} {niche_ctx}")
+    for eq in (extra_queries or [])[:2]:
+        eq_c = re.sub(r"[^\w\s]", " ", str(eq)).strip()
+        if eq_c and eq_c not in search_queries:
+            search_queries.append(eq_c)
+
+    for sq in search_queries[:3]:
+        try:
+            for t in search(sq, 3):
+                if t not in titles:
+                    titles.append(t)
+        except Exception as e:  # noqa: BLE001
+            print(f"[research] search '{sq[:40]}' failed: {str(e)[:120]}")
+
+    parts, sources, used = [], [], 0
     for t in titles[:7]:
         if used >= TOTAL_CHARS:
             break
@@ -80,30 +150,58 @@ def material(topic, name="ramayana"):
             title, text = got
             text = text[: TOTAL_CHARS - used]
             parts.append(f"[Wikipedia: {title}]\n{text}")
+            sources.append(f"Wikipedia: {title}")
             used += len(text)
+
+    # Fallback if Wikipedia gave 0 pages (e.g., 429 across all calls)
+    if not parts and q_clean:
+        ddg = _ddg_fallback(q_clean)
+        if ddg:
+            parts.append(ddg[:TOTAL_CHARS])
+            sources.append(f"WebSummary: {q_clean[:40]}")
+
     text = "\n\n".join(parts)
     if text:
-        cache[key] = {"t": time.time(), "text": text, "topic": topic[:80]}
+        cache[key] = {"t": time.time(), "text": text, "pages": len(parts), "sources": sources, "topic": topic[:80]}
         for k in sorted(cache, key=lambda k: cache[k]["t"])[:-MAX_ENTRIES]:
             del cache[k]
         try:
             CACHE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-    print(f"[research] '{topic[:50]}' ({name}): {len(parts)} source pages, {len(text)} chars")
-    return text
+    print(f"[research] '{topic[:50]}' ({prof_key}): {len(parts)} source pages, {len(text)} chars")
+    return {"text": text, "pages": len(parts), "sources": sources}
 
 
-def prompt_block(topic, name="ramayana"):
+def material(topic, profile_or_name=None):
+    return material_info(topic, profile_or_name)["text"]
+
+
+def prompt_block(topic, profile_or_name=None, extra_queries=None):
     try:
-        text = material(topic, name)
+        info = material_info(topic, profile_or_name, extra_queries=extra_queries)
     except Exception as e:  # noqa: BLE001
         print(f"[research] skipped: {str(e)[:120]}")
-        text = ""
-    if not text:
-        return ("RESEARCH: no reference text could be fetched. Use only details you are certain are in the Valmiki Ramayana or the "
-                "Ramcharitmanas; leave out anything you are unsure of.")
-    return ("REFERENCE MATERIAL (retrieved from public sources; retell it in your own words, never copy sentences):\n"
-            + text + "\nUse ONLY facts supported by this material or that you are certain of. Prefer what the Valmiki Ramayana says; "
-            "name the tradition when you use another one (Ramcharitmanas, regional or folk tellings) and say \"kuch kathaon mein\" "
-            "where tellings differ. If the material and your memory disagree, leave the detail out.")
+        info = {"text": "", "pages": 0, "sources": []}
+
+    prof = profile_or_name if isinstance(profile_or_name, dict) else niche.get_preset(profile_or_name or "ramayana")
+    text = info["text"]
+    if not text or info["pages"] < 1:
+        return (
+            f"RESEARCH WARNING: 0 verified reference pages could be retrieved for '{topic}' (niche: {prof.get('niche')}). "
+            "Use ONLY broad, universally accepted statements. Do NOT state specific dates, statistics, quotes, or disputed claims."
+        )
+    if prof.get("is_ramayana"):
+        return (
+            "REFERENCE MATERIAL (retrieved from public sources; retell in your own words, never copy sentences):\n"
+            + text
+            + "\nUse ONLY facts supported by this material or primary Ramayana texts. Name the tradition when tellings differ "
+            "(Valmiki Ramayana, Ramcharitmanas, regional or folk tellings) and say \"kuch kathaon mein\" where they vary."
+        )
+    return (
+        "REFERENCE MATERIAL (retrieved from independent sources; retell in your own words, never copy sentences):\n"
+        + text
+        + f"\nNiche context: {prof.get('niche')}. Use ONLY facts supported by this material. "
+        "Where traditions, interpretations, or sources differ, explicitly state 'according to [source/tradition]' or 'in some accounts'. "
+        "Any number, date, or name not backed by the sources must be omitted."
+    )

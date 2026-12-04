@@ -21,6 +21,7 @@ import config
 import focus
 import keys
 import llm
+import niche
 
 PROFILE = Path(__file__).with_name("style_profile.json")
 KEEP = 6                 # rolling number of learned trend profiles
@@ -132,7 +133,7 @@ def _num(v, lo, hi, default):
         return default
 
 
-def to_profile(d):
+def to_profile(d, mode="general"):
     """Gemini's description -> the same 'style' knobs style_analyzer.derive() makes."""
     shot = _num(d.get("avg_shot_seconds"), 1.0, 6.0, 3.0)
     zoom = {"none": 0.05, "subtle": 0.07, "strong": 0.11}.get(d.get("punch_in"), 0.08)
@@ -149,7 +150,7 @@ def to_profile(d):
             caption_highlight=cap, caption_y=cy if cap else None),
         visual_types=[str(x)[:40] for x in (d.get("visual_types") or [])][:6],
         notes=str(d.get("notes", ""))[:300],
-        mode=getattr(config, "CONTENT_MODE", "tech"),
+        mode=mode,
         learned=dt.date.today().isoformat())
 
 
@@ -159,23 +160,20 @@ def main():
         print("[trend] YOUTUBE_API_KEY / GEMINI_API_KEY not set - keeping existing style profile")
         return 0
     try:
+        prof = niche.active_from_env()
+        mode = "ramayana" if prof.get("is_ramayana") else prof.get("key", "general")
         data = json.loads(PROFILE.read_text(encoding="utf-8")) if PROFILE.exists() else {"profiles": {}}
         profs = data.setdefault("profiles", {})
-        newest = max((p.get("learned", "") for k, p in profs.items() if k.startswith("trend_")), default="")
+        newest = max((p.get("learned", "") for k, p in profs.items() if k.startswith("trend_") and p.get("mode") == mode), default="")
         if newest and (dt.date.today() - dt.date.fromisoformat(newest)).days < REFRESH_DAYS:
-            print(f"[trend] style was learned on {newest} (refreshes every {REFRESH_DAYS} days) - skipping, saving the free quota")
+            print(f"[trend] style for '{mode}' was learned on {newest} (refreshes every {REFRESH_DAYS} days) - skipping, saving the free quota")
             return 0
-        if getattr(config, "CONTENT_MODE", "") == "ramayana":        # one trending Short per focus of today's videos
-            ids = []
-            for name in dict.fromkeys(focus.today().values()):
-                ids += [i for i in find_trending(ykey, focus.trend_queries([name])) if i not in ids]
-        else:
-            ids = find_trending(ykey)
-        print(f"[trend] trending Shorts picked: {ids}")
+        ids = find_trending(ykey, prof.get("yt_queries") or None)
+        print(f"[trend] trending Shorts picked for '{mode}': {ids}")
         got = 0
         for vid in ids:
             try:
-                p = to_profile(analyse(vid))
+                p = to_profile(analyse(vid), mode=mode)
                 profs[f"trend_{vid}"] = p
                 got += 1
                 print(f"[trend] {vid}: shot {p['style']['shot_len']}s, zoom {p['style']['zoom']}, {p['visual_types']}")

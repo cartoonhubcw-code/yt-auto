@@ -3,6 +3,7 @@ from pathlib import Path
 
 import config
 import llm
+import niche
 import ramayana_prompts
 import scene_engine
 import style
@@ -91,29 +92,50 @@ def _with_fallback(fn, *a):
             config.SPEECH_DEVANAGARI = True
 
 
-def write_script(topic: str, focus=None, extra: str = "") -> dict:
-    return _with_fallback(_write_script, topic, focus, extra)
+def write_script(topic: str, focus=None, extra: str = "", profile=None, material_block: str = "", recipe_block: str = "", discovery_block: str = "") -> dict:
+    return _with_fallback(_write_script, topic, focus, extra, profile, material_block, recipe_block, discovery_block)
 
 
-def write_short_script(topic: str, long_script=None, focus=None, extra: str = "") -> dict:
-    return _with_fallback(_write_short_script, topic, focus, extra)
+def write_short_script(topic: str, long_script=None, focus=None, extra: str = "", profile=None, material_block: str = "", recipe_block: str = "", discovery_block: str = "") -> dict:
+    return _with_fallback(_write_short_script, topic, focus, extra, profile, material_block, recipe_block, discovery_block)
 
 
-def _write_script(topic: str, focus=None, extra: str = "") -> dict:
-    if getattr(config, "CONTENT_MODE", "") == "ramayana":
-        return llm.generate_json(_fix(ramayana_prompts.long_prompt(topic, _SPEAK, focus, extra)), validate=_validate)
-    prompt = f"""You write scripts for a faceless YouTube explainer channel about {config.NICHE}, for {config.AUDIENCE}.
+def _active_profile(focus, profile):
+    if isinstance(profile, dict) and profile:
+        return profile
+    if isinstance(focus, dict) and focus:
+        return focus
+    if focus:
+        return niche.get_preset(str(focus))
+    return getattr(config, "ACTIVE_PROFILE", None) or niche.build_profile("", "")
+
+
+def _write_script(topic: str, focus=None, extra: str = "", profile=None, material_block: str = "", recipe_block: str = "", discovery_block: str = "") -> dict:
+    prof = _active_profile(focus, profile)
+    if prof.get("is_ramayana"):
+        extra_full = "\n".join(x for x in (discovery_block, extra) if x)
+        return llm.generate_json(_fix(ramayana_prompts.long_prompt(topic, _SPEAK, prof.get("key") or focus, extra_full)), validate=_validate)
+    prompt = f"""You write scripts for a faceless YouTube explainer channel about {prof.get('niche') or config.NICHE}, for {config.AUDIENCE}.
 Topic: "{topic}"
 Language: {config.LANGUAGE}
+
+{material_block}
+
+{discovery_block}
+
+{recipe_block}
+
+{extra}
 
 Rules:
 - About {config.TARGET_WORDS} words of narration in total, split into exactly {config.SCENES} scenes (roughly equal length).
 - Scene 1 is a strong hook (a surprising question or fact). Middle scenes explain step by step, with ONE concrete analogy or example per major idea. Last scene is a short recap and a friendly call to subscribe.
 - Structure: hook -> why it matters to the viewer -> the idea in 3-4 clear steps (each step shown as something you can SEE) -> a surprising detail -> a one-line recap. Last scene: a friendly one-line reminder to subscribe.
+- ORIGINALITY: NEVER copy sentences, wording, or scene order from YouTube videos or source pages. Write fresh narration in your own voice.
+- ACCURACY: Use ONLY facts supported by the reference material. Where sources/traditions differ, explicitly name the source or say "in some accounts". Never invent numbers, dates, or quotes.
 {_SPEAK}
 - No stage directions, no emojis, no markdown.
-- Only state facts you are confident are true. Do NOT invent statistics, quotes or studies.
-- "visual_keyword": 1-3 English words for generic, filmable stock footage (e.g. "city traffic", "satellite orbit"). Concrete, not abstract. Use a different keyword for each scene.
+- "visual_keyword": 1-3 English words for generic, filmable stock footage (e.g. "city traffic", "ancient temple"). Concrete, not abstract. Use a different keyword for each scene.
 - "on_screen_text": max 5 words, shown as a headline on the animation.
 {_LONG_VISUALS}
 
@@ -130,24 +152,36 @@ Return ONLY JSON in this shape:
     return llm.generate_json(prompt, validate=_validate)
 
 
-def _write_short_script(topic: str, focus=None, extra: str = "") -> dict:
-    if getattr(config, "CONTENT_MODE", "") == "ramayana":
-        return llm.generate_json(_fix(ramayana_prompts.short_prompt(topic, _SPEAK, focus, extra)), validate=_validate_short)
-    """A STANDALONE vertical Short with its own topic. It must be complete by itself:
-    hook -> the actual answer -> a satisfying last line. It never points to another video."""
-    prompt = f"""You write scripts for YouTube SHORTS (vertical, 30-45 seconds) for a faceless channel about {config.NICHE}, for {config.AUDIENCE}.
+def _write_short_script(topic: str, focus=None, extra: str = "", profile=None, material_block: str = "", recipe_block: str = "", discovery_block: str = "") -> dict:
+    prof = _active_profile(focus, profile)
+    if prof.get("is_ramayana"):
+        extra_full = "\n".join(x for x in (discovery_block, extra) if x)
+        return llm.generate_json(_fix(ramayana_prompts.short_prompt(topic, _SPEAK, prof.get("key") or focus, extra_full)), validate=_validate_short)
+    """A STANDALONE vertical Short/Reel with its own topic. Complete by itself:
+    hook -> the actual answer -> a satisfying last line. Never points to another video."""
+    prompt = f"""You write scripts for vertical SHORTS / REELS (35-60 seconds) for a faceless channel about {prof.get('niche') or config.NICHE}, for {config.AUDIENCE}.
 Topic: "{topic}"
 Language: {config.LANGUAGE}
 
-A Short is NOT a trailer. The viewer must leave knowing the full answer, so they feel they learned something and want to replay it.
+{material_block}
+
+{discovery_block}
+
+{recipe_block}
+
+{extra}
+
+A Short/Reel is NOT a trailer. The viewer must leave knowing the full answer, so they feel they learned something and want to replay it.
 Rules:
 - About {config.SHORT_WORDS} words of narration in total, split into exactly {config.SHORT_SCENES} scenes.
-- Scene 1 = the hook, 12 words or fewer: a surprising claim, a myth, or a bold question the video then ANSWERS. Do NOT start with "Hi", "Welcome" or the channel name.
-- Scenes 2-4 = the complete answer in the order: the thing -> what really happens, step by step (one visible cause and effect per scene) -> the surprising detail. Use ONE concrete everyday analogy.
+- Scene 1 = the hook, 12 words or fewer: a surprising claim, a myth vs truth contrast, or a bold question the video then ANSWERS. Do NOT start with "Hi", "Welcome" or the channel name.
+- Middle scenes = the complete answer in clear steps (one visible cause/moment per scene) -> the surprising detail.
 - Last scene = the punchline: the answer in one short, satisfying line that connects back to the hook, so the Short loops when it replays.
 - ABSOLUTELY NO "watch the full video", "link in description", "part 2", "check the channel" or any pointer to other content. No call to action except an optional 3-word one ("follow for more").
+- ORIGINALITY: NEVER copy another creator's lines or structure verbatim; use only general pacing/hook patterns with fresh narration.
+- ACCURACY: Use ONLY facts supported by the reference material. Name the tradition/source when tellings differ. Never invent numbers, dates, or quotes.
 {_SPEAK}
-- No stage directions, no emojis, no markdown. Only facts you are sure of. Do NOT invent statistics, quotes or studies.
+- No stage directions, no emojis, no markdown.
 - "visual_keyword": 1-3 English words for generic, filmable VERTICAL stock footage. Concrete, not abstract.
 - "on_screen_text": max 4 words, shown as a headline on the animation.
 {_SHORT_VISUALS}{style.visual_hint()}
@@ -253,7 +287,7 @@ def _rama_sample(topic, n):
 
 def sample_script(topic: str) -> dict:
     """Used for --dry-run so you can test without any API keys."""
-    if getattr(config, "CONTENT_MODE", "") == "ramayana":
+    if config.is_ramayana():
         return _rama_sample(topic, 6)
     base = [
         f"Have you ever wondered about this: {topic}",
@@ -268,7 +302,7 @@ def sample_script(topic: str) -> dict:
 
 
 def sample_short_script(topic: str) -> dict:
-    if getattr(config, "CONTENT_MODE", "") == "ramayana":
+    if config.is_ramayana():
         return _rama_sample(topic, 3)
     narr = [
         f"Here is something strange about this: {topic}",
