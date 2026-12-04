@@ -11336,129 +11336,83 @@
    "added": "2026-12-04"
   },
   {
-   "idea": "Intro to a scene omitted from Indian release",
-   "objects": [
-    "ram",
-    "sita"
-   ],
-   "motion": "Split screen displays images of Ram and Sita.",
-   "video": "2FeKh3e_rzs",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Scene was allegedly shown to foreign audiences",
-   "objects": [
-    "ram",
-    "bow"
-   ],
-   "motion": "Footage cuts between character portraits and audience reaction shots.",
-   "video": "2FeKh3e_rzs",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Ram battles thousands of demons in forest sequence",
-   "objects": [
-    "ram",
-    "bow",
-    "forest"
-   ],
-   "motion": "Action clip shows Ram leaping through the forest with bow and arrow.",
-   "video": "2FeKh3e_rzs",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Lakshman gets injured as wild wolves attack",
-   "objects": [
-    "lakshman",
-    "sita",
-    "wolf"
-   ],
-   "motion": "Clip shows Lakshman injured while wild wolves emerge near a cave.",
-   "video": "2FeKh3e_rzs",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Lakshman defends Sita against attacking wolves",
-   "objects": [
-    "lakshman",
-    "sita",
-    "wolf",
-    "sword"
-   ],
-   "motion": "Lakshman readies his sword to fight off leaping wolves.",
-   "video": "2FeKh3e_rzs",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Asking if scene should be included in India",
-   "objects": [
-    "ram"
-   ],
-   "motion": "Interview clip of the actor plays on screen.",
-   "video": "2FeKh3e_rzs",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Kumbhakarna lies sleeping while small soldiers spray water on him",
+   "idea": "Sleeping Kumbhakarna is splashed by elephants and jumped on by soldiers",
    "objects": [
     "kumbhakarna",
     "elephant"
    ],
-   "motion": "Small soldiers spray water from elephants onto sleeping Kumbhakarna.",
+   "motion": "Elephants spray water streams while tiny soldiers bounce up and down on his stomach.",
    "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Small soldiers play musical instruments inside Kumbhakarna ear",
+   "idea": "Musicians play loud instruments directly into Kumbhakarna's ear",
    "objects": [
     "kumbhakarna",
     "drum",
     "trumpet"
    ],
-   "motion": "The camera zooms in on musicians playing drums and trumpets near his ear.",
+   "motion": "Animated musical notes radiate outward as miniature soldiers beat drums and blow trumpets.",
    "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Kumbhakarna wakes up screaming in alarm",
-   "objects": [
-    "kumbhakarna"
-   ],
-   "motion": "Kumbhakarna abruptly sits up with wide eyes and holds his head.",
-   "video": "PmhknQegrjM",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "A person shapes yellow clay pants onto a base figurine body",
+   "idea": "Kumbhakarna awakens terrified and shrieks with hands on his head",
    "objects": [
     "kumbhakarna",
-    "clay",
+    "elephant"
+   ],
+   "motion": "The character shoots upright, clutching his temples while soldiers scatter through the air.",
+   "video": "PmhknQegrjM",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "Yellow clay trousers are sculpted onto the doll armature",
+   "objects": [
+    "clay_model",
     "hand"
    ],
-   "motion": "Hands wrap and carve yellow clay onto the legs of the doll.",
+   "motion": "Hands wrap and carve yellow clay strips onto the legs of the base figure.",
    "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Adding chest sash belt and golden crown onto the clay figurine",
+   "idea": "A yellow sash and belt are attached to the torso",
    "objects": [
-    "kumbhakarna",
-    "clay",
+    "clay_model",
+    "hand"
+   ],
+   "motion": "A sculpted waistband and shoulder strap are pressed and shaped onto the clay body.",
+   "video": "PmhknQegrjM",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "A golden crown and hair are placed on the figure",
+   "objects": [
+    "clay_model",
     "crown",
     "hand"
    ],
-   "motion": "Hands attach a sash across the torso and place a crown on the head.",
+   "motion": "Hands press an ornate yellow clay crown onto the head of the model.",
    "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Attaching a black mustache and facial details to complete Kumbhakarna",
+   "idea": "A black beard and mustache are attached to the face",
    "objects": [
-    "kumbhakarna",
-    "mustache",
+    "clay_model",
     "hand"
    ],
-   "motion": "Hands place a black mustache on the clay face and adjust arm accessories.",
+   "motion": "Hands adhere sculpted black facial hair around the mouth and cheeks of the figurine.",
+   "video": "PmhknQegrjM",
+   "added": "2026-12-04"
+  },
+  {
+   "idea": "The completed clay Kumbhakarna figure is displayed",
+   "objects": [
+    "clay_model"
+   ],
+   "motion": "The finished handcrafted clay figure stands stationary on a reflective platform.",
    "video": "PmhknQegrjM",
    "added": "2026-12-04"
   }
@@ -11481,13 +11435,13 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 65,
-  "stylus_pen": 65,
-  "glass_panel": 65,
-  "transparent_layer": 65,
-  "sponge": 65,
-  "grid_paper": 65,
-  "winter_glove": 65,
+  "glass_layer": 60,
+  "stylus_pen": 60,
+  "glass_panel": 60,
+  "transparent_layer": 60,
+  "sponge": 60,
+  "grid_paper": 60,
+  "winter_glove": 60,
   "hand": 2,
   "glass_cutter": 1,
   "glass_sheet": 1,
@@ -11502,26 +11456,27 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 51,
+  "fire": 46,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 60,
-  "muscle_car": 60,
-  "oxygen": 60,
+  "hatchback": 55,
+  "muscle_car": 55,
+  "turbocharger": 150,
+  "oxygen": 55,
   "exhaust_gas": 140,
-  "fan": 60,
-  "turbine": 55,
-  "compressor_fan": 55,
-  "air": 55,
-  "suitcase": 55,
-  "turbine_wheel": 80,
-  "compressor_wheel": 40,
-  "air_molecules": 35,
-  "smooth_tyre": 105,
-  "fuel_air_mixture": 50,
-  "exhaust_pipe": 25,
-  "sensor": 20,
-  "wing": 80,
+  "fan": 55,
+  "turbine": 50,
+  "compressor_fan": 50,
+  "air": 50,
+  "suitcase": 50,
+  "turbine_wheel": 70,
+  "compressor_wheel": 35,
+  "air_molecules": 30,
+  "smooth_tyre": 90,
+  "fuel_air_mixture": 40,
+  "exhaust_pipe": 20,
+  "sensor": 15,
+  "wing": 60,
   "plastic_doll": 1,
   "clay_block": 1,
   "sculpting_tool": 1,
@@ -11531,21 +11486,16 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "sage": 10,
-  "forest": 21,
-  "anjana": 20,
-  "ayodhya": 10,
-  "lotus": 10,
-  "sita": 1,
-  "lakshman": 1,
-  "wolf": 1,
-  "bow": 1,
-  "sword": 1,
+  "sage": 5,
+  "forest": 10,
+  "anjana": 10,
+  "diya": 5,
+  "ayodhya": 5,
+  "lotus": 5,
   "kumbhakarna": 1,
   "trumpet": 1,
-  "clay": 1,
   "crown": 1,
-  "mustache": 1
+  "clay_model": 1
  },
  "attempts": {
   "microscope": 3,
