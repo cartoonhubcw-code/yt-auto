@@ -81,8 +81,8 @@ def _kokoro_synth(text: str, out_path: str, rate: str | None):
         json.dump(words, f)
 
 
-def synth(text: str, out_path: str, dry_run: bool = False, rate: str | None = None,
-          speech: str | None = None, pitch: str | None = None) -> str:
+def _synth(text: str, out_path: str, dry_run: bool = False, rate: str | None = None,
+           speech: str | None = None, pitch: str | None = None) -> str:
     """Writes the voiceover to out_path and the per-word timings to out_path + '.words.json'
     (used for the highlighted captions and the cuts).
     text   = what is shown (Roman letters, used for captions and the animation triggers)
@@ -149,3 +149,28 @@ def synth(text: str, out_path: str, dry_run: bool = False, rate: str | None = No
             last = e
             time.sleep(4)
     raise RuntimeError(f"edge-tts failed: {last}")
+
+
+# Studio colour for the voice (warm low end, slightly softer top, a touch of room) so the narration sounds like a
+# storyteller in a hall rather than a bare TTS voice. Timings are unchanged. Skipped if ffmpeg fails.
+_FX = ("highpass=f=70,equalizer=f=140:width_type=q:width=1:g=3,equalizer=f=3500:width_type=q:width=1.2:g=-2,"
+       "aecho=0.8:0.3:80:0.16,loudnorm=I=-16:TP=-1.5:LRA=9")
+
+
+def _voice_fx(path: str):
+    tmp = str(path) + ".fx.mp3"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", _FX, "-ar", "24000",
+                        "-ac", "1", "-b:a", "96k", tmp], check=True)
+        pathlib.Path(tmp).replace(path)
+    except Exception as e:  # noqa: BLE001
+        print(f"[tts] voice fx skipped: {str(e)[:120]}")
+        pathlib.Path(tmp).unlink(missing_ok=True)
+
+
+def synth(text: str, out_path: str, dry_run: bool = False, rate: str | None = None,
+          speech: str | None = None, pitch: str | None = None) -> str:
+    out = _synth(text, out_path, dry_run=dry_run, rate=rate, speech=speech, pitch=pitch)
+    if not dry_run and getattr(config, "VOICE_FX", False):
+        _voice_fx(out)
+    return out

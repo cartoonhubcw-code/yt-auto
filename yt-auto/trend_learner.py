@@ -18,6 +18,7 @@ from pathlib import Path
 import requests
 
 import config
+import focus
 import keys
 import llm
 
@@ -61,10 +62,10 @@ def _search_ids(key, q, since):
     return [i["id"]["videoId"] for i in r.json().get("items", [])]
 
 
-def find_trending(key):
+def find_trending(key, queries=None):
     """Short search phrases work far better than the long NICHE sentence (that one found nothing)."""
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    queries = getattr(config, "TREND_QUERIES", None) or [str(getattr(config, "NICHE", "science"))[:40]]
+    queries = queries or getattr(config, "TREND_QUERIES", None) or [str(getattr(config, "NICHE", "science"))[:40]]
     ids = []
     for q in queries:
         try:
@@ -89,15 +90,22 @@ def find_trending(key):
     return [vid for _, vid in scored[:PICK]]
 
 
-def analyse(video_id):
+def analyse(video_id=None, prompt=None, path=None):
     """Asks Gemini to watch the public Short by URL. Watching a video is the most expensive thing the free quota does, so:
     low video resolution, and at the first 'limit reached' this STOPS (the daily video needs that quota more than this does)."""
     last = None
+    if path:                                                 # a local video (e.g. a reel you saved): sent inline, so keep it small
+        import base64
+        raw = Path(path).read_bytes()
+        if len(raw) > 18 * 1024 * 1024:
+            raise RuntimeError(f"{Path(path).name} is over 18 MB - trim it to its first 60-90 seconds")
+        part = {"inline_data": {"mime_type": "video/mp4", "data": base64.b64encode(raw).decode()}}
+    else:
+        part = {"file_data": {"file_uri": f"https://www.youtube.com/watch?v={video_id}"}}
     models = (llm._auto_pick(llm._gemini_available_models()) or ["gemini-3.5-flash"])[:2]
     for model in models:
         body = {"contents": [{"parts": [
-            {"file_data": {"file_uri": f"https://www.youtube.com/watch?v={video_id}"}},
-            {"text": PROMPT}]}],
+            part, {"text": prompt or PROMPT}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2,
                                  "mediaResolution": "MEDIA_RESOLUTION_LOW"}}
         key = keys.first()
@@ -141,6 +149,7 @@ def to_profile(d):
             caption_highlight=cap, caption_y=cy if cap else None),
         visual_types=[str(x)[:40] for x in (d.get("visual_types") or [])][:6],
         notes=str(d.get("notes", ""))[:300],
+        mode=getattr(config, "CONTENT_MODE", "tech"),
         learned=dt.date.today().isoformat())
 
 
@@ -156,7 +165,12 @@ def main():
         if newest and (dt.date.today() - dt.date.fromisoformat(newest)).days < REFRESH_DAYS:
             print(f"[trend] style was learned on {newest} (refreshes every {REFRESH_DAYS} days) - skipping, saving the free quota")
             return 0
-        ids = find_trending(ykey)
+        if getattr(config, "CONTENT_MODE", "") == "ramayana":        # one trending Short per focus of today's videos
+            ids = []
+            for name in dict.fromkeys(focus.today().values()):
+                ids += [i for i in find_trending(ykey, focus.trend_queries([name])) if i not in ids]
+        else:
+            ids = find_trending(ykey)
         print(f"[trend] trending Shorts picked: {ids}")
         got = 0
         for vid in ids:

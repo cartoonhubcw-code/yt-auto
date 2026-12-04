@@ -53,9 +53,20 @@ def library():
             pass
         objs = {k: {"recipe": v} for k, v in seed.SEED.items()}
         objs.update(data.get("objects") or {})
+        if _rama_mode():          # the Ramayana cast always wins over learned look-alikes (e.g. "ram" = computer memory)
+            for k, v in (getattr(seed, "_RAMA", None) or {}).items():
+                objs[k] = {"recipe": v}
         _LIB["objects"] = objs
         _LIB["examples"] = data.get("examples") or []
     return _LIB
+
+
+def _rama_mode():
+    try:
+        import config
+        return getattr(config, "CONTENT_MODE", "") == "ramayana"
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _norm_name(n):
@@ -83,6 +94,26 @@ ALIASES = {
     "drone_quadcopter": "drone", "quadcopter": "drone", "vr": "vr_headset", "vr_goggles": "vr_headset",
     "signal": "signal_bars", "network": "signal_bars", "internet": "wifi", "lag": "clock", "delay": "clock", "timer": "clock",
 }
+
+
+ALIASES.update({
+    "shri_ram": "ram", "rama": "ram", "lord_ram": "ram", "shree_ram": "ram", "raghav": "ram", "prince_ram": "ram",
+    "laxman": "lakshman", "lakshmana": "lakshman", "lakhan": "lakshman",
+    "seeta": "sita", "janaki": "sita", "mata_sita": "sita",
+    "bajrangbali": "hanuman", "hanumanji": "hanuman", "vanara": "hanuman", "monkey": "hanuman", "hanuman_ji": "hanuman",
+    "dashanan": "ravana", "ravan": "ravana", "ten_headed_ravana": "ravana", "demon_king": "ravana",
+    "golden_lanka": "lanka", "lanka_city": "lanka", "fortress": "lanka", "palace": "ayodhya", "kingdom": "ayodhya",
+    "ayodhya_palace": "ayodhya", "kutiya": "hut", "cottage": "hut", "ashram": "hut", "tent": "hut",
+    "bow_and_arrow": "bow", "dhanush": "bow", "shiv_dhanush": "bow", "ban": "arrow", "arrows": "arrow",
+    "swarna_mriga": "golden_deer", "deer": "golden_deer", "maricha": "golden_deer", "mace": "gada",
+    "eagle": "jatayu", "vulture": "jatayu", "bird": "jatayu", "signet_ring": "ring", "ram_ring": "ring",
+    "mountain": "sanjeevani_mountain", "dronagiri": "sanjeevani_mountain", "sanjeevani": "sanjeevani_mountain",
+    "singhasan": "throne", "oil_lamp": "diya", "lamp": "diya", "deepak": "diya", "kamal": "lotus",
+    "rishi": "sage", "guru": "sage", "vashishtha": "sage", "vishwamitra": "sage", "sage_vishwamitra": "sage",
+    "angada": "angad", "angad_ji": "angad", "baali": "vali", "bali": "vali", "sugreeva": "sugriv", "sugriva": "sugriv",
+    "jambvan": "jambavan", "jambavant": "jambavan", "bear": "jambavan", "kumbhkaran": "kumbhakarna", "kumbhkarna": "kumbhakarna",
+    "naav": "boat", "ship": "boat", "jungle": "forest", "woods": "forest", "vanvas": "forest", "tara": "star", "stars": "star",
+})
 
 
 def resolve(name):
@@ -196,6 +227,21 @@ def object_names(limit=400):
     return ", ".join(sorted(library()["objects"])[:limit])
 
 
+_RAMA_HINT = """
+RAMAYANA MODE: the scene is a moment of the Ramayana acted out like a folk-puppet play. Use the cast by exact name:
+ram, sita, lakshman, hanuman, ravana, jatayu, sage, angad, vali, sugriv, jambavan, kumbhakarna; places and props: ayodhya, lanka, hut, forest, throne, boat, bow, arrow, golden_deer,
+gada, ring, sanjeevani_mountain, diya, lotus, flame, moon, sun, star. Rules: show the CHARACTER the narration names (w 0.28-0.42, y 0.55-0.7);
+put a place or backdrop behind/above them (w 0.4-0.6, y 0.25-0.4); moon/star/diya small and high; use move/fall/rise/grow/shake/highlight for the
+action (an arrow flies with move, the golden deer moves away, Hanuman grows with "grow", a flame pulses) and connect/flow for glances, blessings or
+carrying. Never draw a character that is not named in the narration.
+Example, narration "Sita ne door se sunehri hiran dekha aur Ram se use laane ko kaha":
+{"objects":[{"id":"h","obj":"hut","x":0.3,"y":0.35,"w":0.4,"label":"Kutiya"},{"id":"s","obj":"sita","x":0.3,"y":0.68,"w":0.3,"label":"Sita"},
+{"id":"d","obj":"golden_deer","x":0.8,"y":0.45,"w":0.25,"label":"Golden deer"},{"id":"r","obj":"ram","x":0.62,"y":0.68,"w":0.3,"label":"Ram"}],
+"actions":[{"id":"h","do":"appear","word":"Sita"},{"id":"s","do":"appear","word":"Sita"},{"id":"d","do":"appear","word":"sunehri"},{"id":"d","do":"move","word":"dekha","to":[0.82,0.4]},
+{"id":"r","do":"appear","word":"Ram"},{"id":"s","do":"connect","word":"kaha","target":"r"},{"id":"d","do":"highlight","word":"laane"}]}
+"""
+
+
 def story_prompt():
     """Rules + examples that teach Gemini how to write a storyboard (used by director.py)."""
     lib = library()
@@ -238,7 +284,7 @@ Example, narration "Mic bahar ki awaaz pakadta hai, chip ulti wave banati hai au
 Example, narration "Engine ki exhaust gas turbo ko ghumati hai aur turbo zyada hawa wapas engine mein dhakelta hai":
 {{"objects":[{{"id":"e","obj":"engine","x":0.18,"y":0.5,"w":0.28,"label":"Engine"}},{{"id":"t","obj":"turbo","x":0.7,"y":0.5,"w":0.26,"label":"Turbo"}}],
  "actions":[{{"id":"e","do":"appear","word":"Engine"}},{{"id":"t","do":"appear","word":"turbo"}},{{"id":"e","do":"flow","word":"exhaust","target":"t"}},
- {{"id":"t","do":"spin","word":"ghumati"}},{{"id":"t","do":"flow","word":"dhakelta","target":"e"}},{{"id":"e","do":"highlight","word":"engine"}}]}}{(chr(10) + 'Staging used by currently trending Shorts (inspiration only):' + seen) if seen else ''}"""
+ {{"id":"t","do":"spin","word":"ghumati"}},{{"id":"t","do":"flow","word":"dhakelta","target":"e"}},{{"id":"e","do":"highlight","word":"engine"}}]}}{(chr(10) + 'Staging used by currently trending Shorts (inspiration only):' + seen) if seen else ''}{_RAMA_HINT if _rama_mode() else ''}"""
 
 
 # ------------------------------------------------------------------ sprites

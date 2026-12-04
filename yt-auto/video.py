@@ -312,7 +312,7 @@ def build_ass(scene_words, path, fmt):
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Default,DejaVu Sans,{size},&H00FFFFFF,&H00FFFFFF,&H99101010,&H00000000,-1,0,0,0,100,100,0,0,3,"
+        f"Style: Default,{getattr(config, 'CAPTION_FONT', 'DejaVu Sans')},{size},&H00FFFFFF,&H00FFFFFF,&H99101010,&H00000000,-1,0,0,0,100,100,0,0,3,"
         f"{max(6, size // 7)},0,2,{int(W * 0.06)},{int(W * 0.06)},{mv},1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     per = max(1, fmt["words_per_caption"])
@@ -342,7 +342,7 @@ def build_ass(scene_words, path, fmt):
                     end = min(end, nxt)
             parts = []
             for j, (_, _, w) in enumerate(ch):
-                parts.append(("{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}" + w + "{\\r}") if j == k else w)
+                parts.append((getattr(config, "CAPTION_ACTIVE", "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}") + w + "{\\r}") if j == k else w)
             lines.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,{' '.join(parts)}")
     Path(path).write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
 

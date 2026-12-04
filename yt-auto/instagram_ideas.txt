@@ -1,0 +1,5 @@
+# Paste anything you see working on Instagram, one per line: reel captions, hashtags, titles, "POV" formats, creators' ideas.
+# Lines starting with # are ignored. Example lines (delete them):
+# POV: you are Hanuman and Ram just asked who you are
+# Urmila's sacrifice no one talks about
+# 5 Ramayana facts they never taught in school

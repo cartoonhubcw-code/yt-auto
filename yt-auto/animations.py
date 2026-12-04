@@ -27,6 +27,9 @@ THEMES = [
 STUDIO = dict(top=(104, 96, 84), bot=(8, 10, 14), studio=True,
               accents=[(44, 48, 56), (250, 226, 50), (70, 170, 230), (222, 226, 232)])
 
+RAMAYANA = dict(top=(108, 44, 30), bot=(6, 7, 20), studio=True, stars=True,
+                accents=[(233, 185, 73), (198, 40, 40), (80, 200, 190), (255, 243, 196)])
+
 _FONTS = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
@@ -190,7 +193,22 @@ def _studio_bg(W, H, theme):
     g = Image.linear_gradient("L").resize((BW, BH)).point(lambda v: min(255, int(max(0, v - 70) * 255 / 150)))
     img = Image.composite(Image.new("RGB", (BW, BH), theme["bot"]), Image.new("RGB", (BW, BH), theme["top"]), g)
     rg = Image.radial_gradient("L").resize((BW, BH)).point(lambda v: int(v * 0.75))
-    return Image.composite(Image.new("RGB", (BW, BH), (4, 5, 8)), img, rg)
+    img = Image.composite(Image.new("RGB", (BW, BH), (4, 5, 8)), img, rg)
+    if theme.get("stars"):                      # night-sky stars + a warm lamp glow (Ramayana look)
+        import random
+        from PIL import ImageDraw, ImageFilter
+        rnd = random.Random(7)
+        layer = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        for _ in range(int(60 * BW / 1080 / S * 1.6) + 40):
+            x, y = rnd.random() * BW, rnd.random() ** 1.6 * BH * 0.55
+            r = rnd.choice((1, 1, 2, 3)) * S * 0.6
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 238, 190, rnd.randint(90, 230)))
+        glow = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).ellipse([BW * 0.1, BH * 0.62, BW * 0.9, BH * 1.05], fill=(255, 150, 60, 70))
+        glow = glow.filter(ImageFilter.GaussianBlur(BW * 0.06))
+        img = Image.alpha_composite(Image.alpha_composite(img.convert("RGBA"), glow), layer).convert("RGB")
+    return img
 
 
 def dust(c, t):
@@ -771,6 +789,8 @@ def theme_for(title: str):
         style = getattr(config, "VISUAL_STYLE", "studio")
     except Exception:  # noqa: BLE001
         style = "studio"
+    if style == "ramayana":
+        return RAMAYANA
     if style == "studio":
         return STUDIO
     pool = THEMES + [STUDIO] if style == "auto" else THEMES

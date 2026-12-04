@@ -9,6 +9,7 @@ import re
 
 import llm
 import scene_engine
+import trend_recipe
 
 BATCH = 5
 MOTION_MIN = 2
@@ -47,6 +48,7 @@ def _ask(items, portrait, feedback=None):
         fb = "\nYour previous storyboards were too weak:\n" + "\n".join(f"- scene {i}: {r}" for i, r in feedback.items()) + "\nFix these.\n"
     prompt = f"""You are the motion director of an explainer {'Short (vertical)' if portrait else 'video'}.
 {scene_engine.story_prompt()}
+{trend_recipe.director_block(portrait)}
 {'IMPORTANT: the picture area of this vertical video is tall and narrow: lay objects out top to bottom (or in two columns), keep x between 0.2 and 0.8, and keep objects well apart so links between them are visible.' if portrait else 'The picture area is wide: lay objects out left to right with clear gaps.'}
 
 Write one storyboard for EACH scene below (the narration may be Hinglish; keep the words exactly as written).

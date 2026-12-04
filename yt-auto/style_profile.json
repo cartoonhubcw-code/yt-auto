@@ -174,6 +174,161 @@
    ],
    "notes": "The video features high-quality 3D cinematic renders that visually illustrate the historical evolution of anchor design. Smooth cuts combined with realistic physics simulations and subtle tech overlays provide an engaging, documentary-style aesthetic.",
    "learned": "2026-12-01"
+  },
+  "ramayana_ref_shani": {
+   "format": "vertical",
+   "duration": 106.5,
+   "cuts": 48,
+   "cuts_per_min": 27.0,
+   "shot_len_mean": 2.17,
+   "shot_len_median": 2.13,
+   "shot_len_min": 0.47,
+   "hook_shot_len_median": 2.73,
+   "colour": {
+    "brightness": 0.193,
+    "saturation": 0.662,
+    "contrast": 0.198,
+    "dark_share": 0.648
+   },
+   "palette": [
+    {
+     "rgb": [
+      18,
+      8,
+      18
+     ],
+     "share": 0.502
+    },
+    {
+     "rgb": [
+      70,
+      32,
+      23
+     ],
+     "share": 0.147
+    },
+    {
+     "rgb": [
+      148,
+      93,
+      57
+     ],
+     "share": 0.144
+    },
+    {
+     "rgb": [
+      51,
+      60,
+      94
+     ],
+     "share": 0.135
+    },
+    {
+     "rgb": [
+      208,
+      174,
+      128
+     ],
+     "share": 0.072
+    }
+   ],
+   "motion": {
+    "energy": 0.1404,
+    "burstiness": 1.273
+   },
+   "caption": {
+    "yellow_highlight": true,
+    "yellow_frame_share": 0.294,
+    "caption_y": 0.541
+   },
+   "loudness_lufs": -14.1,
+   "style": {
+    "shot_len": 2.13,
+    "hook_shot_len": 2.73,
+    "zoom": 0.092,
+    "transition": 0.18,
+    "studio": true,
+    "caption_highlight": true,
+    "caption_y": 0.541,
+    "music_volume": 0.4
+   }
+  },
+  "ramayana_ref_urmila": {
+   "format": "vertical",
+   "duration": 79.7,
+   "cuts": 25,
+   "cuts_per_min": 18.8,
+   "shot_len_mean": 3.07,
+   "shot_len_median": 2.27,
+   "shot_len_min": 0.93,
+   "hook_shot_len_median": 2.13,
+   "colour": {
+    "brightness": 0.285,
+    "saturation": 0.427,
+    "contrast": 0.145,
+    "dark_share": 0.361
+   },
+   "palette": [
+    {
+     "rgb": [
+      42,
+      33,
+      25
+     ],
+     "share": 0.334
+    },
+    {
+     "rgb": [
+      120,
+      97,
+      71
+     ],
+     "share": 0.216
+    },
+    {
+     "rgb": [
+      92,
+      59,
+      42
+     ],
+     "share": 0.195
+    },
+    {
+     "rgb": [
+      160,
+      134,
+      95
+     ],
+     "share": 0.134
+    },
+    {
+     "rgb": [
+      59,
+      61,
+      68
+     ],
+     "share": 0.121
+    }
+   ],
+   "motion": {
+    "energy": 0.0753,
+    "burstiness": 1.063
+   },
+   "caption": {
+    "yellow_highlight": false,
+    "yellow_frame_share": 0.031
+   },
+   "loudness_lufs": -14.1,
+   "style": {
+    "shot_len": 2.27,
+    "hook_shot_len": 2.13,
+    "zoom": 0.073,
+    "transition": 0.18,
+    "studio": true,
+    "caption_highlight": false,
+    "caption_y": null,
+    "music_volume": 0.4
+   }
   }
  }
 }
