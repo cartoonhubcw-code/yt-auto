@@ -18,6 +18,7 @@ from pathlib import Path
 import requests
 
 import config
+import discover
 import focus
 import keys
 import llm
@@ -168,7 +169,11 @@ def main():
         if newest and (dt.date.today() - dt.date.fromisoformat(newest)).days < REFRESH_DAYS:
             print(f"[trend] style for '{mode}' was learned on {newest} (refreshes every {REFRESH_DAYS} days) - skipping, saving the free quota")
             return 0
-        ids = find_trending(ykey, prof.get("yt_queries") or None)
+        cached_disc = discover.cached_for(prof, os.getenv("BRIEF_CATEGORY", ""), "short")
+        if cached_disc and cached_disc.get("winners"):
+            ids = [w["id"] for w in cached_disc["winners"][:PICK]]
+        else:
+            ids = find_trending(ykey, prof.get("yt_queries") or None)
         print(f"[trend] trending Shorts picked for '{mode}': {ids}")
         got = 0
         for vid in ids:
