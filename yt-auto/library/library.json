@@ -10941,85 +10941,61 @@
    "added": "2026-12-01"
   },
   {
-   "idea": "Exclusive scene shown to foreign audience revealed",
+   "idea": "Introducing the plastic doll base used for the Kumbhkaran craft.",
    "objects": [
-    "ram",
-    "sita"
+    "plastic_doll"
    ],
-   "motion": "The frame cuts between clips of Ram and Sita with text overlay.",
-   "video": "2FeKh3e_rzs",
+   "motion": "The plastic doll slides in from the left to center screen.",
+   "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Ram fights demons in the forest with bow and arrow",
+   "idea": "Wrapping wet modeling clay around the plastic doll body.",
    "objects": [
-    "ram",
-    "bow",
-    "arrow",
-    "forest"
+    "plastic_doll",
+    "clay_block"
    ],
-   "motion": "Ram jumps through the forest environment shooting arrows.",
-   "video": "2FeKh3e_rzs",
+   "motion": "Clay blocks smoothly wrap around the plastic doll frame.",
+   "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Lakshman gets wounded during the battle near Sita",
+   "idea": "Sculpting facial features, traditional mustache, and bulky chest armor.",
    "objects": [
-    "lakshman",
-    "sita"
+    "sculpting_tool"
    ],
-   "motion": "The camera zooms in on wounded Lakshman standing beside Sita.",
-   "video": "2FeKh3e_rzs",
+   "motion": "A sculpting tool carves details into the clay surface.",
+   "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Vicious wolves charge out from a cave to attack",
+   "idea": "Soldiers beating loud drums and using elephants to awaken Kumbhkaran.",
    "objects": [
-    "wolf",
-    "lakshman",
-    "sita"
+    "sleeping_giant",
+    "drum",
+    "elephant"
    ],
-   "motion": "The wolves leap forward through muddy water towards them.",
-   "video": "2FeKh3e_rzs",
+   "motion": "Drums vibrate while small elephants move towards the sleeping figure.",
+   "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Lakshman steps forward with sword to protect Sita",
+   "idea": "Painting vibrant colors on the golden crown and armor.",
    "objects": [
-    "lakshman",
-    "sita",
-    "wolf"
+    "golden_crown",
+    "paint_brush"
    ],
-   "motion": "Lakshman readies his sword to defend against the charging wolves.",
-   "video": "2FeKh3e_rzs",
+   "motion": "A paint brush glides across the crown, adding bright golden paint.",
+   "video": "PmhknQegrjM",
    "added": "2026-12-04"
   },
   {
-   "idea": "Jatayu fighting in the sky",
+   "idea": "Showcasing the completed DIY Kumbhkaran idol ready for display.",
    "objects": [
-    "jatayu"
+    "finished_idol"
    ],
-   "motion": "A drawing of Jatayu flies through the sky.",
-   "video": "rVjeheP_t0g",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Locating Jatayu Earth Center on a map",
-   "objects": [
-    "map",
-    "pin"
-   ],
-   "motion": "A red pin presses onto the map and cracks it open.",
-   "video": "rVjeheP_t0g",
-   "added": "2026-12-04"
-  },
-  {
-   "idea": "Jatayu falling to the ground",
-   "objects": [
-    "jatayu"
-   ],
-   "motion": "An illustration of Jatayu tumbles downward among rocks and feathers.",
-   "video": "rVjeheP_t0g",
+   "motion": "The final idol slowly zooms into the center with shining stars.",
+   "video": "PmhknQegrjM",
    "added": "2026-12-04"
   }
  ],
@@ -11041,13 +11017,13 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 60,
-  "stylus_pen": 60,
-  "glass_panel": 60,
-  "transparent_layer": 60,
-  "sponge": 60,
-  "grid_paper": 60,
-  "winter_glove": 60,
+  "glass_layer": 55,
+  "stylus_pen": 55,
+  "glass_panel": 55,
+  "transparent_layer": 55,
+  "sponge": 55,
+  "grid_paper": 55,
+  "winter_glove": 55,
   "hand": 1,
   "glass_cutter": 1,
   "glass_sheet": 1,
@@ -11062,33 +11038,36 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 46,
+  "fire": 41,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 55,
-  "muscle_car": 55,
-  "oxygen": 55,
-  "fan": 55,
-  "turbine": 50,
-  "compressor_fan": 50,
-  "air": 50,
-  "suitcase": 50,
-  "turbine_wheel": 70,
-  "compressor_wheel": 35,
-  "air_molecules": 30,
-  "smooth_tyre": 90,
-  "fuel_air_mixture": 40,
-  "exhaust_pipe": 20,
-  "sensor": 15,
-  "wing": 60,
-  "sita": 1,
-  "lakshman": 1,
-  "bow": 1,
-  "forest": 1,
-  "wolf": 1,
-  "jatayu": 1,
-  "map": 1,
-  "pin": 1
+  "hatchback": 50,
+  "muscle_car": 50,
+  "turbocharger": 150,
+  "oxygen": 50,
+  "exhaust_gas": 140,
+  "fan": 50,
+  "turbine": 45,
+  "compressor_fan": 45,
+  "air": 45,
+  "suitcase": 45,
+  "turbine_wheel": 60,
+  "compressor_wheel": 30,
+  "air_molecules": 25,
+  "smooth_tyre": 75,
+  "fuel_air_mixture": 30,
+  "exhaust_pipe": 15,
+  "sensor": 10,
+  "wing": 40,
+  "plastic_doll": 1,
+  "clay_block": 1,
+  "sculpting_tool": 1,
+  "sleeping_giant": 1,
+  "drum": 1,
+  "elephant": 1,
+  "golden_crown": 1,
+  "paint_brush": 1,
+  "finished_idol": 1
  },
  "attempts": {
   "microscope": 3,
