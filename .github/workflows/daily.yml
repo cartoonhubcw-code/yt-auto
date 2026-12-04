@@ -10,8 +10,16 @@ on:
         description: "Test run: upload as PRIVATE and do not save progress (use this when trying things by hand)"
         type: boolean
         default: true
+      plan_only:
+        description: "Plan only: research, fact-check and send the plan for approval without rendering or uploading"
+        type: boolean
+        default: false
+      niche:
+        description: "YOUR CONTENT - 0. Niche / Category (e.g. Mythology, Cars, Finance, Tech, or ramayana). Empty = default"
+        type: string
+        default: ""
       focus:
-        description: "Subject for this run: ramayana, hanuman, angad, ravana, sita, lakshman (empty = automatic rotation)"
+        description: "Optional preset subject: ramayana, hanuman, angad, ravana, sita, lakshman (used only if Niche/Topic are empty)"
         type: string
         default: ""
       main_topic:
@@ -110,20 +118,58 @@ jobs:
           path: ~/.cache/huggingface
           key: kokoro-82m-v1
 
+      - name: Create your content brief from the answers above
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.niche != '' || inputs.main_topic != '' || inputs.sub_topic != '' || inputs.notes != '') }}
+        run: python brief.py --from-env
+        env:
+          BRIEF_NICHE: ${{ inputs.niche }}
+          BRIEF_MAIN: ${{ inputs.main_topic }}
+          BRIEF_SUB: ${{ inputs.sub_topic }}
+          BRIEF_CATEGORY: ${{ inputs.category }}
+          BRIEF_TYPE: ${{ inputs.video_type }}
+          BRIEF_MODE: ${{ inputs.brief_mode }}
+          BRIEF_NOTES: ${{ inputs.notes }}
+          PLAN_ONLY: ${{ inputs.plan_only && '1' || '' }}
+
+      - name: Discover category & trending topics for your selection (free, optional)
+        continue-on-error: true
+        run: python discover.py
+        env:
+          FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
+          BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
+          BRIEF_SUB: ${{ github.event_name == 'workflow_dispatch' && inputs.sub_topic || '' }}
+          BRIEF_CATEGORY: ${{ github.event_name == 'workflow_dispatch' && inputs.category || '' }}
+          BRIEF_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.video_type || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
       - name: Learn style from trending Shorts (free, optional)
         continue-on-error: true
         run: python trend_learner.py
         env:
+          FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
+          BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
+          BRIEF_SUB: ${{ github.event_name == 'workflow_dispatch' && inputs.sub_topic || '' }}
+          BRIEF_CATEGORY: ${{ github.event_name == 'workflow_dispatch' && inputs.category || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
-      - name: Research viral topics on YouTube and Instagram for each subject (free, optional)
+      - name: Research viral topics on YouTube and Instagram for your niche (free, optional)
         continue-on-error: true
         run: python viral_trends.py
         env:
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
+          BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
+          BRIEF_SUB: ${{ github.event_name == 'workflow_dispatch' && inputs.sub_topic || '' }}
+          BRIEF_CATEGORY: ${{ github.event_name == 'workflow_dispatch' && inputs.category || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -132,25 +178,20 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
 
-      - name: Create your content brief from the answers above
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic != '' }}
-        run: python brief.py --from-env
-        env:
-          BRIEF_MAIN: ${{ inputs.main_topic }}
-          BRIEF_SUB: ${{ inputs.sub_topic }}
-          BRIEF_CATEGORY: ${{ inputs.category }}
-          BRIEF_TYPE: ${{ inputs.video_type }}
-          BRIEF_MODE: ${{ inputs.brief_mode }}
-          BRIEF_NOTES: ${{ inputs.notes }}
-
-      - name: Learn viral recipes (hook, structure, pacing, motion) from trending Shorts (free, optional)
+      - name: Learn viral recipes (best vs cringe/avoid patterns) from trending Shorts (free, optional)
         continue-on-error: true
         run: python trend_recipe.py
         env:
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
+          BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
+          BRIEF_SUB: ${{ github.event_name == 'workflow_dispatch' && inputs.sub_topic || '' }}
+          BRIEF_CATEGORY: ${{ github.event_name == 'workflow_dispatch' && inputs.category || '' }}
+          BRIEF_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.video_type || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
@@ -160,7 +201,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
+          PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.plan_only && '1' || '' }}
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
+          BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
+          BRIEF_SUB: ${{ github.event_name == 'workflow_dispatch' && inputs.sub_topic || '' }}
+          BRIEF_CATEGORY: ${{ github.event_name == 'workflow_dispatch' && inputs.category || '' }}
+          BRIEF_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.video_type || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -185,7 +232,7 @@ jobs:
           git add -u .
           git add topics.csv short_topics.csv history.json
           git add runs.json 2>/dev/null || true
-          git add trend_recipes.json viral_trends.json research_cache.json instagram_ideas.txt style_profile.json 2>/dev/null || true
+          git add discovery_cache.json trend_recipes.json viral_trends.json research_cache.json instagram_ideas.txt style_profile.json 2>/dev/null || true
           git add topics_*.csv short_topics_*.csv 2>/dev/null || true
           git add -A my_content 2>/dev/null || true
           git add library/wanted.json 2>/dev/null || true
