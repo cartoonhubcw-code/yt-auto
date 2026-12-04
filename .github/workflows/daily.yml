@@ -10,6 +10,37 @@ on:
         description: "Test run: upload as PRIVATE and do not save progress (use this when trying things by hand)"
         type: boolean
         default: true
+      focus:
+        description: "Subject for this run: ramayana, hanuman, angad, ravana, sita, lakshman (empty = automatic rotation)"
+        type: string
+        default: ""
+      main_topic:
+        description: "YOUR CONTENT - 1. Main topic (e.g. Hanuman, Angad, Ramayana, or any new topic). Leave empty for automatic topics"
+        type: string
+        default: ""
+      sub_topic:
+        description: "YOUR CONTENT - 2. Sub topic (e.g. Sanjeevani mountain). Empty = the bot chooses"
+        type: string
+        default: ""
+      category:
+        description: "YOUR CONTENT - 3. Category of content"
+        type: choice
+        options: ["Story", "Surprising facts", "Life lessons", "Relatable / POV", "Character profile", "Myth vs truth", "Quick question and answer"]
+        default: "Story"
+      video_type:
+        description: "YOUR CONTENT - 4. Type of video"
+        type: choice
+        options: ["YouTube Short", "Instagram Reel", "Short + Reel (same video on both)", "Long YouTube video (about 6 minutes)", "Everything: a long video AND a Short + Reel"]
+        default: "YouTube Short"
+      brief_mode:
+        description: "YOUR CONTENT - 5. Who writes the text?"
+        type: choice
+        options: ["Write it for me", "Polish my text (keep my facts, make it more viral)", "Use my text exactly (only fact-check it)"]
+        default: "Write it for me"
+      notes:
+        description: "YOUR CONTENT - 6. Your text or notes (optional; for longer text put a file in my_content/ instead)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -88,11 +119,48 @@ jobs:
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
+      - name: Research viral topics on YouTube and Instagram for each subject (free, optional)
+        continue-on-error: true
+        run: python viral_trends.py
+        env:
+          FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+
+      - name: Create your content brief from the answers above
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic != '' }}
+        run: python brief.py --from-env
+        env:
+          BRIEF_MAIN: ${{ inputs.main_topic }}
+          BRIEF_SUB: ${{ inputs.sub_topic }}
+          BRIEF_CATEGORY: ${{ inputs.category }}
+          BRIEF_TYPE: ${{ inputs.video_type }}
+          BRIEF_MODE: ${{ inputs.brief_mode }}
+          BRIEF_NOTES: ${{ inputs.notes }}
+
+      - name: Learn viral recipes (hook, structure, pacing, motion) from trending Shorts (free, optional)
+        continue-on-error: true
+        run: python trend_recipe.py
+        env:
+          FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+
       - name: Make and upload video
         run: python main.py
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
+          FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
@@ -103,6 +171,11 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_APP_ID: ${{ secrets.IG_APP_ID }}
+          IG_APP_SECRET: ${{ secrets.IG_APP_SECRET }}
 
       - name: Save progress
         if: success()
@@ -112,5 +185,8 @@ jobs:
           git add -u .
           git add topics.csv short_topics.csv history.json
           git add runs.json 2>/dev/null || true
+          git add trend_recipes.json viral_trends.json research_cache.json instagram_ideas.txt style_profile.json 2>/dev/null || true
+          git add topics_*.csv short_topics_*.csv 2>/dev/null || true
+          git add -A my_content 2>/dev/null || true
           git add library/wanted.json 2>/dev/null || true
           git diff --staged --quiet || (git commit -m "state: $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -X theirs origin "$(git rev-parse --abbrev-ref HEAD)" && git push && break || sleep 5; done)
