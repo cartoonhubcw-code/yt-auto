@@ -310,7 +310,10 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
         if item.get("category") in CATEGORIES:
             extra += f"CONTENT CATEGORY: {CATEGORIES[item['category']]}\n"
         if item.get("sub_topic"):
-            extra += f"Stay focused on sub-topic '{item['sub_topic']}' within '{item.get('main_topic') or prof.get('label')}'.\n"
+            extra += (
+                f"STRICT SUB-TOPIC ANCHOR: The title, hook, and every scene MUST be centered on '{item['sub_topic']}' "
+                f"(within '{item.get('main_topic') or prof.get('label')}'). Never drift into a generic overview of '{item.get('main_topic') or prof.get('niche')}'.\n"
+            )
         if res_info["pages"] < 1:
             extra += "LOW-SOURCE CONSTRAINT: Keep statements broad and universally established; omit specific dates, numbers, or disputed claims.\n"
 
@@ -323,6 +326,19 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
             recipe_block=recipe_block,
             discovery_block=discovery_block,
         )
+        sub_req = str(item.get("sub_topic") or "").strip()
+        if sub_req:
+            blob = (script.get("title", "") + " " + " ".join(s.get("narration", "") for s in script.get("scenes", []))).lower()
+            if sub_req.lower() not in blob:
+                extra_retry = extra + f"\nCRITICAL CORRECTION: Your previous draft did not focus on '{sub_req}'. Rewrite so '{sub_req}' is the central subject of the title and scenes.\n"
+                script = gen(
+                    q_topic,
+                    profile=prof,
+                    extra=extra_retry,
+                    material_block=material_block,
+                    recipe_block=recipe_block,
+                    discovery_block=discovery_block,
+                )
         checks = fact_check(script, material_block, prof, res_info["pages"])
         _, _, unverified, bad = report(checks)
         if unverified and not bad:
