@@ -4,114 +4,6 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "visual transformation preview",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "adding six drainpipes to exhaust",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "old car base model",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "complete bosozoku build with takeyari pipes and deppa spoiler",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Step-by-step automotive modification transformation with clear focal subject.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "High engagement rate driven by a clear, fascinating visual transformation of an obscure subculture into a simple, digestible format.",
-   "id": "UfHrEK4oVaw",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 5962739,
-   "title": "Bosozoku explained in a simple way",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "direct introduction hook with energetic voiceover and on-screen title",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "context visual",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "key reveal",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "Inferred from metadata and engagement signals.",
-   "id": "ME-mx6cNGSE",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 1776523,
-   "title": "Dandy introduces all the mains In Dandys World New Update Animation #roblox #dandysworld #usa",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "urgency-driven topic explanation hook",
     "text_style": "concise"
    },
@@ -214,6 +106,222 @@
    "niche": "gaming",
    "views": 753358,
    "title": "DANDY'S WORLD CLASSIFICATIONS SOLVED?!?! 🔍 | #dandysworld #dandysworldroblox #roblox #dandy #horror",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "generic hook style inferred from title",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "context visual",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "key reveal",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "High view count and strong engagement rate indicate the hook‑heavy, fast‑paced format resonates with nostalgic, short‑form audiences; the title and hashtag mix taps into searchable nostalgia keywords.",
+   "id": "MxishIOLs7A",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 112808763,
+   "title": "The National game of childhood❤️ #haslebhayi",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Relatable gaming lifestyle intro addressing core audience identity",
+    "text_style": "bold punchy on-screen text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "gamer setup overview",
+     "motion": "quick snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "daily routine and gaming session highlights",
+     "motion": "fast pans and cuts"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 10,
+     "shown": "late night gaming satisfaction or relatable struggle",
+     "motion": "subtle push-in"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
+   },
+   "visual_language": "Engaging first-person perspective, RGB lighting, clean framing of gaming gear.",
+   "animation_moves": [
+    "quick zoom",
+    "pop-up text",
+    "smooth pan"
+   ],
+   "captions": "bold center-screen animated captions",
+   "voice": "energetic and relatable tone",
+   "audio_bed": "trending lo-fi gaming beat",
+   "avoid": [
+    "slow intros",
+    "unclear focal points",
+    "overcrowded frames"
+   ],
+   "why_it_works": "Taps into a massive, highly engaged gaming community niche with relatable content and strong short-form pacing.",
+   "id": "_ENSR1BeJZk",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 26610033,
+   "title": "LIfe of a Play station gamer  #ytshorts #minivlog #gaming",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "curiosity-driven character intro",
+    "text_style": "bold statement"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "fighter silhouette",
+     "motion": "rapid zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "training montage",
+     "motion": "dynamic pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "event promotion graphics",
+     "motion": "impact slam"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
+   },
+   "visual_language": "High-contrast cinematic sports lighting with kinetic typography and branded event overlays.",
+   "animation_moves": [
+    "fast push-in",
+    "impact frame-freeze",
+    "text slide-in"
+   ],
+   "captions": "dynamic bold yellow subtitles centered on screen",
+   "voice": "energetic sports broadcaster tone with dramatic pauses",
+   "audio_bed": "punchy hip-hop beat mixed with cinematic hits",
+   "avoid": [
+    "slow verbal intros",
+    "low-energy delivery",
+    "cluttered screen space"
+   ],
+   "why_it_works": "Leverages major combat sports star power combined with a compelling underdog narrative hook, driving massive initial engagement through strong pacing and clear event branding.",
+   "id": "Sro2eSNdGEw",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 17879120,
+   "title": "The Boy Who Punched Back 💪🏼",
+   "learned": "2026-12-04"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "title‑driven teaser promising a love story in a game",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline with game logo",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "character intro and gameplay snippet",
+     "motion": "smooth pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "dramatic reveal of the “love” moment",
+     "motion": "highlight with burst effect"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high‑contrast background, clear focal subject, kinetic on‑screen text",
+   "animation_moves": [
+    "slow push‑in",
+    "word‑synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom‑center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5‑second intro"
+   ],
+   "why_it_works": "Metadata shows high view count and modest engagement; the pattern leverages popular game‑related love‑story tropes and rapid pacing that suits shorts, driving clicks despite low content depth.",
+   "id": "3afgluW9W-c",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 19147950,
+   "title": "Jason & Lucia Love Story GTA 6 | Girl Rider #shorts #gaming #youtubeshorts #games",
    "learned": "2026-12-04"
   }
  ]
