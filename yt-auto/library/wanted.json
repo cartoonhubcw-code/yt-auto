@@ -28,10 +28,15 @@
  "sensor": 1,
  "wing": 4,
  "star": 2,
- "sage": 1,
- "forest": 2,
+ "sage": 3,
+ "forest": 4,
  "anjana": 2,
- "diya": 1,
+ "diya": 4,
  "ayodhya": 1,
- "lotus": 1
+ "lotus": 3,
+ "anjani": 1,
+ "kesari": 1,
+ "hanuman": 3,
+ "lakshman": 1,
+ "sita": 1
 }
