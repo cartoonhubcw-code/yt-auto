@@ -30,6 +30,14 @@ BASE = "https://generativelanguage.googleapis.com/v1beta"
 YT = "https://www.googleapis.com/youtube/v3"
 NICHE = os.environ.get("LIB_NICHE", "science and technology")
 QUERIES = [q.strip() for q in os.environ.get("LIB_QUERIES", "cars explained,gaming explained,how it works,blender 3d").split(",") if q.strip()]
+try:                                                    # Ramayana mode: learn staging from trending Ramayana / Hanuman / Angad Shorts
+    import config as _c
+    import focus as _f
+    if getattr(_c, "CONTENT_MODE", "") == "ramayana" and not os.environ.get("LIB_QUERIES"):
+        QUERIES = _f.trend_queries()
+        NICHE = "Ramayana, Hanuman and Angad mythology stories"
+except Exception:  # noqa: BLE001
+    pass
 MAX_NEW = int(os.environ.get("LIB_MAX_NEW", "8"))
 PICK, DAYS, MAX_OBJECTS, MAX_EXAMPLES, TRIES = 2, 14, 300, 40, 3
 ACTIONS = ["appear", "fall", "rise", "move", "grow", "shrink", "pulse", "shake", "spin", "orbit", "fade", "highlight"]
@@ -40,7 +48,8 @@ simple flat 2D pictures. Return ONLY JSON:
  "beats": [{"idea": "what is being explained in under 12 words",
             "objects": ["objects on screen for it"],
             "motion": "one sentence: how the picture moves while it is explained"}]}
-Max 8 beats. Objects must be concrete things, not abstract words."""
+Max 8 beats. Objects must be concrete things, not abstract words.
+If the Short retells Indian mythology, name characters with these exact names when they match: ram, sita, lakshman, hanuman, ravana, jatayu, sage, angad, vali, sugriv, jambavan, kumbhakarna, and places/props: ayodhya, lanka, hut, forest, boat, bow, arrow, golden_deer, gada, ring, sanjeevani_mountain, throne, diya, lotus."""
 
 TEXT_WATCH = """A trending vertical YouTube Short is about: {info}
 Without seeing it, say which simple flat 2D pictures such a Short would most likely show on screen while explaining
@@ -56,6 +65,14 @@ Use ONLY these shapes in a 100x100 box (y grows downward; keep everything inside
 Each shape may have "fill":"#rrggbb", "stroke":"#rrggbb", "w":stroke width. Later shapes are drawn on top.
 Use 4-25 shapes, bright clean colours, a darker outline, and a small highlight for depth.
 {feedback}Return ONLY JSON: {{"parts":[...]}}"""
+
+try:
+    import config as _cfg
+    if getattr(_cfg, "CONTENT_MODE", "") == "ramayana":
+        DRAW = DRAW.replace("bright clean colours", "rich warm Indian folk-art colours (gold, maroon, saffron, teal, deep blue)") \
+                   .replace("friendly 2D icon", "2D folk-art puppet-style figure or prop (flat, ornamented, with gold trim)")
+except Exception:  # noqa: BLE001
+    pass
 
 DRAW_DETAIL = DRAW.replace("Use 4-25 shapes", "This is a harder object: use 25-55 shapes, build it from several recognisable parts")
 

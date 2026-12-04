@@ -363,3 +363,11 @@ SEED.update({
    *[_P("rect", p=[12 + i * 21, 34, 15, 20], radius=2, fill="#263238") for i in range(4)],
    *[_P("rect", p=[8 + i * 6.8, 68, 4, 10], fill="#ffd54f") for i in range(13)]]},
 })
+
+
+# Ramayana cast and props (characters, places, weapons) - see ramayana_seed.py
+try:
+    from ramayana_seed import RAMAYANA as _RAMA
+    SEED.update(_RAMA)
+except Exception:  # noqa: BLE001  (never break the bots over decoration)
+    pass
