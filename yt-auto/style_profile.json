@@ -329,6 +329,28 @@
     "caption_y": null,
     "music_volume": 0.4
    }
+  },
+  "trend_6uUdGhDKH1U": {
+   "format": "vertical",
+   "source": "gemini",
+   "style": {
+    "shot_len": 1.5,
+    "hook_shot_len": 1.4,
+    "zoom": 0.07,
+    "transition": 0.15,
+    "studio": true,
+    "caption_highlight": false,
+    "caption_y": null
+   },
+   "visual_types": [
+    "3d animation",
+    "roblox character models",
+    "flashback transition overlay",
+    "animated 2D heart icon"
+   ],
+   "notes": "Dynamic cinematic camera angles and rapid shot rhythm keep the emotional Roblox narrative engaging. Seamless dissolve transitions into the desaturated flashback establish a clear contrast between present conflict and nostalgic backstory.",
+   "mode": "gaming_roblox_game",
+   "learned": "2026-12-05"
   }
  }
 }

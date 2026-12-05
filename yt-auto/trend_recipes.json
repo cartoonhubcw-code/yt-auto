@@ -4,222 +4,6 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "urgency-driven topic explanation hook",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "important title highlight",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "roka fruits gameplay context",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "stand out mechanics reveal",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "High view velocity and strong engagement driven by addressing a specific, searched-for mechanic in a popular Roblox game crossover.",
-   "id": "D6VipAnJyOk",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 884053,
-   "title": "IMPORTANT ROKA FRUITS EXPLAINED IN STAND OUT #roblox #jjba #standout #robloxgames",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "question‑based curiosity hook with emojis (e.g., \"SOLVED?!? 🔍\")",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline with emojis",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "context visual of Roblox game screen",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "key reveal of classification solution",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Bright high‑contrast background featuring the Dandy avatar, kinetic on‑screen text, and minimal clutter",
-   "animation_moves": [
-    "slow push‑in",
-    "word‑synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom‑center highlighted captions",
-   "voice": "confident, steady pace with extra emphasis on the opening hook",
-   "audio_bed": "subtle ambient bed with low‑key game sounds",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5‑second intro"
-   ],
-   "why_it_works": "The title mixes mystery (\"SOLVED?!?\"), emojis, and multiple hashtags to trigger curiosity and algorithmic surfacing. High view count despite low engagement rate indicates viewers click out of intrigue, a hallmark of weak‑cringe clickbait patterns.",
-   "id": "4nSuxuJ_IQ0",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 753358,
-   "title": "DANDY'S WORLD CLASSIFICATIONS SOLVED?!?! 🔍 | #dandysworld #dandysworldroblox #roblox #dandy #horror",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "generic hook style inferred from title",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "context visual",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "key reveal",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "High view count and strong engagement rate indicate the hook‑heavy, fast‑paced format resonates with nostalgic, short‑form audiences; the title and hashtag mix taps into searchable nostalgia keywords.",
-   "id": "MxishIOLs7A",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 112808763,
-   "title": "The National game of childhood❤️ #haslebhayi",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Relatable gaming lifestyle intro addressing core audience identity",
-    "text_style": "bold punchy on-screen text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "gamer setup overview",
-     "motion": "quick snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "daily routine and gaming session highlights",
-     "motion": "fast pans and cuts"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 10,
-     "shown": "late night gaming satisfaction or relatable struggle",
-     "motion": "subtle push-in"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.0,
-    "cuts_per_minute": 30
-   },
-   "visual_language": "Engaging first-person perspective, RGB lighting, clean framing of gaming gear.",
-   "animation_moves": [
-    "quick zoom",
-    "pop-up text",
-    "smooth pan"
-   ],
-   "captions": "bold center-screen animated captions",
-   "voice": "energetic and relatable tone",
-   "audio_bed": "trending lo-fi gaming beat",
-   "avoid": [
-    "slow intros",
-    "unclear focal points",
-    "overcrowded frames"
-   ],
-   "why_it_works": "Taps into a massive, highly engaged gaming community niche with relatable content and strong short-form pacing.",
-   "id": "_ENSR1BeJZk",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 26610033,
-   "title": "LIfe of a Play station gamer  #ytshorts #minivlog #gaming",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "curiosity-driven character intro",
     "text_style": "bold statement"
    },
@@ -323,6 +107,265 @@
    "views": 19147950,
    "title": "Jason & Lucia Love Story GTA 6 | Girl Rider #shorts #gaming #youtubeshorts #games",
    "learned": "2026-12-04"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "In media res life-or-death pursuit with visible stakes and panic",
+    "text_style": "None; purely dynamic motion and urgent character expressions"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "A wounded character frantically runs away from an approaching pursuer",
+     "motion": "Fast forward tracking shot with head turns"
+    },
+    {
+     "beat": "setup",
+     "seconds": 4.5,
+     "shown": "The pursued trips and falls down a level, cornered on the ground",
+     "motion": "Tumble animation followed by an over-the-shoulder intimidating approach"
+    },
+    {
+     "beat": "twist",
+     "seconds": 4.0,
+     "shown": "A framed photo catches the character's eye, triggering a memory transition",
+     "motion": "Camera zooms past the subject into a picture frame with a blur wipe"
+    },
+    {
+     "beat": "build",
+     "seconds": 9.0,
+     "shown": "Nostalgic flashback of both characters playing happily as kids",
+     "motion": "Sunny exterior shot with mock combat, falling, and shared laughter"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 7.0,
+     "shown": "Return to present; the aggressor softens, lowers weapon, and extends a helping hand",
+     "motion": "Slow emotional push-in on facial transition from anger to remorse, ending on a gesture of reconciliation"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.7,
+    "cuts_per_minute": 22.2
+   },
+   "visual_language": "Blocky 3D animated sandbox aesthetic contrasting harsh indoor shadows with warm, saturated outdoor lighting for nostalgic contrast. Close-ups emphasize exaggerated facial rigs that pivot smoothly from terror to joyful nostalgia to heartfelt remorse.",
+   "animation_moves": [
+    "dynamic running tracking shot",
+    "ragdoll/trip physics impact",
+    "screen-to-picture frame seamless zoom dissolve",
+    "expressive procedural face morphing",
+    "slow reach-out gesture",
+    "pulsing 2D UI graphic overlay for emotional cue"
+   ],
+   "captions": "None; narrative relies entirely on visual storytelling and character pantomime",
+   "voice": "No spoken dialogue; character vocalizations (groans, gasps, giggles) are synced to musical beats",
+   "audio_bed": "Melodic emotional pop ballad synced to beat drops and shifts in narrative tone from tense to uplifting",
+   "avoid": [
+    "excessive onscreen text that spoils the emotional reveal",
+    "prolonging combat animations without clear narrative stakes"
+   ],
+   "why_it_works": "The instant high-energy chase immediately hooks viewer curiosity before flipping into an emotionally resonant backstory via a smooth photo transition. By contrasting childhood innocence against present-day rivalry, the narrative earns a satisfying and heartwarming resolution within thirty seconds.",
+   "id": "6uUdGhDKH1U",
+   "source": "youtube",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 24388059,
+   "title": "He's not the same bacon 😢💔 (3D Remake) | Roblox Story",
+   "learned": "2026-12-05"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 4,
+    "pattern": "Relatable situational POV caption introducing an embarrassing emotional contradiction with comedic character acting",
+    "text_style": "Top-centered serif text typed out dynamically with color highlight on the keyword"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 4,
+     "shown": "Two miniature figures having a frantic animated argument against a blank background before one breaks into tears",
+     "motion": "Fast exaggerated comedic head shaking and arm flailing"
+    },
+    {
+     "beat": "build",
+     "seconds": 4,
+     "shown": "Zoomed close-up of protagonist flanked by two rising video-game style liquid status meters representing conflicting emotions",
+     "motion": "Liquid levels rise smoothly while character trembles and rapid-wipes streaming tears"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 5,
+     "shown": "X-ray or internal anatomical visualization showing an angry heart and an overflowing brain struggling in vain",
+     "motion": "Pulsing anger symbol on the heart synced with liquid sloshing in the brain outline"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 4.3,
+    "cuts_per_minute": 14
+   },
+   "visual_language": "Simplified blocky 2D character designs with stark white background, emphasizing high-contrast neon accents for emotional meters. Framing shifts sharply from distant full-body interaction to intimate emotional distress close-ups.",
+   "animation_moves": [
+    "Stepped frame shake to simulate trembling rage",
+    "Liquid-fill meter bars rising continuously",
+    "Repeated rapid arm swipe wiping away tears",
+    "Pulsing heartbeat animation with anger veins",
+    "Sudden character redesign/X-ray shift for punchline impact"
+   ],
+   "captions": "Bottom-centered subtitles in sans-serif with subtle drop shadow, mimicking spoken dialogue and inner monologue",
+   "voice": "Hysterical cycling between aggressive yelling and pathetic sobbing without distinct words",
+   "audio_bed": "Rhythmic high-energy hysterical laugh-cry audio meme synced tightly to facial expressions",
+   "avoid": [
+    "Overly complex background clutter that distracts from facial comedy",
+    "Prolonging the setup before revealing the core visual gag"
+   ],
+   "why_it_works": "It taps into an intensely relatable physical sensation (crying when furiously angry) and externalizes it with intuitive game-like UI meters. The comedic audio meme matches the character's jerky, hyperactive animations perfectly to maximize comedic timing.",
+   "id": "sFpUA-NpbZ0",
+   "source": "youtube",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 14155554,
+   "title": "\"I hate it\" | original idea | #roblox #pov #sad #emotional #animation",
+   "learned": "2026-12-05"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "bold declarative claim about absurd topic followed by quick environment cut",
+    "text_style": "conversational exaggeration paired with disbelief"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "avatar addressing camera directly while jumping between game settings",
+     "motion": "rapid cuts between distinct room angles"
+    },
+    {
+     "beat": "build",
+     "seconds": 7.0,
+     "shown": "first absurd item introduced with visual transformation gag and punchline character",
+     "motion": "character gesture to sudden cutaway reaction"
+    },
+    {
+     "beat": "setup",
+     "seconds": 3.0,
+     "shown": "host breaking fourth wall with short personal comedic quip",
+     "motion": "snap zoom into dramatic close-up"
+    },
+    {
+     "beat": "build",
+     "seconds": 10.5,
+     "shown": "second item introduced with host struggling to read prop before showing punchline entity",
+     "motion": "inspection of held item followed by reaction jump cut"
+    },
+    {
+     "beat": "build",
+     "seconds": 14.5,
+     "shown": "third item introduced with prop, cutting to satirical confrontation with a themed NPC",
+     "motion": "host walks up to and pushes into NPC face"
+    },
+    {
+     "beat": "build",
+     "seconds": 9.0,
+     "shown": "fourth item introduced leading to an exaggerated community stereotype cutaway",
+     "motion": "character waddle cycle followed by rapid zoom-in on punchline character"
+    },
+    {
+     "beat": "loop",
+     "seconds": 2.3,
+     "shown": "host looks into camera asking rhetorical question returning to opening pose",
+     "motion": "mid-shot hold with slight camera shake"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Stylized 3D blocky machinima rendered in bright, saturated daytime colors across suburban and indoor settings. Framing alternates between direct-to-camera presenter medium shots and rapid punchline cutaway gags.",
+   "animation_moves": [
+    "rhythmic torso sway during monologue",
+    "snap punch-in zoom on punchline delivery",
+    "sudden prop pop-in to anchor topic",
+    "exaggerated comedic ragdoll/tremble",
+    "rapid camera perspective shifts between lines",
+    "gestural hand flails to emphasize speech cadence"
+   ],
+   "captions": "Lower third, modern bold sans-serif font, synchronised word-by-word with color/scale pops on punchline keywords.",
+   "voice": "Breezy conversational delivery with energetic youth-slang inflections, punctuated by deep comedic cutaway voices.",
+   "audio_bed": "Playful, steady background tune beneath clear voiceover, sprinkled with cartoon sound effects and sudden comedic audio stingers.",
+   "avoid": [
+    "static single-location talking head setups",
+    "long explanations without visual punchlines every two seconds",
+    "reading text off screen without expressive vocal acting"
+   ],
+   "why_it_works": "The rapid listicle format paired with short, punchy visual sketches keeps viewer retention extremely high. Using widely understood internet tropes and relatable roasts makes niche facts universally entertaining.",
+   "id": "Umg4t_TiLOs",
+   "source": "youtube",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 12386534,
+   "title": "Some Phobias Are Genuinely INSANE #roblox #robloxstory #robloxanimation",
+   "learned": "2026-12-05"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Sensational horror shocker hook",
+    "text_style": "ALL-CAPS title with screaming emoji"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Dramatic imposter monster reveal in dark Roblox forest",
+     "motion": "rapid zoom with loud sound shock"
+    },
+    {
+     "beat": "setup",
+     "seconds": 10,
+     "shown": "Roblox characters running from entity in 99 nights scenario",
+     "motion": "fast kinetic panning"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "Exaggerated jumpscare outcome and character reaction",
+     "motion": "shaky cam with red color flash"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Brightly colored high-contrast Roblox 3D animation with intense red lighting, exaggerated character face expressions, and visual chaos.",
+   "animation_moves": [
+    "rapid screen shake",
+    "dramatic push-in zoom",
+    "character mesh stretching",
+    "quick cuts"
+   ],
+   "captions": "large rainbow-colored bottom captions with loud impact font",
+   "voice": "high-pitched, hyperactive reaction voice with frantic scream-talking",
+   "audio_bed": "tense horror bass rumble punctuated by high-frequency jumpscare sound effects",
+   "avoid": [
+    "over-the-top screaming hooks designed for brainrot engagement",
+    "misleading clickbait horror tropes targeting young kids",
+    "cluttered dynamic text overlaying main characters"
+   ],
+   "why_it_works": "Leverages hugely popular Roblox gaming trends ('99 Nights') combined with child-appealing 'skinwalker/imposter mom' horror tropes to capture massive autoplay viewer volume.",
+   "id": "gVxDrYtYhdo",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 26991528,
+   "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
+   "learned": "2026-12-05"
   }
  ]
 }
