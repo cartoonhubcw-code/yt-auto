@@ -12778,88 +12778,6 @@
  },
  "examples": [
   {
-   "idea": "Wooden-stock anchors were introduced later.",
-   "objects": [
-    "anchor",
-    "chain"
-   ],
-   "motion": "A wooden anchor drops down and digs into the ocean bed.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "All-steel anchors dig deeply into mud.",
-   "objects": [
-    "anchor",
-    "chain"
-   ],
-   "motion": "A heavy steel anchor settles into mud and rotates to grip.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Modern ships use dynamic thrusters and sensors.",
-   "objects": [
-    "ship",
-    "propeller"
-   ],
-   "motion": "Undersea thrusters activate, creating bubbles to stabilize the vessel.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "A master glasscutter scores a glass sheet manually.",
-   "objects": [
-    "hand",
-    "glass_cutter",
-    "glass_sheet"
-   ],
-   "motion": "The hand drags the glass cutter firmly across the glass sheet surface.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "The glass sheet suddenly snaps unpredictably along unintended lines.",
-   "objects": [
-    "glass_sheet",
-    "crack"
-   ],
-   "motion": "Jagged cracks branch rapidly across the glass sheet, splitting it into uneven pieces.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "Microscopic internal stress points push against each other inside the glass.",
-   "objects": [
-    "glass_sheet",
-    "arrow"
-   ],
-   "motion": "Opposing arrows glow and pulse outward within the glass sheet to show trapped tension.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "A modern laser focuses precise thermal energy along a complex path.",
-   "objects": [
-    "laser_head",
-    "laser_beam",
-    "glass_sheet"
-   ],
-   "motion": "The laser head glides horizontally while firing a sharp laser beam onto the glass sheet.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "A perfectly smooth complex shape lifts out without any rough cracks.",
-   "objects": [
-    "glass_sheet",
-    "cutout_shape"
-   ],
-   "motion": "The intricate cutout shape elevates smoothly upward from the center of the glass sheet.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
    "idea": "Why does one kilogram of pure ghee cost three thousand rupees?",
    "objects": [
     "ghee_jar",
@@ -13180,6 +13098,92 @@
    "motion": "A red arrow appears in the center, pointing down at the creature.",
    "video": "6kL_SHjZ6YI",
    "added": "2026-12-05"
+  },
+  {
+   "idea": "The final hidden fact is a surprise",
+   "objects": [
+    "question_mark"
+   ],
+   "motion": "A red question mark graphic pops up beside the speaker's head.",
+   "video": "6kL_SHjZ6YI",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Rockstar hid details on in-game dollar bills",
+   "objects": [
+    "banknote"
+   ],
+   "motion": "Multiple hundred-dollar bills float and rain downwards across the screen.",
+   "video": "6kL_SHjZ6YI",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Locating Bigfoot walking down the road in-game",
+   "objects": [
+    "arrow"
+   ],
+   "motion": "A red arrow stays fixed pointing downward at the creature ahead of the vehicle.",
+   "video": "6kL_SHjZ6YI",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Car engine starting system diagram and its main components",
+   "objects": [
+    "battery",
+    "ignition_switch",
+    "starter_motor",
+    "engine",
+    "flywheel"
+   ],
+   "motion": "A cutaway diagram displays the engine linked to the starter motor and battery.",
+   "video": "Tg4YeS2pQ_k",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Turning ignition key sends electric current to starter motor",
+   "objects": [
+    "battery",
+    "ignition_switch",
+    "wire",
+    "starter_motor"
+   ],
+   "motion": "A hand turns the ignition key, triggering blue electricity to flow down the wire.",
+   "video": "Tg4YeS2pQ_k",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Starter motor spins to engage and rotate the flywheel",
+   "objects": [
+    "starter_motor",
+    "flywheel"
+   ],
+   "motion": "The starter motor internal rotor spins and rotates the large flywheel gear.",
+   "video": "Tg4YeS2pQ_k",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Moving pistons compress and ignite fuel in cylinder",
+   "objects": [
+    "flywheel",
+    "piston",
+    "engine"
+   ],
+   "motion": "The flywheel drives pistons upward, creating a glowing combustion fire inside the cylinder chamber.",
+   "video": "Tg4YeS2pQ_k",
+   "added": "2026-12-05"
+  },
+  {
+   "idea": "Running engine drives the camshaft and alternator continuously",
+   "objects": [
+    "engine",
+    "piston",
+    "timing_chain",
+    "camshaft",
+    "alternator"
+   ],
+   "motion": "Pistons rapidly cycle up and down as the timing chain spins camshafts and the alternator pulley.",
+   "video": "Tg4YeS2pQ_k",
+   "added": "2026-12-05"
   }
  ],
  "wanted": {
@@ -13200,18 +13204,18 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 85,
-  "stylus_pen": 85,
-  "glass_panel": 85,
-  "transparent_layer": 85,
-  "sponge": 85,
-  "grid_paper": 85,
-  "winter_glove": 85,
+  "glass_layer": 90,
+  "stylus_pen": 90,
+  "glass_panel": 90,
+  "transparent_layer": 90,
+  "sponge": 90,
+  "grid_paper": 90,
+  "winter_glove": 90,
   "hand": 2,
   "glass_cutter": 1,
   "glass_sheet": 1,
   "crack": 1,
-  "arrow": 5,
+  "arrow": 6,
   "laser_head": 1,
   "laser_beam": 1,
   "cutout_shape": 1,
@@ -13221,22 +13225,22 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 71,
+  "fire": 76,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 80,
-  "muscle_car": 80,
-  "oxygen": 80,
-  "fan": 80,
-  "turbine": 75,
-  "compressor_fan": 75,
-  "air": 75,
-  "suitcase": 75,
-  "compressor_wheel": 60,
-  "air_molecules": 55,
-  "fuel_air_mixture": 90,
-  "exhaust_pipe": 45,
-  "sensor": 40,
+  "hatchback": 85,
+  "muscle_car": 85,
+  "oxygen": 85,
+  "fan": 85,
+  "turbine": 80,
+  "compressor_fan": 80,
+  "air": 80,
+  "suitcase": 80,
+  "compressor_wheel": 65,
+  "air_molecules": 60,
+  "fuel_air_mixture": 100,
+  "exhaust_pipe": 50,
+  "sensor": 45,
   "plastic_doll": 1,
   "clay_block": 1,
   "sculpting_tool": 1,
@@ -13246,33 +13250,39 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "sage": 60,
-  "forest": 90,
-  "anjana": 60,
+  "sage": 75,
+  "forest": 110,
+  "anjana": 70,
   "diya": 5,
-  "ayodhya": 30,
-  "lotus": 60,
+  "ayodhya": 35,
+  "lotus": 75,
   "kumbhakarna": 1,
   "trumpet": 1,
   "crown": 1,
   "clay_model": 1,
-  "sita": 16,
+  "sita": 21,
   "lakshman": 1,
   "bow": 1,
   "sword": 1,
   "wolf": 1,
   "audience": 1,
   "arrow_indicator": 1,
-  "anjani": 15,
-  "kesari": 15,
-  "hanuman": 45,
+  "anjani": 20,
+  "kesari": 20,
+  "hanuman": 60,
   "car_engine": 1,
   "key": 1,
-  "starter_motor": 1,
-  "flywheel": 1,
+  "starter_motor": 2,
+  "flywheel": 2,
   "spark": 1,
-  "question_mark": 1,
-  "dollar_bill": 1
+  "question_mark": 2,
+  "dollar_bill": 1,
+  "banknote": 1,
+  "ignition_switch": 1,
+  "wire": 1,
+  "camshaft": 1,
+  "timing_chain": 1,
+  "alternator": 1
  },
  "attempts": {
   "microscope": 3,
