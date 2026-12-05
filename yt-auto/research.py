@@ -232,4 +232,3 @@ def prompt_block(topic, profile_or_name=None, extra_queries=None):
         "Any number, date, or name not backed by the sources must be omitted."
         + sub_note
     )
-

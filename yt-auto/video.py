@@ -233,7 +233,7 @@ def _broll_plan(i, vis, seg_dur):
 _STATE = {"n3d": 0}
 
 
-def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title="", extra=0.0):
+def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title="", extra=0.0, pre_rendered_3d=None):
     """Builds the video-only clip for one scene (length = narration + pad + extra for the transition).
     Returns (clip_path, credit, cut_times) where cut_times are hard cuts inside the scene."""
     seg_dur = duration(audio) + fmt["pad"]
@@ -247,6 +247,10 @@ def build_scene(i, scene, audio, work: Path, used_ids, fmt: dict, script_title="
         clip, credit = fetch_pexels_clip(scene["visual_keyword"], str(work / f"clip{i}.mp4"), used_ids, fmt)
         if not clip:
             plan, credit = (None, None)
+
+    if pre_rendered_3d and i in pre_rendered_3d:
+        b3_path, b3_cuts = pre_rendered_3d[i]
+        return b3_path, None, b3_cuts
 
     if plan == "full":
         _broll_piece(clip, total, seg, fmt)
@@ -302,9 +306,16 @@ def _ass_time(t):
 
 
 def build_ass(scene_words, path, fmt):
-    """scene_words: list of (offset, [(start, end, word)]). Active word is yellow and pops bigger."""
+    """scene_words: list of (offset, [(start, end, word)]).
+    Supports crisp 1-2 word outlined captions (BorderStyle=1, like reference) or boxed captions."""
     W, H = fmt["width"], fmt["height"]
     size, mv = fmt["cap_size"], fmt["cap_margin"]
+    outline_only = bool(fmt.get("caption_outline_only", False))
+    border_style = 1 if outline_only else 3
+    outline_w = max(8, size // 10) if outline_only else max(6, size // 7)
+    shadow_d = 3 if outline_only else 0
+    outline_col = "&H00000000" if outline_only else "&H99101010"
+    back_col = "&H80000000" if outline_only else "&H00000000"
     head = (
         "[Script Info]\nScriptType: v4.00+\n"
         f"PlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
@@ -312,8 +323,8 @@ def build_ass(scene_words, path, fmt):
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Default,{getattr(config, 'CAPTION_FONT', 'DejaVu Sans')},{size},&H00FFFFFF,&H00FFFFFF,&H99101010,&H00000000,-1,0,0,0,100,100,0,0,3,"
-        f"{max(6, size // 7)},0,2,{int(W * 0.06)},{int(W * 0.06)},{mv},1\n\n"
+        f"Style: Default,{getattr(config, 'CAPTION_FONT', 'DejaVu Sans')},{size},&H00FFFFFF,&H00FFFFFF,{outline_col},{back_col},-1,0,0,0,100,100,0,0,{border_style},"
+        f"{outline_w},{shadow_d},2,{int(W * 0.06)},{int(W * 0.06)},{mv},1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     per = max(1, fmt["words_per_caption"])
     chunks = []
@@ -329,6 +340,9 @@ def build_ass(scene_words, path, fmt):
                 cur = []
         if cur:
             chunks.append(cur)
+    active_col = getattr(config, "CAPTION_ACTIVE", "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}")
+    if outline_only:
+        active_col = "{\\1c&H0032E2FA&\\fscx108\\fscy108}"
     lines = []
     for ci, ch in enumerate(chunks):
         nxt = chunks[ci + 1][0][0] if ci + 1 < len(chunks) else None
@@ -342,7 +356,7 @@ def build_ass(scene_words, path, fmt):
                     end = min(end, nxt)
             parts = []
             for j, (_, _, w) in enumerate(ch):
-                parts.append((getattr(config, "CAPTION_ACTIVE", "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}") + w + "{\\r}") if j == k else w)
+                parts.append((active_col + w + "{\\r}") if j == k else w)
             lines.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,{' '.join(parts)}")
     Path(path).write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
 
@@ -433,11 +447,28 @@ def assemble(script, audios, work: Path, fmt: dict):
     T = float(fmt.get("transition", 0.3)) if config.TRANSITIONS else 0.0
     used_ids, segs, credits, Ls, acts = set(), [], [], [], []
     scene_words, cuts_abs, cursor = [], [], 0.0
-    for i, (scene, audio) in enumerate(zip(scenes, audios)):
-        adur = duration(audio)
+
+    # Pre-populate word timings & durations so all story_3d scenes can batch-render in ONE Blender process
+    adurs = [duration(a) for a in audios]
+    durs_total = []
+    for i, (scene, audio, adur) in enumerate(zip(scenes, audios, adurs)):
         L = adur + fmt["pad"]
         extra = T if i < n - 1 else 0.0
-        seg, credit, cuts = build_scene(i, scene, audio, work, used_ids, fmt, script["title"], extra)
+        durs_total.append(L + extra)
+        scene["_words"] = _scene_words(audio, scene["narration"], adur)
+
+    pre_3d = {}
+    if getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" and blender_render.available():
+        try:
+            pre_3d = blender_render.render_all_story_scenes(script, durs_total, work, fmt, FPS)
+        except Exception as e:  # noqa: BLE001
+            print(f"[blender:3d] batch render skipped ({str(e)[:200]})")
+            pre_3d = {}
+
+    for i, (scene, audio, adur) in enumerate(zip(scenes, audios, adurs)):
+        L = adur + fmt["pad"]
+        extra = T if i < n - 1 else 0.0
+        seg, credit, cuts = build_scene(i, scene, audio, work, used_ids, fmt, script["title"], extra, pre_rendered_3d=pre_3d)
         segs.append(seg)
         Ls.append(L)
         acts.append(duration(seg))

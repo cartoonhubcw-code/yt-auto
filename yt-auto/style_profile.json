@@ -329,27 +329,6 @@
     "caption_y": null,
     "music_volume": 0.4
    }
-  },
-  "trend_MxishIOLs7A": {
-   "format": "vertical",
-   "source": "gemini",
-   "style": {
-    "shot_len": 2.22,
-    "hook_shot_len": 2.5,
-    "zoom": 0.05,
-    "transition": 0.15,
-    "studio": false,
-    "caption_highlight": false,
-    "caption_y": null
-   },
-   "visual_types": [
-    "live action skit",
-    "POV cooking props",
-    "end card text"
-   ],
-   "notes": "The fast-paced narrative cuts effectively mimic childhood role-playing games through precise situational comedy and prop work. Nostalgic background music combined with relatable everyday childhood scenarios keeps the pacing breezy and engaging.",
-   "mode": "gaming_roblox_game",
-   "learned": "2026-12-05"
   }
  }
 }

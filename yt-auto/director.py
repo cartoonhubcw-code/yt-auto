@@ -1,26 +1,209 @@
-"""Director: writes a rich, motion-filled storyboard for every scene, then checks it and retries thin ones.
-
-The script writer only writes narration; this separate step (a focused prompt, small batches) gives much better
-storyboards than asking for them inside the script prompt. Never fails the video: if a scene's storyboard cannot be
-made, that scene keeps its template visual.
+"""Director: plans consistent 3D cast, multi-shot camera angles, character poses/emotions,
+and 3D environments (story_3d), with 2D storyboard fallback when needed.
 """
-import json
 import re
 
+import config
 import llm
 import scene_engine
 import trend_recipe
 
-BATCH = 5
+BATCH_2D = 5
+BATCH_3D = 6
 MOTION_MIN = 2
+
+ENVS = ("suburban_street", "park_hill", "indoor_room", "temple_courtyard", "schoolyard", "arena", "tech_lab")
+POSES = ("walk", "run", "jump", "sit", "fall", "wave", "point", "handstand", "stone_freeze", "idle_talk")
+EMOTIONS = ("neutral", "happy", "shocked", "angry", "sad", "crying", "determined")
+CAMS = ("wide", "medium", "tracking", "closeup_face", "low_angle")
+PROPS = ("cart", "wheelbarrow", "stroller", "sign", "car", "crate")
 
 
 def _norm(w):
     return re.sub(r"[^\w]", "", str(w).lower(), flags=re.U)
 
 
+# ---------------------------------------------------------------- 3D Film Director
+def _default_cast(script):
+    return {
+        "hero": {"name": "Hero", "skin": "#ffcc99", "hair": "#eb6e23", "shirt": "#e6edf5", "pants": "#1b7a8a", "scale": 1.0, "accessory": "none"},
+        "friend": {"name": "Companion", "skin": "#ffd6b0", "hair": "#3b2820", "shirt": "#3b82c4", "pants": "#2c3e50", "scale": 0.98, "accessory": "none"},
+        "elder": {"name": "Guide", "skin": "#f5c29b", "hair": "#d9dce0", "shirt": "#d4883a", "pants": "#4a3f35", "scale": 1.05, "accessory": "hat"},
+    }
+
+
+def _clean_hex(val, fallback):
+    s = str(val or "").strip()
+    return s if re.fullmatch(r"#[0-9a-fA-F]{6}", s) else fallback
+
+
+def build_cast(script: dict) -> dict:
+    """Create ONE consistent character cast sheet for the whole video."""
+    title = script.get("title", "")
+    lines = "\n".join(f"{i}: {s.get('narration', '')[:120]}" for i, s in enumerate(script.get("scenes", [])[:14]))
+    prompt = f"""You are casting characters for a 3D animated video titled "{title}".
+Narration summary:
+{lines}
+
+Define 2 to 4 recurring characters with consistent visual colors so they stay recognizable in every scene.
+Keep the main protagonist id as "hero".
+Return ONLY JSON:
+{{"cast": [
+  {{"id": "hero", "name": "short name", "skin": "#ffcc99", "hair": "#eb6e23", "shirt": "#e6edf5", "pants": "#1b7a8a", "scale": 1.0, "accessory": "none|hat|cap|crown"}}
+]}}"""
+    try:
+        d = llm.generate_json(prompt, validate=lambda x: isinstance(x.get("cast"), list) and len(x["cast"]) >= 1)
+        out = {}
+        for item in d["cast"][:4]:
+            cid = re.sub(r"[^a-z0-9_]", "", str(item.get("id") or "hero").lower())[:16] or "hero"
+            out[cid] = {
+                "name": str(item.get("name") or cid)[:24],
+                "skin": _clean_hex(item.get("skin"), "#ffcc99"),
+                "hair": _clean_hex(item.get("hair"), "#4a3222"),
+                "shirt": _clean_hex(item.get("shirt"), "#3b82c4"),
+                "pants": _clean_hex(item.get("pants"), "#2c3e50"),
+                "scale": max(0.75, min(1.2, float(item.get("scale") or 1.0))),
+                "accessory": str(item.get("accessory") or "none").lower(),
+            }
+        if "hero" not in out:
+            first_k = next(iter(out))
+            out["hero"] = out[first_k]
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f"[director:3d] cast fallback ({str(e)[:100]})")
+        return _default_cast(script)
+
+
+def _repair_scene_3d(raw, narration: str, cast: dict, idx: int) -> dict:
+    cast_ids = list(cast.keys())
+    hero_id = "hero" if "hero" in cast else cast_ids[0]
+    env = str(raw.get("env") or "suburban_street").lower()
+    if env not in ENVS:
+        env = "suburban_street"
+    mood = str(raw.get("mood") or "daylight").lower()
+    if mood not in ("daylight", "sunset", "night"):
+        mood = "daylight"
+
+    props = []
+    for p in (raw.get("props") or [])[:3]:
+        if isinstance(p, dict):
+            pk = str(p.get("kind") or "crate").lower()
+            pos = p.get("pos") if isinstance(p.get("pos"), list) and len(p["pos"]) >= 2 else [2.2, 1.8]
+            props.append({"kind": pk if pk in PROPS else "crate", "pos": [max(-5.0, min(5.0, float(pos[0]))), max(-2.0, min(7.0, float(pos[1])))]})
+
+    shots_in = [sh for sh in (raw.get("shots") or []) if isinstance(sh, dict)][:3]
+    words = [w for w in narration.split() if w.strip()]
+    cleaned_shots = []
+    for k, sh in enumerate(shots_in):
+        cam = str(sh.get("cam") or ("wide" if k == 0 else "closeup_face")).lower()
+        if cam not in CAMS:
+            cam = "medium"
+        fc = str(sh.get("focus_char") or hero_id).lower()
+        if fc not in cast:
+            fc = hero_id
+        word = str(sh.get("word") or (words[min(len(words) - 1, int(k * len(words) / max(1, len(shots_in))))] if words else "start"))
+        chars_clean = []
+        for ci, ch in enumerate((sh.get("chars") or [])[:3]):
+            if not isinstance(ch, dict):
+                continue
+            cid = str(ch.get("id") or hero_id).lower()
+            if cid not in cast:
+                cid = cast_ids[ci % len(cast_ids)]
+            p0 = ch.get("pos") if isinstance(ch.get("pos"), list) and len(ch["pos"]) >= 2 else [-0.8 + ci * 1.6, 0.0]
+            p1 = ch.get("to") if isinstance(ch.get("to"), list) and len(ch["to"]) >= 2 else p0
+            pose = str(ch.get("pose") or "idle_talk").lower()
+            if pose not in POSES:
+                pose = "idle_talk"
+            emo = str(ch.get("emotion") or "neutral").lower()
+            if emo not in EMOTIONS:
+                emo = "neutral"
+            chars_clean.append({
+                "id": cid,
+                "pos": [max(-5.0, min(5.0, float(p0[0]))), max(-3.0, min(6.0, float(p0[1])))],
+                "to": [max(-5.0, min(5.0, float(p1[0]))), max(-3.0, min(6.0, float(p1[1])))],
+                "pose": pose,
+                "emotion": emo,
+                "badge": str(ch.get("badge") or "")[:12],
+            })
+        if not chars_clean:
+            chars_clean = [{"id": hero_id, "pos": [0.0, 0.0], "to": [0.0, 0.0], "pose": "idle_talk", "emotion": "determined", "badge": ""}]
+        cleaned_shots.append({"word": word, "cam": cam, "focus_char": fc, "chars": chars_clean})
+
+    # Ensure at least 2 dynamic shots per scene (wide/medium -> reaction close-up or tracking)
+    if len(cleaned_shots) == 0:
+        cleaned_shots = [
+            {"word": words[0] if words else "start", "cam": "wide", "focus_char": hero_id,
+             "chars": [{"id": hero_id, "pos": [-0.8, 0.0], "to": [0.4, 0.0], "pose": "walk", "emotion": "neutral", "badge": ""}]},
+            {"word": words[len(words) // 2] if len(words) > 2 else "now", "cam": "closeup_face", "focus_char": hero_id,
+             "chars": [{"id": hero_id, "pos": [0.4, 0.0], "to": [0.4, 0.0], "pose": "point", "emotion": "shocked", "badge": ""}]},
+        ]
+    elif len(cleaned_shots) == 1:
+        s0 = cleaned_shots[0]
+        mid_w = words[len(words) // 2] if len(words) > 2 else s0["word"]
+        c2 = [dict(c, pos=c["to"], pose=("point" if c["pose"] == "idle_talk" else c["pose"]), emotion=("shocked" if c["emotion"] == "neutral" else c["emotion"])) for c in s0["chars"]]
+        cleaned_shots.append({"word": mid_w, "cam": "closeup_face" if s0["cam"] != "closeup_face" else "medium", "focus_char": s0["focus_char"], "chars": c2})
+
+    return {"env": env, "mood": mood, "props": props, "shots": cleaned_shots}
+
+
+def _ask_3d(items, cast: dict, portrait: bool):
+    cast_desc = ", ".join(f"{cid} ({c['name']})" for cid, c in cast.items())
+    lines = "\n".join(f'scene {i}: "{n}"' for i, n in items)
+    prompt = f"""You are a 3D animation film director for a fast-paced {'vertical Short' if portrait else 'video'}.
+Cast available (use ONLY these ids): {cast_desc}.
+Environments: {", ".join(ENVS)}.
+Moods: daylight, sunset, night.
+Camera angles: {", ".join(CAMS)}.
+Character poses: {", ".join(POSES)}.
+Facial emotions: {", ".join(EMOTIONS)}.
+Optional props: {", ".join(PROPS)}.
+
+For EACH scene below, direct 2 to 3 fast camera shots synced to words in that scene's narration:
+- Shot 1: establish action/setting ("wide" or "medium" or "tracking").
+- Shot 2-3: punch into reactions ("closeup_face" or "low_angle" or "tracking") as emotions shift!
+- Include chest "badge" text ONLY when a counter/score/label makes the story clearer (e.g. "300", "0", "MYTH", "TRUTH"); otherwise "".
+- Keep x between -4 and 4, y between -2 and 4.
+
+Scenes:
+{lines}
+
+Return ONLY JSON:
+{{"scenes": [
+  {{"i": 0, "env": "suburban_street", "mood": "daylight",
+    "props": [{{"kind": "cart", "pos": [2.0, 1.5]}}],
+    "shots": [
+      {{"word": "exact word from scene", "cam": "wide", "focus_char": "hero",
+        "chars": [{{"id": "hero", "pos": [-1.2, 0.0], "to": [0.5, 0.0], "pose": "run", "emotion": "determined", "badge": "300"}}]}},
+      {{"word": "later word from scene", "cam": "closeup_face", "focus_char": "hero",
+        "chars": [{{"id": "hero", "pos": [0.5, 0.0], "to": [0.5, 0.0], "pose": "point", "emotion": "shocked", "badge": "0"}}]}}
+    ]}}
+]}}"""
+    d = llm.generate_json(prompt, validate=lambda x: isinstance(x.get("scenes"), list))
+    return {int(s["i"]): s for s in d["scenes"] if isinstance(s, dict) and "i" in s}
+
+
+def direct_3d(script: dict, portrait: bool) -> dict:
+    scenes = script.get("scenes") or []
+    cast = script.get("cast") or build_cast(script)
+    script["cast"] = cast
+    todo = [(i, s["narration"]) for i, s in enumerate(scenes)]
+    got = {}
+    for k in range(0, len(todo), BATCH_3D):
+        try:
+            got.update(_ask_3d(todo[k:k + BATCH_3D], cast, portrait))
+        except Exception as e:  # noqa: BLE001
+            print(f"[director:3d] batch failed ({str(e)[:140]}) - using deterministic 3D fallback for batch")
+
+    for i, s in enumerate(scenes):
+        raw = got.get(i) or {}
+        sc3d = _repair_scene_3d(raw, s.get("narration", ""), cast, i)
+        s["story_3d"] = sc3d
+        print(f"[director:3d] scene {i}: env={sc3d['env']} shots={len(sc3d['shots'])} ({[sh['cam'] for sh in sc3d['shots']]})")
+    return script
+
+
+# ---------------------------------------------------------------- 2D Fallback Director
 def thin(story, narration):
-    """Why a storyboard is too weak (None if it is good enough)."""
     if not isinstance(story, dict):
         return "no storyboard"
     objs = [o for o in (story.get("objects") or []) if isinstance(o, dict)]
@@ -29,7 +212,7 @@ def thin(story, narration):
         return "needs at least 3 related objects"
     moves = [a for a in acts if str(a.get("do", "")).lower() != "appear"]
     if len(moves) < MOTION_MIN + 1:
-        return "needs at least 3 motion actions besides appear (move, flow, connect, grow, highlight, flatten, fall...)"
+        return "needs at least 3 motion actions besides appear"
     words = {_norm(w) for w in narration.split()}
     bad = [a for a in acts if _norm(a.get("word")) not in words]
     if len(bad) > 0.3 * max(1, len(acts)):
@@ -41,7 +224,6 @@ def thin(story, narration):
 
 
 def _ask(items, portrait, feedback=None):
-    """items: [(scene_index, narration)] -> {index: story}"""
     lines = "\n".join(f'scene {i}: "{n}"' for i, n in items)
     fb = ""
     if feedback:
@@ -49,9 +231,9 @@ def _ask(items, portrait, feedback=None):
     prompt = f"""You are the motion director of an explainer {'Short (vertical)' if portrait else 'video'}.
 {scene_engine.story_prompt()}
 {trend_recipe.director_block(portrait)}
-{'IMPORTANT: the picture area of this vertical video is tall and narrow: lay objects out top to bottom (or in two columns), keep x between 0.2 and 0.8, and keep objects well apart so links between them are visible.' if portrait else 'The picture area is wide: lay objects out left to right with clear gaps.'}
+{'IMPORTANT: the picture area of this vertical video is tall and narrow: lay objects out top to bottom, keep x between 0.2 and 0.8.' if portrait else 'Lay objects out left to right with clear gaps.'}
 
-Write one storyboard for EACH scene below (the narration may be Hinglish; keep the words exactly as written).
+Write one storyboard for EACH scene below (keep trigger words exact).
 {lines}
 {fb}
 Return ONLY JSON: {{"scenes":[{{"i": <scene number>, "story": {{...}}}}, ...]}}"""
@@ -60,16 +242,21 @@ Return ONLY JSON: {{"scenes":[{{"i": <scene number>, "story": {{...}}}}, ...]}}"
 
 
 def direct(script, portrait):
-    """Adds scene['story'] to every scene of the script (in place) and returns it."""
+    if getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" and getattr(config, "BLENDER_3D", True):
+        try:
+            return direct_3d(script, portrait)
+        except Exception as e:  # noqa: BLE001
+            print(f"[director:3d] failed ({str(e)[:140]}) - falling back to 2D storyboard")
+
     scenes = script["scenes"]
     try:
         todo = [(i, s["narration"]) for i, s in enumerate(scenes)]
         feedback = None
-        for rnd in range(2):                                  # round 2 retries only the thin scenes
+        for rnd in range(2):
             got = {}
-            for k in range(0, len(todo), BATCH):
+            for k in range(0, len(todo), BATCH_2D):
                 try:
-                    got.update(_ask(todo[k:k + BATCH], portrait, feedback))
+                    got.update(_ask(todo[k:k + BATCH_2D], portrait, feedback))
                 except Exception as e:  # noqa: BLE001
                     print(f"[director] batch failed: {str(e)[:160]}")
             weak = {}
@@ -84,11 +271,9 @@ def direct(script, portrait):
             feedback = weak
             if not todo:
                 break
-            print(f"[director] round {rnd + 1}: {len(todo)} scene(s) too thin, asking again")
         for i, s in enumerate(scenes):
             st = s.get("story") or {}
-            print(f"[director] scene {i}: {len(st.get('objects') or [])} objects, {len(st.get('actions') or [])} actions"
-                  + ("  (weak)" if i in feedback else ""))
+            print(f"[director] scene {i}: {len(st.get('objects') or [])} objects, {len(st.get('actions') or [])} actions")
     except Exception as e:  # noqa: BLE001
         print(f"[director] failed ({str(e)[:160]}) - scenes keep their template visuals")
     return script

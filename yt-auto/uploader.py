@@ -40,14 +40,22 @@ def next_publish_time(hour=None, minute=None) -> str:
     return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def random_publish_time(window, avoid=None) -> str:
+def random_publish_time(window, avoid=None, avoid_list=None) -> str:
     """A random moment inside the daily window ((h,m),(h,m)) in the channel's time zone, at least 65 minutes from now
-    (YouTube needs a future time) and at least MIN_GAP_MINUTES away from `avoid` (the other video's time).
-    If today's window is already too close, tomorrow's window is used."""
+    and at least MIN_GAP_MINUTES away from all `avoid_list` / `avoid` times."""
     tz = ZoneInfo(config.PUBLISH_TZ)
     now = datetime.now(tz)
     (h0, m0), (h1, m1) = window
     gap = timedelta(minutes=getattr(config, "MIN_GAP_MINUTES", 90))
+    avoids = []
+    for ts in ([avoid] if avoid else []) + list(avoid_list or []):
+        if isinstance(ts, datetime):
+            avoids.append(ts.astimezone(tz))
+        elif isinstance(ts, str) and ts:
+            try:
+                avoids.append(datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(tz))
+            except ValueError:
+                pass
     earliest = now + timedelta(minutes=65)
     for day in range(0, 3):
         d = now + timedelta(days=day)
@@ -58,7 +66,7 @@ def random_publish_time(window, avoid=None) -> str:
         span = int((hi - lo).total_seconds() // 60)
         for _ in range(40):
             t = lo + timedelta(minutes=random.randint(0, span), seconds=random.randint(0, 59))
-            if avoid is None or abs(t - avoid.astimezone(tz)) >= gap:
+            if all(abs(t - a) >= gap for a in avoids):
                 return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return next_publish_time()
 
@@ -66,16 +74,16 @@ def random_publish_time(window, avoid=None) -> str:
 _USED = []        # publish times already chosen in this run
 
 
-def upload(video: Path, thumb, title, description, tags, short=False, test=False):
+def upload(video: Path, thumb, title, description, tags, short=False, test=False, used_times=None):
     """short=True: uses the Short publish time + tags and skips the thumbnail."""
     yt = _service()
-    other = datetime.strptime(_USED[-1], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) if _USED else None
+    all_used = list(_USED) + list(used_times or [])
     if short:
-        publish_at = (random_publish_time(config.SHORT_PUBLISH_WINDOW, other) if getattr(config, "RANDOM_PUBLISH", False)
+        publish_at = (random_publish_time(config.SHORT_PUBLISH_WINDOW, avoid_list=all_used) if getattr(config, "RANDOM_PUBLISH", False)
                       else next_publish_time(config.SHORT_PUBLISH_HOUR, config.SHORT_PUBLISH_MINUTE))
         tags = (list(tags) + config.SHORT_TAGS)[:15]
     else:
-        publish_at = (random_publish_time(config.LONG_PUBLISH_WINDOW, other) if getattr(config, "RANDOM_PUBLISH", False)
+        publish_at = (random_publish_time(config.LONG_PUBLISH_WINDOW, avoid_list=all_used) if getattr(config, "RANDOM_PUBLISH", False)
                       else next_publish_time())
         tags = (list(tags) + config.DEFAULT_TAGS)[:15]
     _USED.append(publish_at)

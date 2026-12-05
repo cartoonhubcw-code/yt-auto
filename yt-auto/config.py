@@ -30,15 +30,16 @@ SHORT_VOICE_RATE = "+8%"                  # Shorts feel better a little faster
 
 # ---- Video ----
 FPS = 30
-VISUAL_STYLE = "studio"                   # "studio" = dark premium look (like your reference) | "bright" = blue grid | "auto" = mix
-ANIMATED_VISUALS = True                    # free code-drawn animations (set False = stock footage only)
-# Real 3D scenes (Blender, free). Used only where Gemini picks a "3d_" visual; falls back to 2D if Blender fails.
+VISUAL_STYLE = "story_3d"                 # "story_3d" = full 3D character storytelling | "studio" = dark 2D | "ramayana" = 2D folk-puppet
+ANIMATED_VISUALS = True                    # free code-drawn animations (fallback if Blender unavailable)
+# Real 3D scenes (Blender, free). Used for ALL scenes in story_3d mode; falls back to 2D if Blender fails.
 BLENDER_3D = True
 BLENDER_BIN = "blender"
-BLENDER_SAMPLES = 24                      # lower = faster render, noisier
-BLENDER_TIMEOUT = 1200                    # seconds per 3D scene, then fallback to 2D
-MAX_3D_SCENES = 1                         # long video: max 3D scenes (render time)
-MAX_3D_SCENES_SHORT = 2                   # Short: real-3D scenes allowed (like the reference). 0 = 2D only (faster)
+BLENDER_ENGINE = "WORKBENCH"              # WORKBENCH = fast CPU 3D with studio lighting + textures; CYCLES = fallback
+BLENDER_SAMPLES = 6                       # only used if falling back to CYCLES
+BLENDER_TIMEOUT = 1200                    # seconds per Blender batch, then fallback to 2D
+MAX_3D_SCENES = 999                       # allow all scenes in 3D
+MAX_3D_SCENES_SHORT = 999                 # allow all scenes in 3D
 CAPTIONS = True                           # (captions are always burned in, word-by-word highlighted)
 
 # ---- Style learned from reference reels/shorts (see style_analyzer.py; numbers only, nothing is copied) ----
@@ -101,6 +102,9 @@ ON_DEMAND_MAX = 4              # at most this many missing objects are drawn dur
 # short search phrases for trending Shorts (a long sentence finds nothing)
 TREND_QUERIES = ["cars explained", "gaming explained", "how it works", "blender 3d"]
 
+# ---- Upload limits ----
+DAILY_UPLOAD_LIMIT = 2                    # max scheduled/non-test uploads per day; trial runs (test_mode=true) are unlimited
+
 # =====================================================================================================
 # CONTENT MODE: "auto"     = follows your selected niche, topic, content type and output format (recommended)
 #               "ramayana" = legacy automatic Ramayana rotation when no brief/niche is given
@@ -110,7 +114,7 @@ CONTENT_MODE = "auto"
 ACTIVE_NICHE = NICHE
 ACTIVE_PROFILE = {}
 CAPTION_FONT = "DejaVu Sans"
-CAPTION_ACTIVE = "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}"
+CAPTION_ACTIVE = "{\\1c&H0032E2FA&\\fscx108\\fscy108}"
 VOICE_PITCH_OFFSET = 0
 VOICE_FX = False
 PUBLISH_TARGETS = {"long": ["youtube"], "short": ["youtube"]}
@@ -126,95 +130,120 @@ STYLE_ONLY_RAMAYANA = False
 
 
 def is_ramayana():
-    """True only when the active profile/mode is explicitly the Ramayana folk-puppet preset."""
+    """True only when the active profile/mode is explicitly the Ramayana preset."""
     if isinstance(ACTIVE_PROFILE, dict) and ACTIVE_PROFILE:
         return bool(ACTIVE_PROFILE.get("is_ramayana"))
     return CONTENT_MODE == "ramayana"
 
 
+def _requested_visual_style(default="story_3d"):
+    ov = __import__("os").getenv("VISUAL_STYLE_OVERRIDE", "").strip().lower()
+    if ov in ("story_3d", "studio", "ramayana", "bright", "auto"):
+        return ov
+    return default
+
+
 def apply_ramayana_preset():
-    """Apply the folk-puppet Ramayana look, voice and pacing (used only when Ramayana preset is active)."""
+    """Apply Ramayana voice/language/tags while using unified 3D animation unless overridden."""
     global NICHE, AUDIENCE, LANGUAGE, TTS_ENGINE, KOKORO_VOICE, VOICE, SPEECH_DEVANAGARI
     global VOICE_RATE, SHORT_VOICE_RATE, VOICE_PITCH_OFFSET, VOICE_FX
     global VISUAL_STYLE, BLENDER_3D, BROLL, CAPTION_FONT, CAPTION_ACTIVE
     global SHORT_WORDS, SHORT_SCENES, TARGET_WORDS, SCENES, MAX_3D_SCENES, MAX_3D_SCENES_SHORT
     global CATEGORY_ID, DEFAULT_TAGS, SHORT_TAGS, TREND_QUERIES, STYLE_ONLY_RAMAYANA
 
-    NICHE = "Ramayana stories retold as short animated folk-puppet tales: little-known moments, a character's point of view, and the life lessons inside them"
+    NICHE = "Ramayana stories retold as animated 3D tales: little-known moments, a character's point of view, and the life lessons inside them"
     AUDIENCE = "Indian youth and families who love mythology, devotion and good storytelling"
     LANGUAGE = "Hinglish"
     TTS_ENGINE = "edge"
     VOICE = "hi-IN-MadhurNeural"
     SPEECH_DEVANAGARI = True
-    VOICE_RATE = "-6%"
-    SHORT_VOICE_RATE = "-3%"
-    VOICE_PITCH_OFFSET = -4
+    VOICE_RATE = "-4%"
+    SHORT_VOICE_RATE = "+0%"
+    VOICE_PITCH_OFFSET = -3
     VOICE_FX = True
-    VISUAL_STYLE = "ramayana"
-    BLENDER_3D = False
-    LONG_FORMAT["max_3d"] = 0
-    SHORT_FORMAT["max_3d"] = 0
+    VISUAL_STYLE = _requested_visual_style("story_3d")
+    BLENDER_3D = VISUAL_STYLE == "story_3d"
+    LONG_FORMAT["max_3d"] = 999 if BLENDER_3D else 0
+    SHORT_FORMAT["max_3d"] = 999 if BLENDER_3D else 0
     BROLL = False
-    CAPTION_FONT = "DejaVu Serif"
-    CAPTION_ACTIVE = "{\\1c&H00C8DC50&\\3c&H00101010&}"
-    SHORT_FORMAT.update(cap_upper=False, words_per_caption=4)
-    LONG_FORMAT.update(words_per_caption=5)
-    SHORT_WORDS = 190
-    SHORT_SCENES = 14
-    TARGET_WORDS = 900
-    SCENES = 14
-    MAX_3D_SCENES = MAX_3D_SCENES_SHORT = 0
+    CAPTION_FONT = "DejaVu Sans" if VISUAL_STYLE == "story_3d" else "DejaVu Serif"
+    CAPTION_ACTIVE = "{\\1c&H0032E2FA&\\fscx108\\fscy108}" if VISUAL_STYLE == "story_3d" else "{\\1c&H00C8DC50&\\3c&H00101010&}"
+    SHORT_FORMAT.update(
+        cap_upper=False,
+        words_per_caption=2 if VISUAL_STYLE == "story_3d" else 4,
+        cap_size=96 if VISUAL_STYLE == "story_3d" else 92,
+        caption_outline_only=(VISUAL_STYLE == "story_3d"),
+    )
+    LONG_FORMAT.update(
+        words_per_caption=3 if VISUAL_STYLE == "story_3d" else 5,
+        caption_outline_only=(VISUAL_STYLE == "story_3d"),
+    )
+    SHORT_WORDS = 165
+    SHORT_SCENES = 11
+    TARGET_WORDS = 850
+    SCENES = 12
+    MAX_3D_SCENES = MAX_3D_SCENES_SHORT = 999 if BLENDER_3D else 0
     CATEGORY_ID = "24"
     DEFAULT_TAGS = ["ramayan", "ramayana", "ram", "hanuman", "sita", "ravan", "indian mythology", "hindu mythology stories"]
     SHORT_TAGS = ["shorts", "ramayan", "ramayana", "hanuman", "indianmythology"]
     TREND_QUERIES = ["ramayan story", "ramayana explained", "hanuman story", "ram sita story", "ravan story"]
-    STYLE_ONLY_RAMAYANA = True
+    STYLE_ONLY_RAMAYANA = (VISUAL_STYLE == "ramayana")
 
 
 def apply_general_preset(profile):
-    """Apply niche-neutral settings for any custom niche/category (Mythology, Cars, Finance, Tech, etc.)."""
+    """Apply niche-neutral settings with unified 3D character animation across all niches."""
     global VISUAL_STYLE, BLENDER_3D, BROLL, CAPTION_FONT, CAPTION_ACTIVE
     global VOICE_PITCH_OFFSET, VOICE_FX, STYLE_ONLY_RAMAYANA, SHORT_WORDS, SHORT_SCENES, TARGET_WORDS, SCENES
     global LANGUAGE, TTS_ENGINE, VOICE, SPEECH_DEVANAGARI, VOICE_RATE, SHORT_VOICE_RATE
+    global MAX_3D_SCENES, MAX_3D_SCENES_SHORT
 
     niche_low = str((profile or {}).get("niche", "") + " " + (profile or {}).get("main_topic", "")).lower()
     is_myth = any(k in niche_low for k in ("myth", "hindu", "shiva", "krishna", "vishnu", "puran", "epic"))
-    VISUAL_STYLE = "studio"
-    BLENDER_3D = False
-    LONG_FORMAT["max_3d"] = 0
-    SHORT_FORMAT["max_3d"] = 0
-    BROLL = bool(__import__("os").getenv("PEXELS_API_KEY", "").strip())
-    CAPTION_FONT = "DejaVu Serif" if is_myth else "DejaVu Sans"
-    CAPTION_ACTIVE = "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}"
+    VISUAL_STYLE = _requested_visual_style("story_3d")
+    BLENDER_3D = VISUAL_STYLE == "story_3d"
+    MAX_3D_SCENES = MAX_3D_SCENES_SHORT = 999 if BLENDER_3D else 0
+    LONG_FORMAT["max_3d"] = MAX_3D_SCENES
+    SHORT_FORMAT["max_3d"] = MAX_3D_SCENES_SHORT
+    BROLL = False if VISUAL_STYLE == "story_3d" else bool(__import__("os").getenv("PEXELS_API_KEY", "").strip())
+    CAPTION_FONT = "DejaVu Sans"
+    CAPTION_ACTIVE = "{\\1c&H0032E2FA&\\fscx108\\fscy108}" if VISUAL_STYLE == "story_3d" else "{\\1c&H00141210&\\3c&H0032E2FA&\\3a&H00&}"
     STYLE_ONLY_RAMAYANA = False
     if is_myth:
         LANGUAGE = "Hinglish"
         TTS_ENGINE = "edge"
         VOICE = "hi-IN-MadhurNeural"
         SPEECH_DEVANAGARI = True
-        VOICE_RATE = "-4%"
-        SHORT_VOICE_RATE = "-2%"
+        VOICE_RATE = "-3%"
+        SHORT_VOICE_RATE = "+0%"
         VOICE_PITCH_OFFSET = -2
         VOICE_FX = True
-        SHORT_WORDS = 160
+        SHORT_WORDS = 155
         SHORT_SCENES = 10
         TARGET_WORDS = 850
         SCENES = 12
-        SHORT_FORMAT.update(cap_upper=False, words_per_caption=4)
     else:
         LANGUAGE = "English"
         TTS_ENGINE = "kokoro"
         VOICE = "en-US-AvaMultilingualNeural"
         SPEECH_DEVANAGARI = False
-        VOICE_RATE = "+0%"
+        VOICE_RATE = "+2%"
         SHORT_VOICE_RATE = "+8%"
         VOICE_PITCH_OFFSET = 0
         VOICE_FX = False
-        SHORT_WORDS = 115
-        SHORT_SCENES = 6
-        TARGET_WORDS = 900
+        SHORT_WORDS = 145
+        SHORT_SCENES = 10
+        TARGET_WORDS = 850
         SCENES = 12
-        SHORT_FORMAT.update(cap_upper=True, words_per_caption=3)
+    SHORT_FORMAT.update(
+        cap_upper=False,
+        words_per_caption=2 if VISUAL_STYLE == "story_3d" else 3,
+        cap_size=96 if VISUAL_STYLE == "story_3d" else 92,
+        caption_outline_only=(VISUAL_STYLE == "story_3d"),
+    )
+    LONG_FORMAT.update(
+        words_per_caption=3 if VISUAL_STYLE == "story_3d" else 5,
+        caption_outline_only=(VISUAL_STYLE == "story_3d"),
+    )
 
 
 if CONTENT_MODE == "ramayana":

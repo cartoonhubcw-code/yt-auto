@@ -15,6 +15,7 @@ import llm
 import niche
 import research
 import script_gen
+import story_source
 import trend_recipe
 
 DIR = Path(__file__).parent / "my_content"
@@ -261,27 +262,42 @@ def report(checks):
     return verified, trad, unverified, bad
 
 
-def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_queries=None):
-    """Build script dict with research, discovery context, viral recipe, and strict fact-checking."""
+def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_queries=None, discovery=None):
+    """Build script dict with story blueprint, discovery context, viral recipe, and conditional fact-checking."""
     prof = prof or item.get("profile") or niche.build_profile(item.get("niche", ""), item.get("main_topic", ""), item.get("sub_topic", ""), item.get("category", ""))
     n = _target(kind)
     scenes = split_scenes(item["body"], n)
     words = sum(len(s.split()) for s in scenes)
-    print(f"[my content:{kind}] {len(scenes)} scenes, {words} words (~{words / WPS:.0f} s), mode={item['mode']}, niche={prof.get('niche')}, topic={prof.get('label')}")
+    cat = str(item.get("category") or "story").lower()
+    is_story_mode = (cat == "story")
+    print(f"[my content:{kind}] {len(scenes)} scenes, {words} words (~{words / WPS:.0f} s), mode={item['mode']}, category={cat}, niche={prof.get('niche')}, topic={prof.get('label')}")
     if kind == "short" and words / WPS > 175:
         print("[my content] warning: over ~3 minutes - YouTube Shorts allow up to 3 minutes")
     if dry:
         sk = _skeleton(item, scenes)
-        sk["_fact"] = {"supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": 0, "sources": [], "checks": []}
+        sk["_fact"] = {"skipped": is_story_mode, "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": 0, "sources": [], "checks": []}
         return sk
 
     q_topic = item.get("topic") or item["title"]
     res_info = research.material_info(q_topic, prof, extra_queries=extra_queries)
-    material_block = research.prompt_block(q_topic, prof, extra_queries=extra_queries)
+    material_block = "" if is_story_mode else research.prompt_block(q_topic, prof, extra_queries=extra_queries)
     recipe_block = trend_recipe.prompt_block(prof["key"], kind)
+    story_pack = story_source.build_story_source(
+        prof,
+        category_type=cat,
+        discovery=discovery,
+        material_text=res_info.get("text", ""),
+        notes=item.get("body", ""),
+    )
+    story_block = story_source.prompt_block(story_pack)
 
     if item["mode"] == "exact":
         sk = _skeleton(item, scenes)
+        if is_story_mode:
+            sk["tags"] = list(prof.get("tags") or [])[:8]
+            sk["_fact"] = {"skipped": True, "reason": "Story mode (imaginary narrative)", "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": []}
+            print("[fact check] skipped (Story mode - imaginary narrative)")
+            return sk
         d = _finish_and_check(item, scenes, material_block, prof, res_info["pages"])
         by = {int(s["i"]): s for s in d["scenes"] if isinstance(s, dict) and "i" in s}
         for i, sc in enumerate(sk["scenes"]):
@@ -299,7 +315,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
         draft = item["body"]
         if item["mode"] == "polish":
             extra = (
-                "CREATOR'S DRAFT. KEEP every verified fact and the creator's intent. Improve ONLY the hook, rhythm, pacing, and closing line.\n"
+                "CREATOR'S DRAFT. KEEP the creator's intent and beat order. Improve hook, rhythm, pacing, and 3D reaction energy.\n"
                 f"{draft}\n"
             )
         else:
@@ -314,7 +330,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
                 f"STRICT SUB-TOPIC ANCHOR: The title, hook, and every scene MUST be centered on '{item['sub_topic']}' "
                 f"(within '{item.get('main_topic') or prof.get('label')}'). Never drift into a generic overview of '{item.get('main_topic') or prof.get('niche')}'.\n"
             )
-        if res_info["pages"] < 1:
+        if not is_story_mode and res_info["pages"] < 1:
             extra += "LOW-SOURCE CONSTRAINT: Keep statements broad and universally established; omit specific dates, numbers, or disputed claims.\n"
 
         gen = script_gen.write_short_script if kind == "short" else script_gen.write_script
@@ -325,6 +341,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
             material_block=material_block,
             recipe_block=recipe_block,
             discovery_block=discovery_block,
+            story_block=story_block,
         )
         sub_req = str(item.get("sub_topic") or "").strip()
         if sub_req:
@@ -338,7 +355,20 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
                     material_block=material_block,
                     recipe_block=recipe_block,
                     discovery_block=discovery_block,
+                    story_block=story_block,
                 )
+
+        if is_story_mode:
+            script["_story"] = story_pack
+            script["_fact"] = {
+                "skipped": True,
+                "reason": "Story mode (imaginary narrative)",
+                "supported": 0, "tradition": [], "unsure": [], "contradicted": [],
+                "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": [],
+            }
+            print("[fact check] skipped (Story mode - imaginary narrative)")
+            return script
+
         checks = fact_check(script, material_block, prof, res_info["pages"])
         _, _, unverified, bad = report(checks)
         if unverified and not bad:
@@ -346,7 +376,9 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
             checks = fact_check(script, material_block, prof, res_info["pages"])
 
     verified, trad, unverified, bad = report(checks)
+    script["_story"] = story_pack
     script["_fact"] = {
+        "skipped": False,
         "supported": len(verified),
         "tradition": trad[:6],
         "unsure": unverified[:8],

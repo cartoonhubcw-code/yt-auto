@@ -99,4 +99,3 @@ def token_days_left():
         return None if exp == 0 else max(0, int((exp - time.time()) // 86400))
     except Exception:  # noqa: BLE001
         return None
-
