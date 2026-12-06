@@ -477,6 +477,276 @@
    "views": 3017003,
    "title": "The Scarecrows Play RED ROVER.. 🌽",
    "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 3,
+    "pattern": "High-stakes chase in media res into a safe house",
+    "text_style": "Urgent imperative command shouted over roaring monster sounds"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Characters sprinting desperately toward camera followed by a massive predator",
+     "motion": "Fast forward dolly tracking the runners"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "Slamming door shut inside an abandoned cabin, catching breath",
+     "motion": "Rapid group pan and cut to relieved expressions"
+    },
+    {
+     "beat": "build",
+     "seconds": 18,
+     "shown": "Finding an escape vehicle, arguing over seating capacity",
+     "motion": "Hand point to vehicle, group inspection shot"
+    },
+    {
+     "beat": "twist",
+     "seconds": 12,
+     "shown": "A monster suddenly attacks through the window opening",
+     "motion": "Violent screen shake, rapid close-up reaction shots"
+    },
+    {
+     "beat": "build",
+     "seconds": 11,
+     "shown": "Characters frozen in silence watching a pest crawl nearby",
+     "motion": "Slow suspenseful zoom on the threat"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 10,
+     "shown": "Vehicle starts up, partial team escapes while leaving others behind",
+     "motion": "Fast vehicle launch through door out into wilderness"
+    },
+    {
+     "beat": "twist",
+     "seconds": 9,
+     "shown": "A larger beast blocks the path of the speeding vehicle",
+     "motion": "Low-angle reveal followed by sudden swerve chase"
+    },
+    {
+     "beat": "build",
+     "seconds": 10,
+     "shown": "Abandoned allies trapped on top of furniture, surrounded by swarming creatures",
+     "motion": "Downward tilt showing rising swarm"
+    },
+    {
+     "beat": "loop",
+     "seconds": 11,
+     "shown": "Cut to separate search party calling out names on an open landscape",
+     "motion": "Static two-shot cutting to sprint toward the horizon"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.1,
+    "cuts_per_minute": 28
+   },
+   "visual_language": "Stylized 3D mobile game machinima aesthetic with vibrant saturated fantasy character skins. Atmospheric horror lighting contrasting dark interior cabins with moody, foggy forest exteriors.",
+   "animation_moves": [
+    "In media res tracking run",
+    "Split-screen reaction shot",
+    "Violent camera shake on monster impact",
+    "Sudden whip pan to point of interest",
+    "Slow suspense push-in during stealth beat",
+    "Low-angle monster intimidation framing"
+   ],
+   "captions": "Central dynamic burned-in channel watermarks with occasional stylized dialogue prompts.",
+   "voice": "Hyper-dramatic Indonesian voice acting, cycling rapidly between screaming panic, whispered stealth, and urgent decision-making.",
+   "audio_bed": "Continuous cinematic horror suspense strings layered with visceral creature roars, revving engines, and footsteps.",
+   "avoid": [
+    "Abruptly splitting the narrative to an unrelated scene without resolving the cliffhanger",
+    "Overly heavy screen watermarks that obscure action"
+   ],
+   "why_it_works": "It maintains breathless micro-tension by stacking consecutive survival obstacles, alternating between fast chases and silent stealth moments. The episodic cliffhangers compel viewers to seek the next installment to see if the split team survives.",
+   "id": "sysh02VXjoM",
+   "source": "youtube",
+   "focus": "gaming_roblox_mysterious_story",
+   "niche": "Gaming",
+   "views": 3502004,
+   "title": "Part 9 - Liburan ke pantai #boboiboy #indonesia #freefire #shorts #roblox",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity gap using negative constraint ('Never Order...')",
+    "text_style": "bold punchy title with mystery emoji visual"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "character approaching mystery stall or choice",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "roblox character making the mistake / ordering",
+     "motion": "continuous parkour/gameplay pan"
+    },
+    {
+     "beat": "escalation",
+     "seconds": 10,
+     "shown": "bizarre or scary consequences unfolding",
+     "motion": "fast camera cuts"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 5,
+     "shown": "dramatic final twist or moral lesson",
+     "motion": "freeze frame on character reaction"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.5,
+    "cuts_per_minute": 40
+   },
+   "visual_language": "Bright Roblox gameplay backdrop paired with high-contrast, kinetic center captions.",
+   "animation_moves": [
+    "word-by-word text pop",
+    "camera punch-in",
+    "screen shake on sound effects"
+   ],
+   "captions": "large center-screen kinetic captions with high-contrast highlighted keywords",
+   "voice": "energetic fast-paced storytelling voiceover with exaggerated emphasis",
+   "audio_bed": "suspenseful background music with upbeat short-form sound effects",
+   "avoid": [
+    "slow intro explanations",
+    "static visual backgrounds",
+    "unhighlighted text walls"
+   ],
+   "why_it_works": "Leverages curiosity-gap storytelling and high-retention Roblox gameplay visuals to maximize watch time and replay loops.",
+   "id": "t8Uzg7KvwQo",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_mysterious_story",
+   "niche": "Gaming",
+   "views": 1858239,
+   "title": "Never Order The Mystery Flavor ❓ #roblox #robloxstory",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "High-concept dystopian premise",
+    "text_style": "bold dynamic text overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Character with glowing battery indicator on back",
+     "motion": "rapid zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "World rules explained showing high vs low battery characters",
+     "motion": "quick side-to-side cuts"
+    },
+    {
+     "beat": "conflict",
+     "seconds": 10,
+     "shown": "Protagonist's battery unexpectedly drops to critical red",
+     "motion": "camera shake and pulsing glow"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Twist ending reveal about where the power goes",
+     "motion": "dramatic push-in and flash cut"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.5,
+    "cuts_per_minute": 40
+   },
+   "visual_language": "Stylized 3D Roblox animation with high-contrast UI elements, dramatic lighting, and center-focused character action.",
+   "animation_moves": [
+    "dramatic camera push-in",
+    "status indicator pulse",
+    "word-by-word scale pop",
+    "quick angle cuts"
+   ],
+   "captions": "large center-screen kinetic captions with high-contrast highlight colors",
+   "voice": "expressive story-driven narration with suspenseful timing",
+   "audio_bed": "creepy ambient synth pad with low battery alert sound effects",
+   "avoid": [
+    "slow introductory filler",
+    "static unmoving characters",
+    "unreadable text overlays",
+    "monotone narration"
+   ],
+   "why_it_works": "Presents an instantly recognizable high-concept rule ('everyone has a battery') that hooks curiosity immediately. Combined with high-paced Roblox animation and a promised twist ending, it drives extreme retention and repeat views.",
+   "id": "MSVK0s9BJz8",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_mysterious_story",
+   "niche": "Gaming",
+   "views": 1587237,
+   "title": "Everyone Has a Battery on Their Back 🔋🪫#roblox #robloxstories",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Sensationalized folk horror hook using dramatic emojis and clickbait mystery",
+    "text_style": "bold high-contrast bold warning font"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Eerie title card with creepy bangles character visual",
+     "motion": "rapid zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "AI-generated image of dark village night and grandma warning visual",
+     "motion": "slow eerie pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Unresolved cliffhanger mystery reveal",
+     "motion": "sudden red color flash"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
+   },
+   "visual_language": "AI-generated dark stock imagery with heavy visual contrast, dramatic vignettes, and bright center captions.",
+   "animation_moves": [
+    "rapid zoom-in",
+    "shaky text pop",
+    "dramatic slow push",
+    "color tint pulse"
+   ],
+   "captions": "Large bold bottom-center auto-captions with red and yellow word highlighting",
+   "voice": "Over-dramatized AI horror narrator with tense cadence and exaggerated pauses",
+   "audio_bed": "Generic eerie drone track with sudden jump-scare risers",
+   "avoid": [
+    "Unresolved clickbait cliffhangers",
+    "Generic AI voice narration",
+    "Overused folk horror tropes",
+    "Cluttered hashtag spam"
+   ],
+   "why_it_works": "Leverages curiosity gaps around local urban legends and sensational folk horror themes to drive high initial view counts despite low storytelling depth.",
+   "id": "nqFpJviTGdU",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_mysterious_story",
+   "niche": "Gaming",
+   "views": 1434161,
+   "title": "Rahasmayi Chudi Bechne Wali Aurat..😨 Horror Story #shorts #mystery #trending",
+   "learned": "2026-12-06"
   }
  ]
 }

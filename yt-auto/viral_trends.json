@@ -36,5 +36,24 @@
   "instagram_read": 0,
   "added_short": 8,
   "added_long": 3
+ },
+ "gaming_roblox_mysterious_story": {
+  "date": "2026-12-06",
+  "themes": [
+   "Forbidden mystery box warnings",
+   "Cursed items received through trades",
+   "Strict rules for opening mysterious packages",
+   "Unexplained urban legends in Roblox games"
+  ],
+  "hooks": [
+   "Whatever you do, NEVER accept a trade containing this item...",
+   "I bought a mystery box from a hidden seller in Roblox...",
+   "If you see a floating black box in Brookhaven, leave immediately...",
+   "The dark story of the mystery box nobody was supposed to open..."
+  ],
+  "youtube_read": 15,
+  "instagram_read": 0,
+  "added_short": 8,
+  "added_long": 3
  }
 }
