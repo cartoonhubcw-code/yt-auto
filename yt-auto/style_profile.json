@@ -329,6 +329,28 @@
     "caption_y": null,
     "music_volume": 0.4
    }
+  },
+  "trend_6uUdGhDKH1U": {
+   "format": "vertical",
+   "source": "gemini",
+   "style": {
+    "shot_len": 1.4,
+    "hook_shot_len": 1.3,
+    "zoom": 0.05,
+    "transition": 0.15,
+    "studio": true,
+    "caption_highlight": false,
+    "caption_y": null
+   },
+   "visual_types": [
+    "3D Roblox animation",
+    "cinematic camera cuts",
+    "flashback sequence",
+    "2D heart icon overlay"
+   ],
+   "notes": "The video uses cinematic 3D camera angles and dynamic character animation to create dramatic storytelling synced with emotional music. Fast-paced cutting paired with a nostalgic flashback sequence effectively drives the narrative twist without needing dialogue or captions.",
+   "mode": "gaming_roblox_game",
+   "learned": "2026-12-06"
   }
  }
 }
