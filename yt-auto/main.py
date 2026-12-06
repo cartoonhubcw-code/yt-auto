@@ -177,6 +177,7 @@ def build(kind, script, dry):
                 rate=rate,
                 speech=s.get("speech") if getattr(config, "SPEECH_DEVANAGARI", False) else None,
                 pitch=pitch,
+                speaker=str(s.get("speaker") or "narrator"),
             )
         )
     final, credits = video.assemble(script, audios, work, fmt)

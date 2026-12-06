@@ -67,13 +67,14 @@ MINOR = [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]]         # i VI III VI
 PATTERNS = [[0, 1, 2, 1, 0, 1, 2, 1], [0, 2, 1, 2, 0, 2, 1, 2], [0, 1, 2, 3, 2, 1, 0, 1]]
 
 
-def make_music(duration, seed, path):
-    """Write a stereo 16-bit WAV of `duration` seconds."""
+def make_music(duration, seed, path, story_arc=False):
+    """Write a stereo 16-bit WAV of `duration` seconds.
+    When story_arc=True, evolves smoothly: dark mystery (0..35%) -> rising tension (35..75%) -> warm emotional payoff (75..100%)."""
     rng = random.Random(seed)
     nrng = np.random.default_rng(seed)
-    root = rng.choice([48, 50, 52, 53, 55, 57])
+    root = rng.choice([45, 47, 48, 50, 52])
     chords = rng.choice([MAJOR, MAJOR2, MINOR])
-    bpm = rng.choice([92, 98, 104, 110])
+    bpm = 84 if story_arc else rng.choice([92, 98, 104, 110])
     pattern = rng.choice(PATTERNS)
     beat = 60.0 / bpm
     bar = 4 * beat
@@ -84,25 +85,39 @@ def make_music(duration, seed, path):
     arp = np.zeros(n)
     perc = np.zeros(n)
 
+    arc_minor = [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]]
+    arc_warm = [[8, 12, 15], [5, 9, 12], [0, 4, 7], [7, 11, 14]]
+
     nbars = int(total / bar) + 1
     for b in range(nbars):
-        ch = chords[b % len(chords)]
         t0 = b * bar
+        prog = t0 / max(1.0, duration)
+        if story_arc:
+            ch = arc_warm[b % len(arc_warm)] if prog >= 0.72 else arc_minor[b % len(arc_minor)]
+            pad_vol = 0.055 if prog < 0.72 else 0.065
+            arp_vol = 0.032 if prog < 0.35 else (0.048 if prog < 0.72 else 0.062)
+            perc_vol = 0.14 if prog < 0.35 else (0.24 if prog < 0.72 else 0.12)
+        else:
+            ch = chords[b % len(chords)]
+            pad_vol, arp_vol, perc_vol = 0.045, 0.07, 0.30
+
         for off in ch:                                   # warm pad, slightly detuned pairs
             f = _hz(root + 12 + off)
-            _tone(pad, t0, bar + 0.4, f, 0.045, attack=0.5, release=0.6, harm=(1.0, 0.25))
-            _tone(pad, t0, bar + 0.4, f * 1.004, 0.03, attack=0.5, release=0.6, harm=(1.0, 0.2))
-        _tone(bass, t0, beat * 1.6, _hz(root + ch[0] - 12), 0.22, attack=0.01, release=0.25, decay=1.6)
-        _tone(bass, t0 + 2 * beat, beat * 1.6, _hz(root + ch[0] - 12), 0.18, attack=0.01, release=0.25, decay=1.6)
+            _tone(pad, t0, bar + 0.4, f, pad_vol, attack=0.6, release=0.7, harm=(1.0, 0.22))
+            _tone(pad, t0, bar + 0.4, f * 1.004, pad_vol * 0.65, attack=0.6, release=0.7, harm=(1.0, 0.18))
+        _tone(bass, t0, beat * 1.8, _hz(root + ch[0] - 12), 0.20, attack=0.02, release=0.30, decay=1.4)
+        _tone(bass, t0 + 2 * beat, beat * 1.8, _hz(root + ch[0] - 12), 0.16, attack=0.02, release=0.30, decay=1.4)
         tones = [root + 24 + ch[0], root + 24 + ch[1], root + 24 + ch[2], root + 36 + ch[0]]
         for k, idx in enumerate(pattern):
-            _tone(arp, t0 + k * beat / 2, 0.45, _hz(tones[idx]), 0.07, attack=0.004, release=0.2,
-                  harm=(1.0, 0.35, 0.1), decay=7.0)
-        _kick(perc, t0, 0.30)
-        _kick(perc, t0 + 2 * beat, 0.26)
+            if story_arc and prog < 0.35 and k % 2 == 1:
+                continue  # sparse eerie motif in Act 1
+            _tone(arp, t0 + k * beat / 2, 0.55, _hz(tones[idx]), arp_vol, attack=0.008, release=0.25,
+                  harm=(1.0, 0.25, 0.08), decay=5.5 if story_arc else 7.0)
+        _kick(perc, t0, perc_vol)
+        _kick(perc, t0 + 2 * beat, perc_vol * 0.85)
         for k in range(8):
             if k % 2 == 1:
-                _hat(perc, t0 + k * beat / 2, 0.05, nrng)
+                _hat(perc, t0 + k * beat / 2, 0.03 if story_arc else 0.05, nrng)
 
     d = int(beat * 0.75 * SR)                            # echo on the arpeggio
     echo = np.zeros(n)
@@ -156,12 +171,19 @@ def _tick(dur=0.09):
     return (pop * 0.6 + nz) * 0.55
 
 
+def _hiss(dur=0.9):
+    n = int(dur * SR)
+    nz = np.random.default_rng(7).standard_normal(n)
+    env = np.sin(np.pi * np.linspace(0, 1, n)) ** 1.2
+    return (nz - np.convolve(nz, np.ones(80) / 80, mode="same") * 0.7) * env * 0.35
+
+
 def make_sfx(total, events, path):
-    """events: list of (time_seconds, 'whoosh' | 'whoosh_r' | 'hit'). Writes a stereo WAV."""
+    """events: list of (time_seconds, 'whoosh' | 'whoosh_r' | 'hit' | 'tick' | 'hiss'). Writes a stereo WAV."""
     n = int((total + 1.0) * SR)
     buf = np.zeros(n)
     w = _whoosh()
-    lib = {"whoosh": w, "whoosh_r": w[::-1], "hit": _hit(), "tick": _tick()}
+    lib = {"whoosh": w, "whoosh_r": w[::-1], "hit": _hit(), "tick": _tick(), "hiss": _hiss()}
     for t, kind in events:
         s = lib.get(kind)
         if s is None:

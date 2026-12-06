@@ -19,7 +19,7 @@ import animations
 import config
 
 HERE = Path(__file__).parent
-RENDER_FPS = 24
+RENDER_FPS = 18
 TEMPLATES = {"3d_cut": "cut", "3d_stack": "stack", "3d_gears": "gears"}
 FALLBACK_2D = {"3d_cut": "blocks", "3d_stack": "flow", "3d_gears": "cycle"}
 
@@ -53,65 +53,144 @@ def _hex_rgb(h: str, default=(255, 204, 153)):
     return default
 
 
-def _draw_face_png(skin_hex: str, emotion: str, out_path: Path):
-    """Draw a crisp 256x256 Roblox/cartoon-style face texture for the 3D head."""
-    S = 256
+def _draw_face_png(skin_hex: str, emotion: str, out_path: Path, mouth_open: bool = False, blink: bool = False):
+    """Draw a crisp 512x512 Roblox/cartoon-style face texture with blink and talking states."""
+    S = 512
     skin = _hex_rgb(skin_hex)
     im = Image.new("RGBA", (S, S), (*skin, 255))
     d = ImageDraw.Draw(im)
-    blk = (22, 22, 28, 255)
+    blk = (20, 20, 26, 255)
     wht = (255, 255, 255, 255)
-    red = (210, 48, 52, 255)
-    tear = (120, 205, 255, 230)
+    red = (212, 52, 56, 255)
+    tear = (115, 205, 255, 235)
 
     # Eyes
-    lx, rx, ey = 84, 172, 108
-    if emotion in ("shocked", "crying"):
+    lx, rx, ey = 168, 344, 214
+    if blink:
         for cx in (lx, rx):
-            d.ellipse([cx - 20, ey - 24, cx + 20, ey + 24], fill=blk)
-            d.ellipse([cx - 9, ey - 14, cx + 3, ey - 2], fill=wht)
+            d.line([(cx - 34, ey), (cx + 34, ey)], fill=blk, width=16)
+    elif emotion in ("shocked", "crying"):
+        for cx in (lx, rx):
+            d.ellipse([cx - 42, ey - 48, cx + 42, ey + 48], fill=wht, outline=blk, width=12)
+            d.ellipse([cx - 22, ey - 26, cx + 22, ey + 26], fill=blk)
+            d.ellipse([cx - 10, ey - 16, cx + 6, ey], fill=wht)
     elif emotion == "happy":
         for cx in (lx, rx):
-            d.arc([cx - 22, ey - 14, cx + 22, ey + 20], start=190, end=350, fill=blk, width=9)
+            d.arc([cx - 42, ey - 26, cx + 42, ey + 36], start=190, end=350, fill=blk, width=18)
     else:
         for cx in (lx, rx):
-            d.ellipse([cx - 16, ey - 22, cx + 16, ey + 22], fill=blk)
-            d.ellipse([cx - 7, ey - 13, cx + 3, ey - 3], fill=wht)
+            d.ellipse([cx - 36, ey - 44, cx + 36, ey + 44], fill=wht, outline=blk, width=12)
+            d.ellipse([cx - 20, ey - 24, cx + 20, ey + 24], fill=blk)
+            d.ellipse([cx - 9, ey - 15, cx + 5, ey - 1], fill=wht)
 
     # Eyebrows
     if emotion == "angry":
-        d.line([(56, 66), (106, 86)], fill=blk, width=10)
-        d.line([(200, 66), (150, 86)], fill=blk, width=10)
+        d.line([(112, 132), (214, 168)], fill=blk, width=18)
+        d.line([(400, 132), (298, 168)], fill=blk, width=18)
     elif emotion in ("sad", "crying"):
-        d.line([(56, 84), (106, 68)], fill=blk, width=9)
-        d.line([(200, 84), (150, 68)], fill=blk, width=9)
+        d.line([(114, 168), (212, 136)], fill=blk, width=16)
+        d.line([(398, 168), (300, 136)], fill=blk, width=16)
     elif emotion == "shocked":
-        d.arc([58, 52, 110, 84], start=190, end=350, fill=blk, width=9)
-        d.arc([146, 52, 198, 84], start=190, end=350, fill=blk, width=9)
+        d.arc([116, 102, 222, 164], start=190, end=350, fill=blk, width=16)
+        d.arc([290, 102, 396, 164], start=190, end=350, fill=blk, width=16)
     elif emotion == "determined":
-        d.line([(56, 72), (106, 82)], fill=blk, width=10)
-        d.line([(200, 72), (150, 82)], fill=blk, width=10)
+        d.line([(114, 144), (214, 162)], fill=blk, width=18)
+        d.line([(398, 144), (298, 162)], fill=blk, width=18)
 
     # Tears
     if emotion == "crying":
-        d.ellipse([lx - 26, ey + 22, lx - 10, ey + 44], fill=tear)
-        d.ellipse([rx + 10, ey + 22, rx + 26, ey + 44], fill=tear)
+        d.ellipse([lx - 48, ey + 42, lx - 18, ey + 86], fill=tear)
+        d.ellipse([rx + 18, ey + 42, rx + 48, ey + 86], fill=tear)
 
-    # Mouth
-    my = 178
-    if emotion == "happy":
-        d.chord([84, my - 26, 172, my + 32], start=0, end=180, fill=blk)
-        d.chord([96, my - 6, 160, my + 24], start=0, end=180, fill=red)
+    # Mouth (syncs open when speaking!)
+    my = 356
+    if mouth_open:
+        d.ellipse([204, my - 38, 308, my + 44], fill=blk)
+        d.ellipse([224, my + 2, 288, my + 34], fill=red)
+    elif emotion == "happy":
+        d.chord([168, my - 46, 344, my + 62], start=0, end=180, fill=blk)
+        d.chord([192, my - 10, 320, my + 46], start=0, end=180, fill=red)
     elif emotion == "shocked":
-        d.ellipse([104, my - 24, 152, my + 26], fill=blk)
-        d.ellipse([114, my - 4, 142, my + 20], fill=red)
+        d.ellipse([206, my - 46, 306, my + 50], fill=blk)
+        d.ellipse([226, my - 6, 286, my + 38], fill=red)
     elif emotion in ("angry", "determined"):
-        d.arc([88, my - 6, 168, my + 34], start=195, end=345, fill=blk, width=10)
+        d.arc([176, my - 10, 336, my + 66], start=195, end=345, fill=blk, width=18)
     elif emotion in ("sad", "crying"):
-        d.arc([92, my - 2, 164, my + 34], start=195, end=345, fill=blk, width=9)
+        d.arc([184, my - 4, 328, my + 64], start=195, end=345, fill=blk, width=16)
     else:
-        d.arc([94, my - 14, 162, my + 18], start=15, end=165, fill=blk, width=9)
+        d.arc([188, my - 24, 324, my + 34], start=15, end=165, fill=blk, width=16)
 
+    im.save(out_path)
+
+
+def _draw_sky_png(mood: str, out_path: Path):
+    """Draw a stylized 1024x512 sky gradient with stars/moon or sunset clouds for the 3D sky dome."""
+    W, H = 1024, 512
+    pal = {
+        "night": ((10, 14, 34), (32, 46, 86)),
+        "dawn": ((34, 48, 88), (168, 122, 138)),
+        "sunset": ((86, 46, 108), (242, 138, 82)),
+        "daylight": ((68, 148, 232), (186, 226, 252)),
+    }.get(mood, ((68, 148, 232), (186, 226, 252)))
+    g = Image.linear_gradient("L").resize((W, H))
+    im = Image.composite(Image.new("RGB", (W, H), pal[1]), Image.new("RGB", (W, H), pal[0]), g).convert("RGBA")
+    d = ImageDraw.Draw(im, "RGBA")
+    if mood in ("night", "dawn"):
+        for k in range(42):
+            sx, sy = (k * 137 + 29) % W, (k * 73 + 17) % int(H * 0.68)
+            r = 2 + (k % 3)
+            d.ellipse([sx - r, sy - r, sx + r, sy + r], fill=(242, 248, 255, 210 if mood == "night" else 120))
+    for k in range(5):
+        cx, cy = 120 + k * 210, 110 + (k % 2) * 55
+        col = (255, 195, 155, 70) if mood in ("sunset", "dawn") else ((190, 210, 245, 45) if mood == "night" else (255, 255, 255, 115))
+        d.ellipse([cx - 95, cy - 26, cx + 95, cy + 26], fill=col)
+        d.ellipse([cx - 50, cy - 42, cx + 55, cy + 16], fill=col)
+    im.save(out_path)
+
+
+def _draw_note_png(text: str, out_path: Path):
+    """Draw a legible handwritten-paper note texture for 3D notes and close-up reveals."""
+    W, H = 512, 384
+    im = Image.new("RGBA", (W, H), (222, 208, 182, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([12, 12, W - 13, H - 13], outline=(165, 146, 118, 255), width=6)
+    for y in range(64, H - 30, 56):
+        d.line([(28, y), (W - 28, y)], fill=(196, 182, 158, 200), width=2)
+    f = None
+    for fp in _FONTS:
+        if os.path.exists(fp):
+            f = ImageFont.truetype(fp, 36)
+            break
+    if f is None:
+        f = ImageFont.load_default()
+    words = (text or "KEEP GOING").upper().split()
+    lines, cur = [], ""
+    for w in words:
+        cand = (cur + " " + w).strip()
+        if len(cand) > 18 and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = cand
+    if cur:
+        lines.append(cur)
+    y0 = max(44, (H - len(lines) * 52) // 2)
+    for idx, ln in enumerate(lines[:5]):
+        d.text((W / 2, y0 + idx * 52), ln, font=f, fill=(38, 36, 40, 255), anchor="mm")
+    im.save(out_path)
+
+
+def _draw_scope_png(W: int, H: int, out_path: Path):
+    """Draw a dark periscope/binocular circle vignette PNG for FFmpeg overlay."""
+    im = Image.new("RGBA", (W, H), (6, 8, 12, 255))
+    d = ImageDraw.Draw(im)
+    r = int(min(W, H) * 0.41)
+    cx, cy = W // 2, H // 2
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(0, 0, 0, 0), outline=(45, 55, 68, 255), width=14)
+    d.line([(cx - r, cy), (cx - int(r * 0.28), cy)], fill=(160, 210, 230, 140), width=3)
+    d.line([(cx + int(r * 0.28), cy), (cx + r, cy)], fill=(160, 210, 230, 140), width=3)
+    d.line([(cx, cy - r), (cx, cy - int(r * 0.28))], fill=(160, 210, 230, 140), width=3)
+    d.line([(cx, cy + int(r * 0.28)), (cx, cy + r)], fill=(160, 210, 230, 140), width=3)
     im.save(out_path)
 
 
@@ -203,9 +282,32 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         ftex = {}
         for emo in sorted(used_emos.get(cid, {"neutral"})):
             fp = faces_dir / f"{cid}_{emo}.png"
-            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp)
+            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp, mouth_open=False)
             ftex[emo] = str(fp)
+            fp_talk = faces_dir / f"{cid}_{emo}_talk.png"
+            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp_talk, mouth_open=True)
+            ftex[f"{emo}_talk"] = str(fp_talk)
+        fp_blk = faces_dir / f"{cid}_blink.png"
+        _draw_face_png(cinfo.get("skin", "#ffcc99"), "neutral", fp_blk, blink=True)
+        ftex["blink"] = str(fp_blk)
         cast_spec[cid] = dict(cinfo, face_textures=ftex)
+
+    sky_dir = work / "_skies"
+    sky_dir.mkdir(parents=True, exist_ok=True)
+    sky_textures = {}
+    for mname in ("daylight", "dawn", "sunset", "night"):
+        sp = sky_dir / f"sky_{mname}.png"
+        _draw_sky_png(mname, sp)
+        sky_textures[mname] = str(sp)
+
+    note_textures = {}
+    for i, s in enumerate(scenes):
+        st3 = s.get("story_3d") or {}
+        ntxt = (st3.get("note_text") or s.get("note_text") or "").strip()
+        if ntxt or st3.get("overlay") == "note":
+            np_img = badges_dir / f"note_{i}.png"
+            _draw_note_png(ntxt or "READ THIS", np_img)
+            note_textures[str(i)] = str(np_img)
 
     badge_textures = {}
     for btxt in sorted(used_badges):
@@ -215,14 +317,15 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         badge_textures[btxt] = str(bp)
 
     W, H = fmt["width"], fmt["height"]
-    # Render at 720p in Blender for speed, then Lanczos upscale to target (W, H) in FFmpeg
-    target_short_side = 720
+    # Render at 540p in Blender for ~58% less CPU load, then Lanczos upscale cleanly to 1080p in FFmpeg
+    target_short_side = 540
     scale_k = min(1.0, target_short_side / min(W, H))
     rx = max(360, int(round(W * scale_k)) // 2 * 2)
     ry = max(360, int(round(H * scale_k)) // 2 * 2)
 
     scenes_spec = []
     scene_cuts = {}
+    scene_overlays = {}
     for i, (s, dur) in enumerate(zip(scenes, durations)):
         st3 = s.get("story_3d")
         if not st3:
@@ -230,14 +333,25 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         fdir = work / f"b3d_{i}"
         fdir.mkdir(parents=True, exist_ok=True)
         n_frames = max(1, int(math.ceil(dur * RENDER_FPS)))
-        shots_timed = _shot_frames(st3.get("shots") or [], s.get("_words") or [], dur, RENDER_FPS)
+        wtim = s.get("_words") or []
+        shots_timed = _shot_frames(st3.get("shots") or [], wtim, dur, RENDER_FPS)
         scene_cuts[i] = [((sh["start_f"] - 1) / RENDER_FPS, "tick") for sh in shots_timed[1:]]
+        talk_frames = sorted({
+            max(1, min(n_frames, 1 + int(round(wt * RENDER_FPS)) + k))
+            for wt, wd, _ in wtim
+            for k in range(max(1, int(round(wd * RENDER_FPS))))
+        })
+        ov_type = str(st3.get("overlay") or "")
+        scene_overlays[i] = (ov_type, str(st3.get("note_text") or s.get("note_text") or ""))
         scenes_spec.append({
             "idx": i,
             "frames": n_frames,
             "out_dir": str(fdir),
             "env": st3.get("env") or "suburban_street",
             "mood": st3.get("mood") or "daylight",
+            "crowd": st3.get("crowd") or "none",
+            "note_key": str(i) if str(i) in note_textures else "",
+            "talk_frames": talk_frames,
             "props": st3.get("props") or [],
             "shots": shots_timed,
         })
@@ -246,7 +360,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         return {}
 
     engine = getattr(config, "BLENDER_ENGINE", "WORKBENCH")
-    use_2d_bg = bool(getattr(config, "STORY_2D_BG", True))
+    use_2d_bg = bool(getattr(config, "STORY_2D_BG", False))
     spec = {
         "fps": RENDER_FPS,
         "res": [rx, ry],
@@ -254,6 +368,9 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         "samples": int(getattr(config, "BLENDER_SAMPLES", 6)),
         "transparent_bg": use_2d_bg,
         "cast": cast_spec,
+        "assets_dir": str(HERE / "assets_glb"),
+        "sky_textures": sky_textures,
+        "note_textures": note_textures,
         "badge_textures": badge_textures,
         "scenes": scenes_spec,
     }
@@ -288,17 +405,19 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         return {}
 
     out_map = {}
+    scope_png = work / "_scope_mask.png"
     for sc, dur in zip(scenes_spec, [durations[x["idx"]] for x in scenes_spec]):
         idx = sc["idx"]
         fdir = Path(sc["out_dir"])
         out_mp4 = work / f"b3d_scene_{idx}.mp4"
+        ov_type, ov_note = scene_overlays.get(idx, ("", ""))
         bg_mp4 = None
         if use_2d_bg:
             try:
                 bg_mp4 = work / f"bg2d_{idx}.mp4"
                 animations.render_env_bg(sc["env"], sc["mood"], sc["shots"], dur, bg_mp4, W, H, fps, render_fps=RENDER_FPS)
             except Exception as e:  # noqa: BLE001
-                print(f"[blender:2dbg] scene {idx} background failed ({str(e)[:120]}) - using raw 3D alpha output")
+                print(f"[blender:2dbg] scene {idx} background failed ({str(e)[:120]})")
                 bg_mp4 = None
         if bg_mp4 and bg_mp4.exists():
             cmd = [
@@ -307,6 +426,25 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
                 "-framerate", str(RENDER_FPS), "-i", str(fdir / "f_%04d.png"),
                 "-filter_complex", f"[1:v]scale={W}:{H}:flags=lanczos,fps={fps},format=rgba[fg];[0:v][fg]overlay=0:0:eof_action=pass:format=auto,format=yuv420p[o]",
                 "-map", "[o]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                "-r", str(fps), str(out_mp4),
+            ]
+        elif ov_type == "scope":
+            if not scope_png.exists():
+                _draw_scope_png(W, H, scope_png)
+            cmd = [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-framerate", str(RENDER_FPS), "-i", str(fdir / "f_%04d.png"),
+                "-loop", "1", "-framerate", str(fps), "-i", str(scope_png),
+                "-filter_complex", f"[0:v]scale={W}:{H}:flags=lanczos,fps={fps}[v];[v][1:v]overlay=0:0:shortest=1:format=auto,format=yuv420p[o]",
+                "-map", "[o]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                "-r", str(fps), str(out_mp4),
+            ]
+        elif ov_type == "mist":
+            cmd = [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-framerate", str(RENDER_FPS), "-i", str(fdir / "f_%04d.png"),
+                "-vf", f"scale={W}:{H}:flags=lanczos,fps={fps},colorbalance=gm=0.14:gs=0.10,format=yuv420p",
+                "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                 "-r", str(fps), str(out_mp4),
             ]
         else:

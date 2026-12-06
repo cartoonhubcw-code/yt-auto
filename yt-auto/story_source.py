@@ -31,26 +31,30 @@ def build_story_source(
 
     if is_pure_story:
         mode_instruction = (
-            "MODE: PURE IMAGINARY STORY (100% creative fiction inspired by the topic).\n"
-            "- Design a complete, gripping 10-beat story arc with a STRONG opening hook and a COMPLETE, memorable ending:\n"
-            "  * Beat 1 (HOOK): Drop straight into an unusual rule, countdown, mystery, or danger (zero slow intro).\n"
-            "  * Beats 2-3 (SETUP): Show the hero's normal life, goal, or flaw under that rule.\n"
-            "  * Beats 4-6 (ESCALATION): Stakes rise fast; a mistake or obstacle makes things worse.\n"
-            "  * Beats 7-8 (CRISIS): Peak panic/danger where everything seems lost (counter near 0, trap closing, etc.).\n"
-            "  * Beat 9 (TWIST): Clever realization or unexpected reversal that flips the situation.\n"
-            "  * Beat 10 (PAYOFF + ENDING): Satisfying resolution & emotional/funny final twist that ties back to Beat 1.\n"
-            "- Every beat MUST specify the location (`env`), physical 3D action (`walk|run|jump|sit|fall|wave|point|handstand|stone_freeze|idle_talk`), "
-            "and strong facial emotion (`happy|shocked|angry|sad|crying|determined`)."
+            "MODE: FIRST-PERSON CINEMATIC 3D STORY (immersive emotional narrative, NOT generic clickbait).\n"
+            "- Write from the hero's FIRST-PERSON perspective ('In this world...', 'And me...', 'That night...').\n"
+            "- NEVER use cliché internet horror tropes ('Never answer...', 'lag spike', 'ban screen', 'password alert').\n"
+            "- Design a tightly connected 12-beat emotional adventure with real cause-and-effect:\n"
+            "  * Beats 1-2 (WORLD HOOK + SCALE): Drop into a vivid rule of this world + sweeping visual scale (a quiet ritual, mystery, or curfew).\n"
+            "  * Beats 3-4 (HAVEN + CHEKHOV'S SKILL): Show daily life with someone close (parent/grandparent/friend) AND establish one concrete physical skill/object that solves the climax later.\n"
+            "  * Beat 5 (VISUAL CLUE): Discover an unmistakable visual sign of someone missing (an orange jacket, emblem, or signal seen from afar).\n"
+            "  * Beats 6-8 (STEALTH JOURNEY + CLOSE CALL): Step outside into danger; weave continuously through obstacles/crowds with one breathless close call.\n"
+            "  * Beat 9 (THE TRUTH): Discover what is REALLY happening (reversing what everyone feared — not monsters attacking, someone trying to help/reach something).\n"
+            "  * Beat 10 (PHYSICAL CLIMAX): Use the skill from Beat 3 under real physical pressure (climbing, sneaking, reaching the top).\n"
+            "  * Beat 11 (TACTILE PAYOFF + NOTE): Read a short handwritten/carved message + pull the lever/flip the switch.\n"
+            "  * Beat 12 (REUNION + CALLBACK LOOP): Emotional reunion + the dangerous place transforms into hope, echoing Beat 1.\n"
+            "- Keep locations continuous (2-4 main settings: indoor_room, suburban_street, park_hill, temple_courtyard, schoolyard, arena, tech_lab) and specify `crowd` density (`none|few|horde`).\n"
+            "- Actions: walk|run|jump|sit|fall|wave|point|handstand|stone_freeze|idle_talk|climb|sneak|look_scope|pull_lever|hold_note|cheer."
         )
     else:
         mode_instruction = (
             f"MODE: 3D REACTION SKIT FOR '{cat.upper()}' (facts remain real; wrap them in a lively 3D character scenario).\n"
             "- Keep all real-world facts faithful to the reference material; NEVER invent fake dates, numbers, or statistics.\n"
             "- Open with a hook question/misconception, escalate curiosity through each fact, end with a clear takeaway.\n"
-            "- Include `env`, physical 3D `action`, and `emotion` on every beat so characters react vividly."
+            "- Include `env`, `crowd` (`none|few|horde`), physical 3D `action`, and `emotion` on every beat."
         )
 
-    prompt = f"""You are a creative story architect for fast-paced 3D animated Shorts and videos.
+    prompt = f"""You are a cinematic story architect for immersive 3D animated Shorts and videos.
 Niche: {niche_name}
 Main topic: {main_t}
 Sub-topic: {sub_t or '(none)'}
@@ -65,21 +69,24 @@ Background context (inspiration only): {material_text[:1200] if material_text el
 
 Return ONLY JSON:
 {{
-  "premise": "1-2 sentence hook premise with clear stakes",
-  "setting": "main 3D world look (suburban_street, park_hill, indoor_room, temple_courtyard, schoolyard, arena, tech_lab)",
+  "premise": "1-2 sentence world rule and personal emotional stake",
+  "setting": "primary 3D setting (suburban_street, park_hill, indoor_room, temple_courtyard, schoolyard, arena, tech_lab)",
+  "chekhov_skill": "specific physical skill or keepsake planted early that saves the day later",
   "characters": [
-    {{"id": "hero", "role": "short role & personality", "goal": "what they want or fear"}},
-    {{"id": "friend", "role": "companion/witness/rival", "goal": "how they react"}}
+    {{"id": "hero", "role": "first-person narrator ('I'), clear visual outfit detail", "goal": "who/what they are trying to save or uncover"}},
+    {{"id": "companion", "role": "elder, sibling, or missing loved one with a bright visual identifier (e.g. orange jacket)", "goal": "emotional anchor"}}
   ],
   "reaction_beats": [
-    {{"beat": "hook|setup|escalation|crisis|twist|payoff",
+    {{"beat": "hook|world_scale|haven_skill|clue|journey|close_call|truth|climax|payoff|reunion_loop",
       "env": "suburban_street|park_hill|indoor_room|temple_courtyard|schoolyard|arena|tech_lab",
-      "what_happens": "concrete visual event in 1 sentence",
-      "action": "walk|run|jump|sit|fall|wave|point|handstand|stone_freeze|idle_talk",
+      "crowd": "none|few|horde",
+      "what_happens": "concrete visual event in 1 clear sentence",
+      "action": "walk|run|jump|sit|fall|wave|point|handstand|stone_freeze|idle_talk|climb|sneak|look_scope|pull_lever|hold_note|cheer",
       "emotion": "happy|shocked|angry|sad|crying|determined|neutral",
-      "prop_or_counter": "optional visual prop or counter state (e.g. 'counter: 300 -> 0' or 'stroller rolling')"}}
+      "overlay": "optional '' | 'scope' | 'note:short handwritten message'",
+      "speaker": "narrator|radio|npc"}}
   ],
-  "twist_payoff": "the surprising turn and complete closing beat"
+  "twist_payoff": "the emotional reversal, reunion, and transformed closing beat"
 }}"""
 
     try:
@@ -93,21 +100,26 @@ Return ONLY JSON:
         print(f"[story_source] fallback ({str(e)[:120]})")
         return {
             "is_pure_story": is_pure_story,
-            "premise": f"A ticking rule in {topic_label} puts the hero in a sudden race against time.",
+            "premise": f"Every night in {topic_label}, everyone marches toward the silent tower while my family stays locked inside.",
             "setting": "suburban_street",
+            "chekhov_skill": "climbing heights nobody else can reach",
             "characters": [
-                {"id": "hero", "role": f"determined hero in {topic_label}", "goal": "survive the challenge"},
-                {"id": "friend", "role": "worried companion", "goal": "warn the hero"},
+                {"id": "hero", "role": "young climber in a bright blue jacket", "goal": "find the missing parent"},
+                {"id": "companion", "role": "missing parent in a bright orange coat", "goal": "leave the path open"},
             ],
             "reaction_beats": [
-                {"beat": "hook", "env": "suburban_street", "what_happens": f"A strange rule suddenly traps everyone in {topic_label}.", "action": "point", "emotion": "shocked", "prop_or_counter": "counter: 100"},
-                {"beat": "setup", "env": "suburban_street", "what_happens": "The hero carelessly wastes their chances while others watch.", "action": "run", "emotion": "happy", "prop_or_counter": "counter: 50"},
-                {"beat": "escalation", "env": "park_hill", "what_happens": "A sudden danger rushes down the hill and panic breaks out.", "action": "run", "emotion": "determined", "prop_or_counter": "counter: 10"},
-                {"beat": "crisis", "env": "park_hill", "what_happens": "The hero hits zero and freezes right before reaching safety.", "action": "fall", "emotion": "crying", "prop_or_counter": "counter: 0"},
-                {"beat": "twist", "env": "park_hill", "what_happens": "The hero discovers a clever loophole and flips the situation.", "action": "handstand", "emotion": "determined", "prop_or_counter": "counter: 0"},
-                {"beat": "payoff", "env": "suburban_street", "what_happens": "Everyone copies the hero's clever trick and cheers together.", "action": "wave", "emotion": "happy", "prop_or_counter": "WIN"},
+                {"beat": "hook", "env": "suburban_street", "crowd": "horde", "what_happens": f"In this world around {topic_label}, everyone marches in silence at midnight.", "action": "walk", "emotion": "neutral", "overlay": "", "speaker": "narrator"},
+                {"beat": "world_scale", "env": "suburban_street", "crowd": "horde", "what_happens": "Crowds move down the empty avenue toward the distant signal tower.", "action": "point", "emotion": "shocked", "overlay": "", "speaker": "narrator"},
+                {"beat": "haven_skill", "env": "indoor_room", "crowd": "few", "what_happens": "Inside our safe shelter, I practice climbing beams above everyone else.", "action": "climb", "emotion": "determined", "overlay": "", "speaker": "narrator"},
+                {"beat": "clue", "env": "indoor_room", "crowd": "none", "what_happens": "Looking through the scope, I spot a familiar bright orange coat in the crowd.", "action": "look_scope", "emotion": "shocked", "overlay": "scope", "speaker": "narrator"},
+                {"beat": "journey", "env": "suburban_street", "crowd": "horde", "what_happens": "I slip outside and walk quietly right inside the moving line.", "action": "sneak", "emotion": "determined", "overlay": "", "speaker": "narrator"},
+                {"beat": "close_call", "env": "suburban_street", "crowd": "horde", "what_happens": "A shadow turns beside me and I freeze, holding my breath until it looks away.", "action": "stone_freeze", "emotion": "shocked", "overlay": "", "speaker": "narrator"},
+                {"beat": "truth", "env": "tech_lab", "crowd": "horde", "what_happens": "A cracked speaker overhead repeats: climb to the top to release the cure.", "action": "point", "emotion": "crying", "overlay": "", "speaker": "radio"},
+                {"beat": "climax", "env": "tech_lab", "crowd": "few", "what_happens": "Hands grab for me as I climb higher into the wind above the rooftops.", "action": "climb", "emotion": "determined", "overlay": "", "speaker": "narrator"},
+                {"beat": "payoff", "env": "tech_lab", "crowd": "none", "what_happens": "At the top waits a handwritten note and one heavy release lever.", "action": "hold_note", "emotion": "crying", "overlay": "note:IF YOU MADE IT HERE, FINISH WHAT I STARTED.", "speaker": "narrator"},
+                {"beat": "reunion_loop", "env": "park_hill", "crowd": "few", "what_happens": "I pull the lever, the mist clears, and a familiar voice calls out from below.", "action": "pull_lever", "emotion": "happy", "overlay": "", "speaker": "npc"},
             ],
-            "twist_payoff": "Clever thinking turns a total disaster into a viral twist everyone copies.",
+            "twist_payoff": "The tower becomes a bright beacon and we climb it together under clear skies.",
         }
 
 
@@ -115,18 +127,19 @@ def prompt_block(story_pack: dict) -> str:
     if not story_pack:
         return ""
     beats = "\n".join(
-        f"  - [{b.get('beat')}] ({b.get('env', 'suburban_street')}) {b.get('what_happens')} "
-        f"[3D action: {b.get('action')}, emotion: {b.get('emotion')}"
-        + (f", prop/counter: {b['prop_or_counter']}" if b.get("prop_or_counter") else "")
+        f"  - [{b.get('beat')}] ({b.get('env', 'suburban_street')}, crowd={b.get('crowd', 'none')}, speaker={b.get('speaker', 'narrator')}) "
+        f"{b.get('what_happens')} [3D action: {b.get('action')}, emotion: {b.get('emotion')}"
+        + (f", overlay: {b['overlay']}" if b.get("overlay") else "")
         + "]"
-        for b in (story_pack.get("reaction_beats") or [])[:10]
+        for b in (story_pack.get("reaction_beats") or [])[:14]
     )
     chars = "; ".join(f"{c.get('id')}: {c.get('role')}" for c in (story_pack.get("characters") or [])[:4])
-    kind_hdr = "IMAGINARY STORY BLUEPRINT (creative narrative — bring these dramatic beats & 3D reactions to life):" if story_pack.get("is_pure_story") else "3D REACTION SCENARIO (wrap verified facts in these character reactions):"
+    kind_hdr = "IMAGINARY STORY BLUEPRINT (first-person cinematic narrative — keep scenes deeply connected):" if story_pack.get("is_pure_story") else "3D REACTION SCENARIO (wrap verified facts in these character reactions):"
+    skill_line = f"\n- CHEKHOV'S SKILL/CLUE: {story_pack.get('chekhov_skill')}" if story_pack.get("chekhov_skill") else ""
     return (
         f"{kind_hdr}\n"
         f"- PREMISE: {story_pack.get('premise')}\n"
-        f"- SETTING: {story_pack.get('setting')}\n"
+        f"- SETTING: {story_pack.get('setting')}{skill_line}\n"
         f"- CHARACTERS: {chars}\n"
         f"- REACTION BEATS:\n{beats}\n"
         f"- PAYOFF / TWIST: {story_pack.get('twist_payoff')}"

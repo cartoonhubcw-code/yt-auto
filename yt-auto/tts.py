@@ -157,10 +157,16 @@ _FX = ("highpass=f=70,equalizer=f=140:width_type=q:width=1:g=3,equalizer=f=3500:
        "aecho=0.8:0.3:80:0.16,loudnorm=I=-16:TP=-1.5:LRA=9")
 
 
-def _voice_fx(path: str):
+_SPEAKER_FILTERS = {
+    "radio": "highpass=f=450,lowpass=f=3200,acompressor=threshold=-16dB:ratio=4,aecho=0.7:0.4:55:0.25",
+    "npc": "asetrate=24000*0.92,aresample=24000,atempo=1/0.92",
+}
+
+
+def _apply_fx(path: str, af: str):
     tmp = str(path) + ".fx.mp3"
     try:
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", _FX, "-ar", "24000",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af", af, "-ar", "24000",
                         "-ac", "1", "-b:a", "96k", tmp], check=True)
         pathlib.Path(tmp).replace(path)
     except Exception as e:  # noqa: BLE001
@@ -168,9 +174,17 @@ def _voice_fx(path: str):
         pathlib.Path(tmp).unlink(missing_ok=True)
 
 
+def _voice_fx(path: str):
+    _apply_fx(path, _FX)
+
+
 def synth(text: str, out_path: str, dry_run: bool = False, rate: str | None = None,
-          speech: str | None = None, pitch: str | None = None) -> str:
+          speech: str | None = None, pitch: str | None = None, speaker: str = "narrator") -> str:
     out = _synth(text, out_path, dry_run=dry_run, rate=rate, speech=speech, pitch=pitch)
-    if not dry_run and getattr(config, "VOICE_FX", False):
-        _voice_fx(out)
+    if not dry_run:
+        sp = str(speaker or "narrator").strip().lower()
+        if sp in _SPEAKER_FILTERS:
+            _apply_fx(out, _SPEAKER_FILTERS[sp])
+        elif getattr(config, "VOICE_FX", False):
+            _voice_fx(out)
     return out

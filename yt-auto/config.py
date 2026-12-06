@@ -7,26 +7,24 @@ MAKE_SHORT = True                         # a separate 9:16 YouTube Short on its
 # ---- Channel content ----
 NICHE = "how cars, video games, 3D graphics (Blender) and gadgets work"          # what your channel is about
 AUDIENCE = "Indian teens and young adults who love cars, gaming and tech"            # who you are explaining to
-LANGUAGE = "Hinglish"                      # script language ("Hinglish" = Hindi voice + Roman captions, "English" = Kokoro voice)
+LANGUAGE = "English"                      # default storytelling language ("English" | "Hinglish")
 # Long video: ~150 words per minute of narration.  900 words ~ 6 minutes.
 TARGET_WORDS = 900
 SCENES = 12                               # number of scenes in the long video
 
-# Short: a complete mini-explainer/story, 45-60 seconds.  145 words ~ 50 seconds.
-SHORT_WORDS = 145
-SHORT_SCENES = 10
+# Short: complete cinematic mini-story (~75-100s). 225 words across 12 cohesive scenes.
+SHORT_WORDS = 225
+SHORT_SCENES = 12
 
-# ---- Voice (edge-tts, free). List all voices:  edge-tts --list-voices ----
-# Free Hindi voices: "hi-IN-SwaraNeural" (female) and "hi-IN-MadhurNeural" (male). Change this ONE line to switch.
-VOICE = "hi-IN-MadhurNeural"              # Hinglish default male Hindi voice (English backup: "en-US-AvaMultilingualNeural")
-# Main voice for English: Kokoro (free, natural, runs on the GitHub runner CPU). Used only when LANGUAGE = "English".
-TTS_ENGINE = "edge"                       # "edge" (Hinglish) | "kokoro" (English)
-KOKORO_VOICE = "af_heart"                 # other good ones: af_bella, am_michael, af_nicole
+# ---- Voice (100% free: Kokoro local CPU or edge-tts). List edge voices: edge-tts --list-voices ----
+VOICE = "en-US-AndrewMultilingualNeural"  # natural English storyteller (edge-tts fallback / Hinglish when hi-IN)
+# Main voice for English: Kokoro (free, natural, runs on the GitHub runner CPU).
+TTS_ENGINE = "kokoro"                     # "kokoro" (English) | "edge" (Hinglish / fallback)
+KOKORO_VOICE = "am_michael"               # grounded young male storyteller voice (alt: af_heart, am_adam)
 KOKORO_SPEED = 1.0
-# The voice reads Devanagari (real Hindi spelling) far more naturally than Roman letters; captions stay Roman.
-SPEECH_DEVANAGARI = True                 # enabled for Hinglish with a Hindi voice
+SPEECH_DEVANAGARI = False                 # True only when speaking Hinglish with a Hindi edge voice
 VOICE_RATE = "+0%"                        # e.g. "-5%" slower, "+10%" faster
-SHORT_VOICE_RATE = "+8%"                  # Shorts feel better a little faster
+SHORT_VOICE_RATE = "+3%"                  # natural expressive storytelling cadence (not rushed)
 
 # ---- Video ----
 FPS = 30
@@ -38,7 +36,7 @@ BLENDER_BIN = "blender"
 BLENDER_ENGINE = "WORKBENCH"              # WORKBENCH = fast CPU 3D with studio lighting + textures; CYCLES = fallback
 BLENDER_SAMPLES = 6                       # only used if falling back to CYCLES
 BLENDER_TIMEOUT = 1200                    # seconds per Blender batch, then fallback to 2D
-STORY_2D_BG = True                        # composite transparent 3D characters/props over rich animated 2D backgrounds
+STORY_2D_BG = False                       # False = real 3D perspective sets + instanced crowds + UV sky dome (recommended)
 MAX_3D_SCENES = 999                       # allow all scenes in 3D
 MAX_3D_SCENES_SHORT = 999                 # allow all scenes in 3D
 CAPTIONS = True                           # (captions are always burned in, word-by-word highlighted)
@@ -67,10 +65,11 @@ LONG_FORMAT = dict(
     caption_style="Fontname=DejaVu Sans,Fontsize=12,Bold=1,Outline=2,Shadow=0,MarginV=36",
 )
 SHORT_FORMAT = dict(
-    name="short", width=1080, height=1920, orientation="portrait", pad=0.25,
+    name="short", width=1080, height=1920, orientation="portrait", pad=0.32,
     slide_font=96, slide_wrap=14, max_3d=MAX_3D_SCENES_SHORT,
-    transition=0.2, cap_size=92, cap_margin=330, cap_upper=True,
-    words_per_caption=3,                  # 2-4 big words at a time = the "Shorts look"
+    transition=0.2, cap_size=96, cap_margin=340, cap_upper=False,
+    words_per_caption=1,                  # 1 crisp centered word at a time = reference Shorts look
+    caption_outline_only=True,
     # Alignment=2 = bottom-centre. MarginV is in libass units (288 = full height), so 48 puts the
     # caption baseline ~17% above the bottom: below the animation area, above the Shorts title bar.
     caption_style=("Fontname=DejaVu Sans,Fontsize=14,Bold=1,Outline=3,Shadow=0,"
@@ -192,7 +191,7 @@ def apply_ramayana_preset():
 
 
 def apply_general_preset(profile):
-    """Apply niche-neutral settings with unified 3D character animation and Hinglish default across all niches."""
+    """Apply niche-neutral settings with unified 3D character animation and English default across all niches."""
     global VISUAL_STYLE, BLENDER_3D, BROLL, CAPTION_FONT, CAPTION_ACTIVE
     global VOICE_PITCH_OFFSET, VOICE_FX, STYLE_ONLY_RAMAYANA, SHORT_WORDS, SHORT_SCENES, TARGET_WORDS, SCENES
     global LANGUAGE, TTS_ENGINE, VOICE, SPEECH_DEVANAGARI, VOICE_RATE, SHORT_VOICE_RATE
@@ -212,17 +211,8 @@ def apply_general_preset(profile):
     STYLE_ONLY_RAMAYANA = False
 
     lang_ov = os_mod.getenv("LANGUAGE_OVERRIDE", "").strip().lower()
-    use_english = (lang_ov == "english")
-    if use_english:
-        LANGUAGE = "English"
-        TTS_ENGINE = "kokoro"
-        VOICE = "en-US-AvaMultilingualNeural"
-        SPEECH_DEVANAGARI = False
-        VOICE_RATE = "+2%"
-        SHORT_VOICE_RATE = "+8%"
-        VOICE_PITCH_OFFSET = 0
-        VOICE_FX = False
-    else:
+    use_hinglish = (lang_ov == "hinglish")
+    if use_hinglish:
         LANGUAGE = "Hinglish"
         TTS_ENGINE = "edge"
         VOICE = "hi-IN-MadhurNeural"
@@ -231,19 +221,28 @@ def apply_general_preset(profile):
         SHORT_VOICE_RATE = "+4%" if is_myth else "+6%"
         VOICE_PITCH_OFFSET = -2 if is_myth else 0
         VOICE_FX = is_myth
+    else:
+        LANGUAGE = "English"
+        TTS_ENGINE = "kokoro"
+        VOICE = "en-US-AndrewMultilingualNeural"
+        SPEECH_DEVANAGARI = False
+        VOICE_RATE = "+0%"
+        SHORT_VOICE_RATE = "+3%"
+        VOICE_PITCH_OFFSET = -1 if is_myth else 0
+        VOICE_FX = False
 
-    SHORT_WORDS = 150
-    SHORT_SCENES = 10
+    SHORT_WORDS = 225
+    SHORT_SCENES = 12
     TARGET_WORDS = 850
     SCENES = 12
     SHORT_FORMAT.update(
         cap_upper=False,
-        words_per_caption=2 if VISUAL_STYLE == "story_3d" else 3,
+        words_per_caption=1 if VISUAL_STYLE == "story_3d" else 2,
         cap_size=96 if VISUAL_STYLE == "story_3d" else 92,
         caption_outline_only=(VISUAL_STYLE == "story_3d"),
     )
     LONG_FORMAT.update(
-        words_per_caption=3 if VISUAL_STYLE == "story_3d" else 5,
+        words_per_caption=2 if VISUAL_STYLE == "story_3d" else 5,
         caption_outline_only=(VISUAL_STYLE == "story_3d"),
     )
 

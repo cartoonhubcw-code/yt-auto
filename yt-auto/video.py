@@ -490,7 +490,7 @@ def assemble(script, audios, work: Path, fmt: dict):
     seed = zlib.crc32(script["title"].encode("utf-8"))
     if music and config.MUSIC:
         try:
-            mus = music.make_music(total + 1.0, seed, work / "music.wav")
+            mus = music.make_music(total + 1.0, seed, work / "music.wav", story_arc=(use_3d_story or getattr(config, "VISUAL_STYLE", "") == "story_3d"))
         except Exception as e:  # noqa: BLE001
             print(f"[music] skipped: {e}")
     if music and config.SFX:
@@ -501,6 +501,11 @@ def assemble(script, audios, work: Path, fmt: dict):
                     ev.append((acc - T + T / 2 - 0.3, "whoosh" if i % 2 else "whoosh_r"))
                 acc += acts[i] - T
             ev += [(t - 0.02, k) for t, k in cuts_abs]
+            cur_t = 0.0
+            for i, s in enumerate(scenes):
+                if (s.get("story_3d") or {}).get("overlay") == "mist":
+                    ev.append((cur_t + 0.15, "hiss"))
+                cur_t += Ls[i]
             sfx = music.make_sfx(total, ev, work / "sfx.wav")
         except Exception as e:  # noqa: BLE001
             print(f"[sfx] skipped: {e}")

@@ -44,13 +44,13 @@ def _validate_short(d):
 _SPEAK_HINGLISH = """- VOICE (Hinglish): Write the way an energetic Indian storyteller TALKS to a friend — natural Hinglish (everyday conversational Hindi + simple English words like game, hero, timer, twist, level). Short punchy lines (6-13 words), cliffhanger connectors ("Lekin tabhi...", "Par kisi ko nahi pata tha...", "Ab dekho kya hota hai..."), and vivid visual verbs. Never sound like a textbook.
 - "speech": the EXACT SAME sentences as "narration" written for Hindi voice synthesis: Hindi words in Devanagari, English/tech/game terms kept in English letters. Same word count and exact word order as "narration" so word captions stay 100% in sync! Use "," and "।" and "?" and "..." for dramatic pauses. "narration" stays in Roman letters (Hinglish) for on-screen captions."""
 
-_SPEAK_ENGLISH = """- VOICE (English): Write like a fast-paced viral storyteller — vivid, conversational, active verbs, zero filler. Short punchy lines (6-13 words) with strong momentum ("Suddenly...", "That was the mistake...", "Zero left...")."""
+_SPEAK_ENGLISH = """- VOICE (English): Write like a vivid FIRST-PERSON cinematic storyteller ("In this world...", "Every night at midnight...", "And me?...", "Looked closer..."). Short rhythmic sentences with natural storytelling weight, sensory visual details, and human emotion. ZERO generic clickbait warnings ("Never answer...", "Watch till the end") and zero internet tech clichés ("lag spike", "ban alert") unless literally essential."""
 
 
 def _speak_rules():
-    if str(getattr(config, "LANGUAGE", "Hinglish")).lower() == "english":
-        return _SPEAK_ENGLISH
-    return _SPEAK_HINGLISH
+    if str(getattr(config, "LANGUAGE", "English")).lower() == "hinglish":
+        return _SPEAK_HINGLISH
+    return _SPEAK_ENGLISH
 
 
 _SPEAK = _SPEAK_HINGLISH
@@ -174,7 +174,7 @@ def _write_short_script(topic: str, focus=None, extra: str = "", profile=None, m
     if prof.get("is_ramayana"):
         extra_full = "\n".join(x for x in (story_block, discovery_block, extra) if x)
         return llm.generate_json(_fix(ramayana_prompts.short_prompt(topic, _SPEAK, prof.get("key") or focus, extra_full)), validate=_validate_short)
-    prompt = f"""You write scripts for fast-paced 3D animated vertical SHORTS / REELS (45-65 seconds) for a channel about {prof.get('niche') or config.NICHE}, for {config.AUDIENCE}.
+    prompt = f"""You write scripts for immersive 3D animated vertical SHORTS / REELS (75-100 seconds) for a channel about {prof.get('niche') or config.NICHE}, for {config.AUDIENCE}.
 Topic: "{topic}"
 Language: {config.LANGUAGE}
 
@@ -188,18 +188,22 @@ Language: {config.LANGUAGE}
 
 {extra}
 
-A Short/Reel is NOT a trailer. The viewer must experience a complete mini-story with a gripping start, rising tension, and a satisfying ending.
+A Short/Reel must feel like a complete miniature animated film — vivid world-building, rising emotional stakes, a real twist, and a resonant payoff.
 Rules:
-- About {config.SHORT_WORDS} words of narration in total, split into exactly {config.SHORT_SCENES} scenes (12-18 words per scene, 1 vivid visual action per scene).
-- MANDATORY SCENE-BY-SCENE ARC:
-  * Scene 0 (HOOK - max 12 words): Start MID-ACTION or with an irresistible rule/danger/secret (e.g., "Is sheher mein sirf 100 kadam chalne ki azaadi hai..."). NO "Hi/Namaste/Dosto".
-  * Scenes 1-2 (SETUP): Show who the hero is and the mistake/flaw that creates trouble.
-  * Scenes 3-6 (ESCALATION -> CRISIS): Things go wrong fast — countdown drops, obstacle hits, peak panic/emotion!
-  * Scenes 7-8 (TWIST / TURN): Surprising realization or bold move that flips everything.
-  * Scene {config.SHORT_SCENES - 1} (PROPER ENDING + LOOP): Clear, memorable resolution + closing punchline that connects right back to Scene 0!
+- About {config.SHORT_WORDS} words of narration in total, split into {config.SHORT_SCENES} cohesive scenes (15-24 words per scene).
+- FIRST-PERSON STORYTELLING ARC:
+  * Scene 0 (WORLD HOOK): Drop straight into the strange rule or mystery of this world in first person ("In this world..."). NO "Hi/Welcome" and NO "Never do X" clickbait.
+  * Scenes 1-3 (HAVEN + CHEKHOV'S SKILL): Establish daily life, someone dear who went missing or needs saving, and one concrete physical skill/object planted early.
+  * Scenes 4-5 (CLUE + DECISION): Spot an unmistakable visual clue (seen from afar / through scope) and step out into danger.
+  * Scenes 6-8 (CONTINUOUS JOURNEY + CLOSE CALL): Unbroken sequence weaving through obstacles/crowds with one breathless close call, leading to a surprising truth about what is really happening.
+  * Scenes 9-10 (PHYSICAL CLIMAX + NOTE/SWITCH): Use the early skill under intense physical pressure; find a short handwritten note/switch and activate it.
+  * Scene {config.SHORT_SCENES - 1} (REUNION + CALLBACK LOOP): Emotional reunion + final transformed image of the opening world!
+- Optional scene voice/overlay tags (use sparingly only where dramatic):
+  * "speaker": "narrator" (default), "radio" (overhead loudspeaker/static voice), or "npc" (another character's short spoken quote like "Kiddo?").
+  * "note_text": short readable message (max 10 words) ONLY on the note/sign reveal beat; otherwise "".
 - ABSOLUTELY NO "watch the full video", "link in description", "part 2", "check the channel" or any pointer to other content.
-- TOPIC ANCHOR: The title, hook, and scenes MUST stay centered on "{topic}" — never drift into generic trivia about the parent platform/category.
-- ORIGINALITY: NEVER copy another creator's lines or structure verbatim; use only general pacing/hook patterns with fresh narration.
+- TOPIC ANCHOR: Stay centered on "{topic}" with fresh, cohesive storytelling.
+- ORIGINALITY: NEVER copy another creator's lines or structure verbatim.
 {_speak_rules()}
 - No stage directions, no emojis, no markdown.
 - "visual_keyword": 1-3 English words.
@@ -212,7 +216,7 @@ Return ONLY JSON in this shape:
   "description": "1-2 sentence description",
   "tags": ["tag1", "tag2", "tag3"],
   "scenes": [
-    {{"narration": "...", "speech": "...", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "kinetic", "words": ["..", "..", ".."]}}}}
+    {{"narration": "...", "speech": "...", "speaker": "narrator", "note_text": "", "visual_keyword": "...", "on_screen_text": "...", "visual": {{"type": "kinetic", "words": ["..", "..", ".."]}}}}
   ]
 }}"""
     prompt = _fix(prompt)
