@@ -95,7 +95,7 @@ def instagram_posts(tags):
                 if cap:
                     out.append((int(m.get("like_count") or 0) + 3 * int(m.get("comments_count") or 0), tag, cap))
         except Exception as e:  # noqa: BLE001
-            print(f"[viral] instagram #{tag}: {str(e)[:140]}")
+            print(f"[viral] instagram #{tag}: {str(e).replace(tok, '***')[:140]}")
     out.sort(reverse=True)
     return out[:25]
 

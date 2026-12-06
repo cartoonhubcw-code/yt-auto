@@ -444,7 +444,9 @@ def assemble(script, audios, work: Path, fmt: dict):
     _STATE["n3d"] = 0
     scenes = script["scenes"]
     n = len(scenes)
-    T = float(fmt.get("transition", 0.3)) if config.TRANSITIONS else 0.0
+    use_3d_story = getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" and blender_render.available()
+    # Hard cuts (T=0) in story_3d mode keep 3D shot boundaries, audio, and captions in exact millisecond sync
+    T = 0.0 if use_3d_story else (float(fmt.get("transition", 0.3)) if config.TRANSITIONS else 0.0)
     used_ids, segs, credits, Ls, acts = set(), [], [], [], []
     scene_words, cuts_abs, cursor = [], [], 0.0
 
@@ -458,7 +460,7 @@ def assemble(script, audios, work: Path, fmt: dict):
         scene["_words"] = _scene_words(audio, scene["narration"], adur)
 
     pre_3d = {}
-    if getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" and blender_render.available():
+    if use_3d_story:
         try:
             pre_3d = blender_render.render_all_story_scenes(script, durs_total, work, fmt, FPS)
         except Exception as e:  # noqa: BLE001
@@ -504,7 +506,10 @@ def assemble(script, audios, work: Path, fmt: dict):
             print(f"[sfx] skipped: {e}")
 
     try:
-        _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "xfade")
+        if pre_3d and T == 0.0:
+            _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "concat")
+        else:
+            _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "xfade")
     except RuntimeError as e:
         print(f"[edit] transitions failed, plain cuts instead: {str(e)[:600]}")
         _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "concat")

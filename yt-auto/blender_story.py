@@ -14,12 +14,14 @@ import sys
 import bpy
 from mathutils import Vector
 
-spec = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
+with open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8") as _sf:
+    spec = json.load(_sf)
 FPS = int(spec.get("fps", 24))
 RX, RY = int(spec["res"][0]), int(spec["res"][1])
 PORT = RY > RX
 REQ_ENGINE = str(spec.get("engine", "WORKBENCH")).upper()
 SAMPLES = int(spec.get("samples", 6))
+TRANSPARENT_BG = bool(spec.get("transparent_bg", False))
 
 
 def lin(v):
@@ -48,6 +50,8 @@ scene.render.resolution_y = RY
 scene.render.resolution_percentage = 100
 scene.render.fps = FPS
 scene.render.image_settings.file_format = "PNG"
+scene.render.film_transparent = TRANSPARENT_BG
+scene.render.image_settings.color_mode = "RGBA" if TRANSPARENT_BG else "RGB"
 
 
 # ---------------------------------------------------------------- materials & textures
@@ -274,7 +278,7 @@ class CharacterRig:
         for o in self.all_objs:
             o.hide_render = not vis
 
-    def apply_pose(self, frame, pos, yaw_deg, pose, emotion, badge_txt, phase):
+    def apply_pose(self, frame, pos, yaw_deg, pose, emotion, badge_txt, phase, t_sec=0.0):
         sc = self.sc
         self.root.location = (pos[0], pos[1], 0.0)
         self.root.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
@@ -302,10 +306,10 @@ class CharacterRig:
         h_rot = (0.0, 0.0, 0.0)
 
         if pose in ("walk", "run"):
-            spd = 4.0 if pose == "run" else 2.2
+            hz = 2.6 if pose == "run" else 1.4
             amp = 0.85 if pose == "run" else 0.50
-            sw = math.sin(phase * math.pi * 2 * spd) * amp
-            bz += abs(math.cos(phase * math.pi * 2 * spd)) * (0.14 if pose == "run" else 0.05) * sc
+            sw = math.sin(t_sec * math.pi * 2 * hz) * amp
+            bz += abs(math.cos(t_sec * math.pi * 2 * hz)) * (0.14 if pose == "run" else 0.05) * sc
             bx_rot = 0.18 if pose == "run" else 0.05
             aL = (sw, 0, 0); aR = (-sw, 0, 0)
             lL = (-sw, 0, 0); lR = (sw, 0, 0)
@@ -327,23 +331,23 @@ class CharacterRig:
             aL = (math.radians(-70 * t), 0, 0); aR = (math.radians(-70 * t), 0, 0)
         elif pose == "handstand":
             bx_rot = math.radians(180)
-            sw = math.sin(phase * math.pi * 4) * 0.35
-            bz = 1.45 * sc + abs(math.cos(phase * math.pi * 4)) * 0.06 * sc
+            sw = math.sin(t_sec * math.pi * 3.0) * 0.35
+            bz = 1.45 * sc + abs(math.cos(t_sec * math.pi * 3.0)) * 0.06 * sc
             aL = (math.radians(-170) + sw, 0, 0)
             aR = (math.radians(-170) - sw, 0, 0)
         elif pose == "wave":
-            wv = math.sin(phase * math.pi * 6) * 0.45
+            wv = math.sin(t_sec * math.pi * 4.5) * 0.45
             aR = (math.radians(-145), 0, math.radians(25) + wv)
-            h_rot = (0, math.radians(6 * math.sin(phase * math.pi * 4)), 0)
+            h_rot = (0, math.radians(6 * math.sin(t_sec * math.pi * 3.0)), 0)
         elif pose == "point":
             aR = (math.radians(-85), 0, math.radians(8))
             h_rot = (math.radians(-6), 0, 0)
         elif pose == "idle_talk":
-            bob = math.sin(phase * math.pi * 4) * 0.03 * sc
+            bob = math.sin(t_sec * math.pi * 2.5) * 0.03 * sc
             bz += bob
-            aL = (math.radians(-12 + 10 * math.sin(phase * math.pi * 4)), 0, 0)
-            aR = (math.radians(-18 - 12 * math.sin(phase * math.pi * 4)), 0, 0)
-            h_rot = (math.radians(4 * math.sin(phase * math.pi * 3)), 0, 0)
+            aL = (math.radians(-12 + 10 * math.sin(t_sec * math.pi * 2.5)), 0, 0)
+            aR = (math.radians(-18 - 12 * math.sin(t_sec * math.pi * 2.5)), 0, 0)
+            h_rot = (math.radians(4 * math.sin(t_sec * math.pi * 2.0)), 0, 0)
 
         self.body.location = (0, 0, bz)
         self.body.rotation_euler = (bx_rot, 0, 0)
@@ -367,7 +371,10 @@ _PROP_OBJS = []
 def clear_props():
     global _PROP_OBJS
     for o in _PROP_OBJS:
+        me = o.data if o.type == "MESH" else None
         bpy.data.objects.remove(o, do_unlink=True)
+        if me and me.users == 0:
+            bpy.data.meshes.remove(me)
     _PROP_OBJS = []
 
 
@@ -431,7 +438,7 @@ def build_env(name):
         add_box("shrine_top", (0, 7.5, 3.4), (3.4, 2.2, 1.1), m_gold, parent=root, bevel=0.06)
         for px in (-3.6, 3.6):
             add_cyl("pil", (px, 4.5, 1.6), 0.32, 3.2, m_pillar, parent=root)
-    elif name in ("arena", "tech_lab"):
+    elif name == "tech_lab":
         m_dark = make_mat("lab_floor", rgba((24, 30, 44)), rough=0.45, metal=0.2)
         m_cyan = make_mat("lab_glow", rgba((55, 200, 240)), rough=0.2, emit=0.8)
         add_box("floor", (0, 2, -0.25), (36, 36, 0.5), m_dark, parent=root, bevel=0)
@@ -440,6 +447,23 @@ def build_env(name):
         add_box("stage", (0, 6.5, 0.35), (6.5, 3.0, 0.7), m_dark, parent=root, bevel=0.04)
         add_box("pillarL", (-4.2, 6.0, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
         add_box("pillarR", (4.2, 6.0, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
+    elif name == "arena":
+        m_court = make_mat("arena_floor", rgba((44, 54, 80)), rough=0.6)
+        m_gold = make_mat("arena_gold", rgba((248, 200, 62)), rough=0.35, emit=0.3)
+        m_tier = make_mat("arena_tier", rgba((62, 72, 102)), rough=0.8)
+        add_box("floor", (0, 2, -0.25), (38, 38, 0.5), m_court, parent=root, bevel=0)
+        add_box("ring", (0, 2.5, 0.02), (9.0, 6.0, 0.04), m_gold, parent=root, bevel=0)
+        add_box("stands", (0, 9.5, 1.8), (22, 4.0, 3.6), m_tier, parent=root, bevel=0.05)
+    elif name == "schoolyard":
+        m_yard = make_mat("yard_pave", rgba((176, 172, 164)), rough=0.88)
+        m_brick = make_mat("school_brick", rgba((184, 86, 68)), rough=0.8)
+        m_roof = make_mat("school_roof", rgba((60, 72, 92)), rough=0.7)
+        add_box("yard", (0, 2, -0.25), (42, 42, 0.5), m_yard, parent=root, bevel=0)
+        add_box("building", (0, 9.0, 2.2), (14, 4.0, 4.4), m_brick, parent=root, bevel=0.05)
+        add_box("clocktower", (0, 8.6, 5.2), (2.8, 2.6, 2.2), m_brick, parent=root, bevel=0.04)
+        add_box("spire", (0, 8.6, 6.6), (3.2, 3.0, 0.7), m_roof, parent=root, bevel=0.04)
+        _make_tree(root, (-6.8, 5.5, 0), 1.2)
+        _make_tree(root, (6.8, 5.5, 0), 1.2)
     else:  # suburban_street / schoolyard
         m_road = make_mat("road", rgba((72, 76, 84)), rough=0.9)
         m_line = make_mat("road_line", rgba((240, 200, 60)), rough=0.6)
@@ -467,32 +491,41 @@ def show_env(active_name):
             o.hide_render = not vis
 
 
-def spawn_props(props_list):
+def spawn_props(props_list, n_frames=1):
     clear_props()
     for idx, pr in enumerate(props_list or []):
         kind = str(pr.get("kind") or "crate").lower()
         pos = pr.get("pos") or [1.5, 1.5]
+        pto = pr.get("to") or pos
         x, y = float(pos[0]), float(pos[1])
+        tx, ty = float(pto[0]), float(pto[1])
+        piv = add_empty(f"prop_piv_{idx}", (x, y, 0.0))
+        _PROP_OBJS.append(piv)
         if kind in ("cart", "wheelbarrow", "stroller"):
             m_cart = make_mat("prop_cart", rgba((215, 92, 42)), rough=0.55)
             m_wheel = make_mat("prop_wheel", rgba((40, 42, 46)), rough=0.8)
-            o = add_box(f"prop_{idx}", (x, y, 0.55), (1.0, 0.75, 0.55), m_cart, bevel=0.04)
-            add_cyl(f"prop_{idx}_w1", (x - 0.35, y - 0.4, 0.22), 0.22, 0.1, m_wheel, rot=(math.radians(90), 0, 0))
-            _PROP_OBJS.extend([o, bpy.context.active_object])
+            o = add_box(f"prop_{idx}", (0, 0, 0.55), (1.0, 0.75, 0.55), m_cart, parent=piv, bevel=0.04)
+            w = add_cyl(f"prop_{idx}_w1", (-0.35, -0.4, 0.22), 0.22, 0.1, m_wheel, parent=piv, rot=(math.radians(90), 0, 0))
+            _PROP_OBJS.extend([o, w])
         elif kind == "sign":
             m_post = make_mat("sign_post", rgba((150, 154, 160)), rough=0.5, metal=0.4)
             m_red = make_mat("sign_red", rgba((210, 45, 45)), rough=0.4)
-            p = add_cyl(f"prop_{idx}_post", (x, y, 1.0), 0.06, 2.0, m_post)
-            b = add_box(f"prop_{idx}_board", (x, y, 1.85), (1.2, 0.1, 0.85), m_red, bevel=0.02)
+            p = add_cyl(f"prop_{idx}_post", (0, 0, 1.0), 0.06, 2.0, m_post, parent=piv)
+            b = add_box(f"prop_{idx}_board", (0, 0, 1.85), (1.2, 0.1, 0.85), m_red, parent=piv, bevel=0.02)
             _PROP_OBJS.extend([p, b])
         elif kind == "car":
             m_car = make_mat("prop_car", rgba((225, 228, 235)), rough=0.3, metal=0.3)
-            c = add_box(f"prop_{idx}_car", (x, y, 0.55), (2.4, 1.2, 0.75), m_car, bevel=0.08)
+            c = add_box(f"prop_{idx}_car", (0, 0, 0.55), (2.4, 1.2, 0.75), m_car, parent=piv, bevel=0.08)
             _PROP_OBJS.append(c)
         else:
             m_box = make_mat("prop_crate", rgba((168, 122, 72)), rough=0.75)
-            c = add_box(f"prop_{idx}_crate", (x, y, 0.45), (0.85, 0.85, 0.85), m_box, bevel=0.04)
+            c = add_box(f"prop_{idx}_crate", (0, 0, 0.45), (0.85, 0.85, 0.85), m_box, parent=piv, bevel=0.04)
             _PROP_OBJS.append(c)
+        if abs(tx - x) > 0.05 or abs(ty - y) > 0.05:
+            piv.location = (x, y, 0.0)
+            piv.keyframe_insert("location", frame=1)
+            piv.location = (tx, ty, 0.0)
+            piv.keyframe_insert("location", frame=max(2, n_frames))
 
 
 # ---------------------------------------------------------------- world & lighting
@@ -501,23 +534,28 @@ def setup_lighting(mood="daylight"):
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     if mood == "night":
-        bg.inputs[0].default_value = rgba((18, 24, 52))
-        bg.inputs[1].default_value = 0.85
+        col = rgba((18, 24, 52))
+        strength, sun_e = 0.85, 1.8
     elif mood == "sunset":
-        bg.inputs[0].default_value = rgba((235, 145, 95))
-        bg.inputs[1].default_value = 1.15
+        col = rgba((235, 145, 95))
+        strength, sun_e = 1.15, 2.8
     else:
-        bg.inputs[0].default_value = rgba((92, 165, 238))
-        bg.inputs[1].default_value = 1.2
+        col = rgba((92, 165, 238))
+        strength, sun_e = 1.2, 3.2
+    bg.inputs[0].default_value = col
+    bg.inputs[1].default_value = strength
+    w.color = col[:3]
     scene.world = w
 
     if "sun" not in bpy.data.objects:
         sun = bpy.data.lights.new("sun", "SUN")
-        sun.energy = 3.2
+        sun.energy = sun_e
         sun.angle = math.radians(6)
         so = bpy.data.objects.new("sun", sun)
         so.rotation_euler = (math.radians(38), math.radians(12), math.radians(28))
         scene.collection.objects.link(so)
+    else:
+        bpy.data.objects["sun"].data.energy = sun_e
 
 
 def setup_camera():
@@ -543,6 +581,8 @@ def configure_renderer(engine_mode):
         scene.display.shading.show_shadows = True
         scene.display.shading.shadow_intensity = 0.45
         scene.display.shading.show_specular_highlight = True
+        if not TRANSPARENT_BG:
+            scene.display.shading.background_type = "WORLD"
     else:
         scene.render.engine = "CYCLES"
         scene.cycles.device = "CPU"
@@ -589,9 +629,10 @@ def render_one_scene(sc):
     scene.frame_start = 1
     scene.frame_end = n_frames
 
-    show_env(sc.get("env") or "suburban_street")
+    if not TRANSPARENT_BG:
+        show_env(sc.get("env") or "suburban_street")
     setup_lighting(sc.get("mood") or "daylight")
-    spawn_props(sc.get("props") or [])
+    spawn_props(sc.get("props") or [], n_frames)
 
     cam.animation_data_clear()
     cam_tgt.animation_data_clear()
@@ -633,7 +674,7 @@ def render_one_scene(sc):
                     yaw = math.degrees(math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])))
                 rigs[cid].apply_pose(
                     fr, cur, yaw, str(ch.get("pose") or "idle_talk"),
-                    str(ch.get("emotion") or "neutral"), str(ch.get("badge") or ""), tp
+                    str(ch.get("emotion") or "neutral"), str(ch.get("badge") or ""), tp, t_sec=(fr - 1) / FPS
                 )
                 if cid == focus_id or (not focus_id and chars[0].get("id") == cid):
                     focus_pos = cur

@@ -42,7 +42,7 @@ HISTORY = ROOT / "history.json"
 RUNS = ROOT / "runs.json"
 WORK = ROOT / "work"
 TEST_MODE = os.getenv("TEST_MODE", "").lower() in ("1", "true", "yes")
-TEST_SCENES = int(os.getenv("TEST_SCENES", "3"))
+TEST_SCENES = int(os.getenv("TEST_SCENES", "0"))   # 0 = render full complete story even in test mode
 _PLAN_ENV_RAW = os.getenv("PLAN_ONLY", "").strip().lower()
 PLAN_ONLY_FORCE_ON = _PLAN_ENV_RAW in ("1", "true", "yes")
 PLAN_ONLY_FORCE_OFF = _PLAN_ENV_RAW in ("0", "false", "no")
@@ -161,7 +161,7 @@ def build(kind, script, dry):
     fmt = config.LONG_FORMAT if kind == "long" else config.SHORT_FORMAT
     work = WORK / kind
     work.mkdir(parents=True)
-    if TEST_MODE and not dry:
+    if TEST_MODE and not dry and TEST_SCENES > 0 and kind == "long":
         script["scenes"] = script["scenes"][:TEST_SCENES]
     if not dry and (getattr(config, "STORY_VISUALS", True) or getattr(config, "VISUAL_STYLE", "") == "story_3d"):
         script = director.direct(script, fmt["height"] > fmt["width"])

@@ -32,19 +32,22 @@ def build_story_source(
     if is_pure_story:
         mode_instruction = (
             "MODE: PURE IMAGINARY STORY (100% creative fiction inspired by the topic).\n"
-            "- Invent a gripping, emotional, or high-stakes fictional story centered on the topic/sub-topic.\n"
-            "- Give the hero a clear rule, ticking problem, secret, or sudden crisis that escalates fast.\n"
-            "- Every beat MUST have visible physical action (running, falling, jumping, freezing, handstand, chasing, hiding, rescuing) "
-            "and strong facial emotion (happy, shocked, angry, sad, crying, determined) so 3D characters can act it out.\n"
-            "- Include a visual counter, score, or glowing prop state if it raises tension (optional, e.g. '300 -> 0', 'HP 100 -> 1').\n"
-            "- End with an unexpected twist or emotional payoff that loops back to the opening line."
+            "- Design a complete, gripping 10-beat story arc with a STRONG opening hook and a COMPLETE, memorable ending:\n"
+            "  * Beat 1 (HOOK): Drop straight into an unusual rule, countdown, mystery, or danger (zero slow intro).\n"
+            "  * Beats 2-3 (SETUP): Show the hero's normal life, goal, or flaw under that rule.\n"
+            "  * Beats 4-6 (ESCALATION): Stakes rise fast; a mistake or obstacle makes things worse.\n"
+            "  * Beats 7-8 (CRISIS): Peak panic/danger where everything seems lost (counter near 0, trap closing, etc.).\n"
+            "  * Beat 9 (TWIST): Clever realization or unexpected reversal that flips the situation.\n"
+            "  * Beat 10 (PAYOFF + ENDING): Satisfying resolution & emotional/funny final twist that ties back to Beat 1.\n"
+            "- Every beat MUST specify the location (`env`), physical 3D action (`walk|run|jump|sit|fall|wave|point|handstand|stone_freeze|idle_talk`), "
+            "and strong facial emotion (`happy|shocked|angry|sad|crying|determined`)."
         )
     else:
         mode_instruction = (
             f"MODE: 3D REACTION SKIT FOR '{cat.upper()}' (facts remain real; wrap them in a lively 3D character scenario).\n"
             "- Keep all real-world facts faithful to the reference material; NEVER invent fake dates, numbers, or statistics.\n"
-            "- Create a 2-character or presenter-plus-crowd visual scenario where a character reacts with curiosity, shock, or realization "
-            "as each fact/myth-vs-truth is demonstrated with 3D props and counters."
+            "- Open with a hook question/misconception, escalate curiosity through each fact, end with a clear takeaway.\n"
+            "- Include `env`, physical 3D `action`, and `emotion` on every beat so characters react vividly."
         )
 
     prompt = f"""You are a creative story architect for fast-paced 3D animated Shorts and videos.
@@ -63,24 +66,26 @@ Background context (inspiration only): {material_text[:1200] if material_text el
 Return ONLY JSON:
 {{
   "premise": "1-2 sentence hook premise with clear stakes",
-  "setting": "main 3D world look (e.g. suburban street + park hill + river, or temple courtyard, or game island)",
+  "setting": "main 3D world look (suburban_street, park_hill, indoor_room, temple_courtyard, schoolyard, arena, tech_lab)",
   "characters": [
-    {{"id": "hero", "role": "short role & personality", "goal": "what they want or fear"}}
+    {{"id": "hero", "role": "short role & personality", "goal": "what they want or fear"}},
+    {{"id": "friend", "role": "companion/witness/rival", "goal": "how they react"}}
   ],
   "reaction_beats": [
     {{"beat": "hook|setup|escalation|crisis|twist|payoff",
+      "env": "suburban_street|park_hill|indoor_room|temple_courtyard|schoolyard|arena|tech_lab",
       "what_happens": "concrete visual event in 1 sentence",
       "action": "walk|run|jump|sit|fall|wave|point|handstand|stone_freeze|idle_talk",
       "emotion": "happy|shocked|angry|sad|crying|determined|neutral",
       "prop_or_counter": "optional visual prop or counter state (e.g. 'counter: 300 -> 0' or 'stroller rolling')"}}
   ],
-  "twist_payoff": "the surprising turn and closing beat"
+  "twist_payoff": "the surprising turn and complete closing beat"
 }}"""
 
     try:
         d = llm.generate_json(
             prompt,
-            validate=lambda x: x.get("premise") and isinstance(x.get("reaction_beats"), list) and len(x["reaction_beats"]) >= 3,
+            validate=lambda x: x.get("premise") and isinstance(x.get("reaction_beats"), list) and len(x["reaction_beats"]) >= 4,
         )
         d["is_pure_story"] = is_pure_story
         return d
@@ -88,20 +93,21 @@ Return ONLY JSON:
         print(f"[story_source] fallback ({str(e)[:120]})")
         return {
             "is_pure_story": is_pure_story,
-            "premise": f"A sudden unexpected crisis hits {topic_label}, forcing the hero into a race against time.",
-            "setting": f"Stylized 3D world inspired by {topic_label}",
+            "premise": f"A ticking rule in {topic_label} puts the hero in a sudden race against time.",
+            "setting": "suburban_street",
             "characters": [
-                {"id": "hero", "role": f"determined hero in {topic_label}", "goal": "solve the crisis before time runs out"},
-                {"id": "friend", "role": "surprised companion", "goal": "warn the hero"},
+                {"id": "hero", "role": f"determined hero in {topic_label}", "goal": "survive the challenge"},
+                {"id": "friend", "role": "worried companion", "goal": "warn the hero"},
             ],
             "reaction_beats": [
-                {"beat": "hook", "what_happens": f"A strange rule/event changes everything in {topic_label}.", "action": "point", "emotion": "shocked", "prop_or_counter": ""},
-                {"beat": "escalation", "what_happens": "The hero rushes forward as the stakes climb.", "action": "run", "emotion": "determined", "prop_or_counter": ""},
-                {"beat": "crisis", "what_happens": "A sudden obstacle knocks the hero down.", "action": "fall", "emotion": "crying", "prop_or_counter": ""},
-                {"beat": "twist", "what_happens": "The hero spots a clever unconventional way out.", "action": "jump", "emotion": "happy", "prop_or_counter": ""},
-                {"beat": "payoff", "what_happens": "Everyone celebrates as the world transforms.", "action": "wave", "emotion": "happy", "prop_or_counter": ""},
+                {"beat": "hook", "env": "suburban_street", "what_happens": f"A strange rule suddenly traps everyone in {topic_label}.", "action": "point", "emotion": "shocked", "prop_or_counter": "counter: 100"},
+                {"beat": "setup", "env": "suburban_street", "what_happens": "The hero carelessly wastes their chances while others watch.", "action": "run", "emotion": "happy", "prop_or_counter": "counter: 50"},
+                {"beat": "escalation", "env": "park_hill", "what_happens": "A sudden danger rushes down the hill and panic breaks out.", "action": "run", "emotion": "determined", "prop_or_counter": "counter: 10"},
+                {"beat": "crisis", "env": "park_hill", "what_happens": "The hero hits zero and freezes right before reaching safety.", "action": "fall", "emotion": "crying", "prop_or_counter": "counter: 0"},
+                {"beat": "twist", "env": "park_hill", "what_happens": "The hero discovers a clever loophole and flips the situation.", "action": "handstand", "emotion": "determined", "prop_or_counter": "counter: 0"},
+                {"beat": "payoff", "env": "suburban_street", "what_happens": "Everyone copies the hero's clever trick and cheers together.", "action": "wave", "emotion": "happy", "prop_or_counter": "WIN"},
             ],
-            "twist_payoff": "Clever thinking turns disaster into a surprising victory.",
+            "twist_payoff": "Clever thinking turns a total disaster into a viral twist everyone copies.",
         }
 
 
@@ -109,10 +115,11 @@ def prompt_block(story_pack: dict) -> str:
     if not story_pack:
         return ""
     beats = "\n".join(
-        f"  - [{b.get('beat')}] {b.get('what_happens')} (3D action: {b.get('action')}, emotion: {b.get('emotion')}"
+        f"  - [{b.get('beat')}] ({b.get('env', 'suburban_street')}) {b.get('what_happens')} "
+        f"[3D action: {b.get('action')}, emotion: {b.get('emotion')}"
         + (f", prop/counter: {b['prop_or_counter']}" if b.get("prop_or_counter") else "")
-        + ")"
-        for b in (story_pack.get("reaction_beats") or [])[:8]
+        + "]"
+        for b in (story_pack.get("reaction_beats") or [])[:10]
     )
     chars = "; ".join(f"{c.get('id')}: {c.get('role')}" for c in (story_pack.get("characters") or [])[:4])
     kind_hdr = "IMAGINARY STORY BLUEPRINT (creative narrative — bring these dramatic beats & 3D reactions to life):" if story_pack.get("is_pure_story") else "3D REACTION SCENARIO (wrap verified facts in these character reactions):"

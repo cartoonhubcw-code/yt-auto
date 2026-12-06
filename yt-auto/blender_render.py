@@ -140,7 +140,7 @@ def _norm_w(w: str) -> str:
 
 
 def _shot_frames(shots: list[dict], word_timings: list[tuple[float, float, str]], dur: float, fps: int) -> list[dict]:
-    """Map word-triggered sub-shots into exact Blender [start_f, end_f] ranges."""
+    """Map word-triggered sub-shots into exact Blender [start_f, end_f] ranges (exact -> prefix -> proportional)."""
     n_frames = max(1, int(math.ceil(dur * fps)))
     if not shots:
         return [{"start_f": 1, "end_f": n_frames, "cam": "medium", "focus_char": "hero", "chars": []}]
@@ -152,12 +152,13 @@ def _shot_frames(shots: list[dict], word_timings: list[tuple[float, float, str]]
         matched_t = None
         if w_target and word_timings:
             for wt, _, ww in word_timings:
-                if wt > last_t + 0.35 and _norm_w(ww) == w_target:
+                wn = _norm_w(ww)
+                if wt > last_t + 0.30 and (wn == w_target or (len(w_target) >= 4 and (wn.startswith(w_target[:4]) or w_target in wn))):
                     matched_t = wt
                     break
         if matched_t is None:
             matched_t = dur * idx / len(shots)
-        last_t = max(last_t + 0.4, min(dur - 0.35, matched_t))
+        last_t = max(last_t + 0.35, min(dur - 0.35, matched_t))
         fr = max(starts[-1] + 4, min(n_frames - 2, 1 + int(round(last_t * fps))))
         starts.append(fr)
 
@@ -245,11 +246,13 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         return {}
 
     engine = getattr(config, "BLENDER_ENGINE", "WORKBENCH")
+    use_2d_bg = bool(getattr(config, "STORY_2D_BG", True))
     spec = {
         "fps": RENDER_FPS,
         "res": [rx, ry],
         "engine": engine,
         "samples": int(getattr(config, "BLENDER_SAMPLES", 6)),
+        "transparent_bg": use_2d_bg,
         "cast": cast_spec,
         "badge_textures": badge_textures,
         "scenes": scenes_spec,
@@ -289,18 +292,34 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         idx = sc["idx"]
         fdir = Path(sc["out_dir"])
         out_mp4 = work / f"b3d_scene_{idx}.mp4"
-        subprocess.run(
-            [
+        bg_mp4 = None
+        if use_2d_bg:
+            try:
+                bg_mp4 = work / f"bg2d_{idx}.mp4"
+                animations.render_env_bg(sc["env"], sc["mood"], sc["shots"], dur, bg_mp4, W, H, fps, render_fps=RENDER_FPS)
+            except Exception as e:  # noqa: BLE001
+                print(f"[blender:2dbg] scene {idx} background failed ({str(e)[:120]}) - using raw 3D alpha output")
+                bg_mp4 = None
+        if bg_mp4 and bg_mp4.exists():
+            cmd = [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(bg_mp4),
+                "-framerate", str(RENDER_FPS), "-i", str(fdir / "f_%04d.png"),
+                "-filter_complex", f"[1:v]scale={W}:{H}:flags=lanczos,fps={fps},format=rgba[fg];[0:v][fg]overlay=0:0:eof_action=pass:format=auto,format=yuv420p[o]",
+                "-map", "[o]", "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                "-r", str(fps), str(out_mp4),
+            ]
+        else:
+            cmd = [
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-framerate", str(RENDER_FPS), "-i", str(fdir / "f_%04d.png"),
                 "-vf", f"scale={W}:{H}:flags=lanczos,fps={fps},format=yuv420p",
                 "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                 "-r", str(fps), str(out_mp4),
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+            ]
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        if bg_mp4:
+            bg_mp4.unlink(missing_ok=True)
         shutil.rmtree(fdir, ignore_errors=True)
         out_map[idx] = (out_mp4, scene_cuts.get(idx, []))
     return out_map

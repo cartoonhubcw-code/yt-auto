@@ -200,7 +200,7 @@ def _ig_videos(tags):
                     if m.get("media_url"):
                         out.append((int(m.get("like_count") or 0) + 3 * int(m.get("comments_count") or 0), m["media_url"], m.get("permalink", ""), tag))
         except Exception as e:  # noqa: BLE001
-            print(f"[recipe] instagram #{tag}: {str(e)[:140]}")
+            print(f"[recipe] instagram #{tag}: {str(e).replace(tok, '***')[:140]}")
     if seen_any and not out:
         print(f"[recipe] instagram: {seen_video} video posts found but Meta returned no video URL - using YouTube only")
     out.sort(reverse=True)

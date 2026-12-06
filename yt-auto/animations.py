@@ -863,3 +863,192 @@ def render_scene(vis, scene, duration, audio_path, out_path, W, H, fps, pad, the
     except BrokenPipeError:
         raise RuntimeError("ffmpeg closed early: " + proc.stderr.read().decode(errors="replace")[-800:])
     return out_path
+
+
+# ---------------------------------------------------------------- 2D animated story backgrounds (hybrid 2D BG + 3D character)
+_MOOD_PAL = {
+    "daylight": {"sky0": (74, 158, 240), "sky1": (196, 234, 255), "sun": (255, 244, 175), "lit": False},
+    "sunset": {"sky0": (146, 56, 126), "sky1": (252, 152, 86), "sun": (255, 210, 120), "lit": True},
+    "night": {"sky0": (12, 18, 44), "sky1": (38, 58, 110), "sun": (232, 240, 255), "lit": True},
+}
+
+
+def _env_base_canvas(env: str, mood: str, BW: int, BH: int) -> "Image.Image":
+    """Build reusable oversized static 2D scenic layer (sky + architectural/nature midground + ground)."""
+    mp = _MOOD_PAL.get(mood, _MOOD_PAL["daylight"])
+    g = Image.linear_gradient("L").resize((BW, BH))
+    img = Image.composite(Image.new("RGB", (BW, BH), mp["sky1"]), Image.new("RGB", (BW, BH), mp["sky0"]), g).convert("RGBA")
+    d = ImageDraw.Draw(img, "RGBA")
+    hy = int(BH * 0.67)  # ground horizon aligned below 3D character feet
+
+    if env == "indoor_room":
+        wall = (48, 66, 98) if mood == "night" else ((136, 98, 78) if mood == "sunset" else (88, 128, 176))
+        floor = (74, 48, 34) if mood == "night" else (138, 94, 58)
+        d.rectangle([0, 0, BW, hy], fill=wall + (255,))
+        # Window showing live outer sky mood
+        wx0, wy0, wx1, wy1 = int(BW * 0.24), int(BH * 0.16), int(BW * 0.76), int(BH * 0.50)
+        d.rectangle([wx0 - 12, wy0 - 12, wx1 + 12, wy1 + 12], fill=(54, 38, 28, 255))
+        wg = Image.linear_gradient("L").resize((wx1 - wx0, wy1 - wy0))
+        wsky = Image.composite(Image.new("RGB", wg.size, mp["sky1"]), Image.new("RGB", wg.size, mp["sky0"]), wg).convert("RGBA")
+        img.paste(wsky, (wx0, wy0))
+        d.line([(BW // 2, wy0), (BW // 2, wy1)], fill=(54, 38, 28, 255), width=10)
+        d.line([(wx0, (wy0 + wy1) // 2), (wx1, (wy0 + wy1) // 2)], fill=(54, 38, 28, 255), width=10)
+        # Floor + planks + rug
+        d.rectangle([0, hy, BW, BH], fill=floor + (255,))
+        for py in range(hy, BH, max(24, BH // 16)):
+            d.line([(0, py), (BW, py)], fill=shade(floor, 0.78) + (200,), width=3)
+        d.rounded_rectangle([int(BW * 0.18), hy + 18, int(BW * 0.82), int(BH * 0.90)], radius=18, fill=(168, 52, 48, 255), outline=(235, 190, 92, 255), width=6)
+        return img
+
+    if env == "tech_lab":
+        d.rectangle([0, 0, BW, BH], fill=(14, 20, 36, 255))
+        step = max(36, BW // 16)
+        for x in range(0, BW, step):
+            d.line([(x, 0), (x, hy)], fill=(45, 195, 235, 38), width=2)
+        for y in range(0, hy, step):
+            d.line([(0, y), (BW, y)], fill=(45, 195, 235, 38), width=2)
+        # Lab panels & floor
+        d.rectangle([int(BW * 0.08), int(BH * 0.25), int(BW * 0.24), hy], fill=(22, 34, 58, 255), outline=(60, 210, 245, 160), width=3)
+        d.rectangle([int(BW * 0.76), int(BH * 0.25), int(BW * 0.92), hy], fill=(22, 34, 58, 255), outline=(60, 210, 245, 160), width=3)
+        d.rectangle([0, hy, BW, BH], fill=(20, 28, 44, 255))
+        for dx in range(-4, 5):
+            d.line([(int(BW * (0.5 + dx * 0.08)), hy), (int(BW * (0.5 + dx * 0.22)), BH)], fill=(55, 215, 245, 95), width=3)
+        return img
+
+    # Outdoor sky orb
+    sx, sy, sr = int(BW * 0.76), int(BH * 0.20), int(min(BW, BH) * 0.07)
+    for k, a in ((2.2, 26), (1.5, 55), (1.0, 255)):
+        d.ellipse([sx - sr * k, sy - sr * k, sx + sr * k, sy + sr * k], fill=mp["sun"] + (a,))
+
+    if env == "park_hill":
+        d.polygon([(0, hy), (int(BW * 0.25), int(BH * 0.45)), (int(BW * 0.62), hy)], fill=(58, 132, 72, 255))
+        d.polygon([(int(BW * 0.38), hy), (int(BW * 0.78), int(BH * 0.42)), (BW, hy)], fill=(48, 118, 62, 255))
+        for tx, tw in ((0.14, 0.08), (0.30, 0.06), (0.86, 0.09)):
+            cx = int(BW * tx)
+            d.rectangle([cx - 8, hy - int(BH * 0.09), cx + 8, hy], fill=(96, 62, 38, 255))
+            d.polygon([(cx, hy - int(BH * 0.24)), (cx - int(BW * tw), hy - int(BH * 0.06)), (cx + int(BW * tw), hy - int(BH * 0.06))], fill=(40, 118, 54, 255))
+        d.rectangle([0, hy, BW, BH], fill=(74, 152, 62, 255))
+        d.rectangle([0, int(BH * 0.74), BW, int(BH * 0.84)], fill=(52, 146, 218, 255))
+    elif env == "temple_courtyard":
+        # Central temple shikhara + stepped stone pillars
+        mx = BW // 2
+        st = (198, 152, 102)
+        sh = (224, 184, 96)
+        d.polygon([(mx - int(BW * 0.16), hy), (mx, int(BH * 0.26)), (mx + int(BW * 0.16), hy)], fill=st + (255,))
+        d.polygon([(mx - int(BW * 0.05), int(BH * 0.26)), (mx, int(BH * 0.19)), (mx + int(BW * 0.05), int(BH * 0.26))], fill=sh + (255,))
+        for px in (0.16, 0.28, 0.72, 0.84):
+            cx = int(BW * px)
+            d.rectangle([cx - 18, int(BH * 0.36), cx + 18, hy], fill=shade(st, 0.88) + (255,))
+            d.rectangle([cx - 28, int(BH * 0.34), cx + 28, int(BH * 0.38)], fill=sh + (255,))
+        d.rectangle([0, hy, BW, BH], fill=(176, 150, 118, 255))
+    elif env == "schoolyard":
+        # School building with clock tower + playground frame
+        bx0, bx1, by0 = int(BW * 0.18), int(BW * 0.82), int(BH * 0.42)
+        d.rectangle([bx0, by0, bx1, hy], fill=(186, 86, 70, 255))
+        d.rectangle([int(BW * 0.43), int(BH * 0.26), int(BW * 0.57), by0], fill=(166, 74, 58, 255))
+        d.polygon([(int(BW * 0.42), int(BH * 0.26)), (BW // 2, int(BH * 0.19)), (int(BW * 0.58), int(BH * 0.26))], fill=(62, 74, 96, 255))
+        d.ellipse([BW // 2 - 22, int(BH * 0.30), BW // 2 + 22, int(BH * 0.30) + 44], fill=(245, 245, 250, 255), outline=(45, 50, 60, 255), width=4)
+        wfill = (255, 224, 130, 255) if mp["lit"] else (175, 220, 248, 255)
+        for wx in (0.25, 0.34, 0.62, 0.71):
+            d.rectangle([int(BW * wx), int(BH * 0.49), int(BW * (wx + 0.05)), int(BH * 0.59)], fill=wfill)
+        d.rectangle([0, hy, BW, BH], fill=(178, 174, 166, 255))
+        d.rectangle([0, int(BH * 0.78), BW, BH], fill=(104, 148, 86, 255))
+    elif env == "arena":
+        # Stadium tiers + roof trusses + lit court floor
+        d.rectangle([0, int(BH * 0.36), BW, hy], fill=(38, 44, 68, 255))
+        for ry in range(int(BH * 0.40), hy, 26):
+            d.line([(0, ry), (BW, ry)], fill=(64, 74, 108, 220), width=6)
+        d.rectangle([int(BW * 0.32), int(BH * 0.22), int(BW * 0.68), int(BH * 0.34)], fill=(20, 26, 42, 255), outline=(250, 200, 60, 255), width=5)
+        d.rectangle([0, hy, BW, BH], fill=(42, 52, 78, 255))
+        d.line([(0, int(BH * 0.77)), (BW, int(BH * 0.77))], fill=(250, 206, 72, 230), width=5)
+    else:  # suburban_street
+        wfill = (255, 218, 118, 255) if mp["lit"] else (175, 220, 248, 255)
+        for hx, hw, hh, wall, roof in ((0.08, 0.22, 0.22, (224, 204, 174), (168, 70, 52)), (0.68, 0.24, 0.25, (194, 212, 228), (62, 92, 132))):
+            x0, x1, y0 = int(BW * hx), int(BW * (hx + hw)), hy - int(BH * hh)
+            d.rectangle([x0, y0, x1, hy], fill=wall + (255,))
+            d.polygon([(x0 - 16, y0), ((x0 + x1) // 2, y0 - int(BH * 0.08)), (x1 + 16, y0)], fill=roof + (255,))
+            d.rectangle([x0 + 26, y0 + 28, x0 + 66, y0 + 72], fill=wfill)
+            d.rectangle([x1 - 66, y0 + 28, x1 - 26, y0 + 72], fill=wfill)
+        d.rectangle([0, hy, BW, int(BH * 0.73)], fill=(186, 182, 174, 255))
+        d.rectangle([0, int(BH * 0.73), BW, BH], fill=(66, 70, 78, 255))
+        for lx in range(20, BW, max(90, BW // 8)):
+            d.rectangle([lx, int(BH * 0.84), lx + 48, int(BH * 0.855)], fill=(240, 198, 60, 255))
+    return img
+
+
+def render_env_bg(env: str, mood: str, shots_timed: list[dict], duration: float, out_path, W: int, H: int, fps: int, render_fps: int = 24, ffmpeg: str = "ffmpeg"):
+    """Render animated 2D background video synced to each scene's environment, mood, and camera shots."""
+    BW, BH = int(W * 1.32), int(H * 1.32)
+    base = _env_base_canvas(env, mood, BW, BH).convert("RGB")
+    n = max(1, int(math.ceil(duration * fps)) + 1)
+    shots = shots_timed or [{"start_f": 1, "end_f": max(1, int(math.ceil(duration * render_fps))), "cam": "medium"}]
+    total_rf = max(1, shots[-1].get("end_f", 1))
+
+    cmd = [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-vf", "format=yuv420p",
+           "-t", f"{duration:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-r", str(fps), str(out_path)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    cam_zoom = {"wide": 1.0, "medium": 1.12, "tracking": 1.14, "closeup_face": 1.28, "low_angle": 1.12}
+    try:
+        for f in range(n):
+            t = f / max(1, fps)
+            bf = 1.0 + (f / max(1, n - 1)) * max(0, total_rf - 1)
+            active = shots[0]
+            for sh in shots:
+                if sh.get("start_f", 1) <= bf <= sh.get("end_f", total_rf):
+                    active = sh
+                    break
+            f0, f1 = active.get("start_f", 1), max(active.get("start_f", 1) + 1, active.get("end_f", total_rf))
+            tp = clamp((bf - f0) / (f1 - f0))
+            cam_t = str(active.get("cam") or "medium")
+            zoom = cam_zoom.get(cam_t, 1.10) + (0.04 * ease_io(tp) if cam_t != "closeup_face" else 0.02 * ease_io(tp))
+            cw, ch = BW / zoom, BH / zoom
+            pan_x = (BW - cw) * (0.5 + (0.14 * (tp - 0.5) if cam_t == "tracking" else 0.04 * math.sin(t * 0.6)))
+            pan_y = (BH - ch) * (0.36 if cam_t == "low_angle" else (0.44 if cam_t == "closeup_face" else 0.50))
+            x0, y0 = int(clamp(pan_x, 0, BW - cw)), int(clamp(pan_y, 0, BH - ch))
+            frame = base.crop((x0, y0, int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BILINEAR)
+            d = ImageDraw.Draw(frame, "RGBA")
+
+            # Live 2D motion accents synced to mood & environment
+            if mood == "night" and env != "indoor_room":
+                for k in range(18):
+                    sx = (k * 97 + 41) % W
+                    sy = (k * 53 + 19) % int(H * 0.45)
+                    al = int(110 + 135 * abs(math.sin(t * 2.2 + k)))
+                    d.ellipse([sx - 3, sy - 3, sx + 3, sy + 3], fill=(245, 250, 255, al))
+            elif env not in ("indoor_room", "tech_lab", "arena"):
+                for k in range(3):
+                    cx = ((t * (18 + k * 7) + k * W * 0.38) % (W + 240)) - 120
+                    cy = H * (0.12 + k * 0.07)
+                    d.ellipse([cx - 55, cy - 18, cx + 55, cy + 18], fill=(255, 255, 255, 115))
+                    d.ellipse([cx - 28, cy - 28, cx + 32, cy + 12], fill=(255, 255, 255, 115))
+
+            if env == "park_hill":
+                for k in range(8):
+                    rx = ((t * 55 + k * 140) % (W + 120)) - 60
+                    ry = H * (0.76 + (k % 3) * 0.025)
+                    d.line([(rx, ry), (rx + 42, ry)], fill=(215, 245, 255, 165), width=3)
+            elif env == "temple_courtyard":
+                for px in (0.18, 0.30, 0.70, 0.82):
+                    fl = 8 + 4 * abs(math.sin(t * 9.0 + px * 10))
+                    fx, fy = W * px, H * 0.65
+                    d.ellipse([fx - fl * 1.8, fy - fl * 1.8, fx + fl * 1.8, fy + fl * 1.8], fill=(255, 175, 55, 95))
+                    d.ellipse([fx - fl, fy - fl, fx + fl, fy + fl], fill=(255, 238, 150, 235))
+            elif env == "tech_lab":
+                rx, ry, rr = W * 0.5, H * 0.34, min(W, H) * 0.16
+                ang = (t * 70) % 360
+                d.arc([rx - rr, ry - rr, rx + rr, ry + rr], start=ang, end=ang + 110, fill=(65, 225, 255, 150), width=4)
+                d.arc([rx - rr * 0.65, ry - rr * 0.65, rx + rr * 0.65, ry + rr * 0.65], start=-ang, end=-ang + 150, fill=(65, 225, 255, 120), width=3)
+            elif env == "arena":
+                for sx, phase in ((W * 0.22, 0.0), (W * 0.78, 1.5)):
+                    dx = math.sin(t * 1.6 + phase) * W * 0.22
+                    d.polygon([(sx, 0), (W * 0.5 + dx - 70, H * 0.72), (W * 0.5 + dx + 70, H * 0.72)], fill=(255, 250, 210, 32))
+
+            proc.stdin.write(frame.tobytes())
+        proc.stdin.close()
+        err = proc.stderr.read().decode(errors="replace")
+        if proc.wait() != 0:
+            raise RuntimeError("ffmpeg bg failed: " + err[-600:])
+    except BrokenPipeError:
+        raise RuntimeError("ffmpeg bg closed early: " + proc.stderr.read().decode(errors="replace")[-600:])
+    return out_path

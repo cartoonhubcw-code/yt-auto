@@ -89,7 +89,12 @@ def _repair_scene_3d(raw, narration: str, cast: dict, idx: int) -> dict:
         if isinstance(p, dict):
             pk = str(p.get("kind") or "crate").lower()
             pos = p.get("pos") if isinstance(p.get("pos"), list) and len(p["pos"]) >= 2 else [2.2, 1.8]
-            props.append({"kind": pk if pk in PROPS else "crate", "pos": [max(-5.0, min(5.0, float(pos[0]))), max(-2.0, min(7.0, float(pos[1])))]})
+            pto = p.get("to") if isinstance(p.get("to"), list) and len(p["to"]) >= 2 else pos
+            props.append({
+                "kind": pk if pk in PROPS else "crate",
+                "pos": [max(-5.0, min(5.0, float(pos[0]))), max(-2.0, min(7.0, float(pos[1])))],
+                "to": [max(-5.0, min(5.0, float(pto[0]))), max(-2.0, min(7.0, float(pto[1])))],
+            })
 
     shots_in = [sh for sh in (raw.get("shots") or []) if isinstance(sh, dict)][:3]
     words = [w for w in narration.split() if w.strip()]
@@ -146,9 +151,41 @@ def _repair_scene_3d(raw, narration: str, cast: dict, idx: int) -> dict:
     return {"env": env, "mood": mood, "props": props, "shots": cleaned_shots}
 
 
-def _ask_3d(items, cast: dict, portrait: bool):
+def _story_3d_to_2d(sc3d: dict, narration: str) -> dict:
+    """Create a synchronized 2D fallback storyboard matching the 3D scene's characters, actions, and trigger words."""
+    words = [w for w in narration.split() if w.strip()]
+    first_w = words[0] if words else "start"
+    shots = sc3d.get("shots") or []
+    objs, acts, seen = [], [], set()
+    pose_map = {"run": "move", "walk": "move", "jump": "rise", "fall": "fall", "handstand": "spin",
+                "wave": "pulse", "point": "highlight", "stone_freeze": "shake", "sit": "shrink", "idle_talk": "pulse"}
+    for sh in shots:
+        trig = sh.get("word") or first_w
+        for ci, ch in enumerate(sh.get("chars") or []):
+            cid = ch.get("id") or "hero"
+            if cid not in seen:
+                seen.add(cid)
+                objs.append({"id": cid, "obj": "person", "x": 0.35 + 0.3 * (ci % 2), "y": 0.62, "w": 0.25, "label": cid.title()})
+                acts.append({"id": cid, "do": "appear", "word": first_w})
+            do = pose_map.get(ch.get("pose", "idle_talk"), "pulse")
+            act = {"id": cid, "do": do, "word": trig}
+            if do == "move":
+                act["to"] = [0.65 if ci % 2 == 0 else 0.35, 0.62]
+            acts.append(act)
+    if len(objs) < 2:
+        objs.append({"id": "env_prop", "obj": "star", "x": 0.72, "y": 0.35, "w": 0.16, "label": (sc3d.get("env") or "Scene").split("_")[0].title()})
+        acts.append({"id": "env_prop", "do": "appear", "word": first_w})
+    if len(objs) < 3:
+        objs.append({"id": "ground", "obj": "ground", "x": 0.5, "y": 0.92, "w": 1.0, "h": 0.18})
+        acts.append({"id": "ground", "do": "appear", "word": first_w})
+    return {"objects": objs[:6], "actions": acts[:14]}
+
+
+def _ask_3d(items, cast: dict, portrait: bool, story_ctx: str = "", prev_env: str = ""):
     cast_desc = ", ".join(f"{cid} ({c['name']})" for cid, c in cast.items())
     lines = "\n".join(f'scene {i}: "{n}"' for i, n in items)
+    cont = f"Previous scene environment: {prev_env}. Keep environment continuous unless the narration clearly changes location.\n" if prev_env else ""
+    sb = f"Story arc context:\n{story_ctx}\n" if story_ctx else ""
     prompt = f"""You are a 3D animation film director for a fast-paced {'vertical Short' if portrait else 'video'}.
 Cast available (use ONLY these ids): {cast_desc}.
 Environments: {", ".join(ENVS)}.
@@ -158,10 +195,11 @@ Character poses: {", ".join(POSES)}.
 Facial emotions: {", ".join(EMOTIONS)}.
 Optional props: {", ".join(PROPS)}.
 
-For EACH scene below, direct 2 to 3 fast camera shots synced to words in that scene's narration:
-- Shot 1: establish action/setting ("wide" or "medium" or "tracking").
-- Shot 2-3: punch into reactions ("closeup_face" or "low_angle" or "tracking") as emotions shift!
-- Include chest "badge" text ONLY when a counter/score/label makes the story clearer (e.g. "300", "0", "MYTH", "TRUTH"); otherwise "".
+{sb}{cont}For EACH scene below, direct 2 to 3 fast camera shots synced to EXACT words in that scene's narration:
+- Shot 1: establish action/setting ("wide" or "medium" or "tracking") at the start of the scene.
+- Shot 2-3: punch into reactions ("closeup_face" or "low_angle" or "tracking") at the exact key reaction word!
+- Ensure character positions (`pos` -> `to`) and poses visually act out what that exact narration line says.
+- Include chest "badge" text ONLY when a counter/score/label fits the scene (e.g. "300", "0", "MYTH", "TRUTH"); otherwise "".
 - Keep x between -4 and 4, y between -2 and 4.
 
 Scenes:
@@ -170,7 +208,7 @@ Scenes:
 Return ONLY JSON:
 {{"scenes": [
   {{"i": 0, "env": "suburban_street", "mood": "daylight",
-    "props": [{{"kind": "cart", "pos": [2.0, 1.5]}}],
+    "props": [{{"kind": "cart", "pos": [2.0, 1.5], "to": [2.0, 1.5]}}],
     "shots": [
       {{"word": "exact word from scene", "cam": "wide", "focus_char": "hero",
         "chars": [{{"id": "hero", "pos": [-1.2, 0.0], "to": [0.5, 0.0], "pose": "run", "emotion": "determined", "badge": "300"}}]}},
@@ -186,18 +224,34 @@ def direct_3d(script: dict, portrait: bool) -> dict:
     scenes = script.get("scenes") or []
     cast = script.get("cast") or build_cast(script)
     script["cast"] = cast
+    story_p = script.get("_story") or {}
+    story_ctx = ""
+    if story_p:
+        story_ctx = f"Premise: {story_p.get('premise', '')}; Setting: {story_p.get('setting', '')}; Payoff: {story_p.get('twist_payoff', '')}"
     todo = [(i, s["narration"]) for i, s in enumerate(scenes)]
     got = {}
+    prev_env = ""
     for k in range(0, len(todo), BATCH_3D):
+        batch = todo[k:k + BATCH_3D]
         try:
-            got.update(_ask_3d(todo[k:k + BATCH_3D], cast, portrait))
+            res = _ask_3d(batch, cast, portrait, story_ctx=story_ctx, prev_env=prev_env)
+            got.update(res)
+            last_idx = batch[-1][0]
+            if last_idx in res and res[last_idx].get("env"):
+                prev_env = res[last_idx]["env"]
         except Exception as e:  # noqa: BLE001
             print(f"[director:3d] batch failed ({str(e)[:140]}) - using deterministic 3D fallback for batch")
 
+    last_env = "suburban_street"
     for i, s in enumerate(scenes):
-        raw = got.get(i) or {}
+        raw = dict(got.get(i) or {})
+        if not raw.get("env"):
+            raw["env"] = last_env
         sc3d = _repair_scene_3d(raw, s.get("narration", ""), cast, i)
+        last_env = sc3d["env"]
         s["story_3d"] = sc3d
+        if not s.get("story"):
+            s["story"] = _story_3d_to_2d(sc3d, s.get("narration", ""))
         print(f"[director:3d] scene {i}: env={sc3d['env']} shots={len(sc3d['shots'])} ({[sh['cam'] for sh in sc3d['shots']]})")
     return script
 
