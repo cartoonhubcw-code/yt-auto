@@ -20,10 +20,10 @@ on:
         options: ["auto", "story_3d", "studio", "ramayana"]
         default: "auto"
       language:
-        description: "Narration language (Hinglish = Hindi voice + Roman captions)"
+        description: "Narration language (English = natural storytelling voice, Hinglish = Hindi voice + Roman captions)"
         type: choice
-        options: ["Hinglish", "English"]
-        default: "Hinglish"
+        options: ["English", "Hinglish"]
+        default: "English"
       niche:
         description: "YOUR CONTENT - 0. Niche / Category (e.g. Mythology, Cars, Finance, Tech, or ramayana). Empty = default"
         type: string
