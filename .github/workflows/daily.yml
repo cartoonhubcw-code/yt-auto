@@ -14,6 +14,16 @@ on:
         description: "Plan only: research, fact-check and send the plan for approval without rendering or uploading"
         type: boolean
         default: false
+      visual_style:
+        description: "Animation style (auto = 3D character animation for all videos)"
+        type: choice
+        options: ["auto", "story_3d", "studio", "ramayana"]
+        default: "auto"
+      language:
+        description: "Narration language (Hinglish = Hindi voice + Roman captions)"
+        type: choice
+        options: ["Hinglish", "English"]
+        default: "Hinglish"
       niche:
         description: "YOUR CONTENT - 0. Niche / Category (e.g. Mythology, Cars, Finance, Tech, or ramayana). Empty = default"
         type: string
@@ -101,7 +111,7 @@ jobs:
           PY
 
       - name: Install system packages
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng xvfb libgl1 libegl1 libxi6 libxrender1
 
       - name: Install Blender (free, for the 3D scenes)
         continue-on-error: true
@@ -202,6 +212,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
           PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && (inputs.plan_only && '1' || '0') || '' }}
+          VISUAL_STYLE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.visual_style != 'auto' && inputs.visual_style || '' }}
+          LANGUAGE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.language || 'Hinglish' }}
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
           BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
           BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
