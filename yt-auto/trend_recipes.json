@@ -366,6 +366,117 @@
    "views": 26991528,
    "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
    "learned": "2026-12-05"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-stakes challenge statement with instant gameplay action",
+    "text_style": "kinetic callouts with bold contrast"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Sheru Bhai challenge alert over intense Granny footage",
+     "motion": "rapid zoom-in with screen shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Hiding spot mechanics and rules of the challenge",
+     "motion": "quick whip pan across map"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Close-call escape from Granny while hiding",
+     "motion": "slow-motion highlight on enemy movement"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
+   "animation_moves": [
+    "snap zoom",
+    "screen shake effect",
+    "kinetic word highlight",
+    "pop-in element reveal"
+   ],
+   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
+   "voice": "high-energy, expressive commentary with heightened tension",
+   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
+   "avoid": [
+    "long static intros",
+    "unclear challenge rules",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
+   "id": "B3CGluxZk08",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 2123140,
+   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 1.5,
+    "pattern": "Nostalgic game twist with eerie visual characters",
+    "text_style": "Bold centered animated text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Scarecrows lining up dramatically for Red Rover",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Storyline escalation and character reaction in Roblox world",
+     "motion": "fast camera whip"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Comedic or chaotic resolution of the game",
+     "motion": "freeze frame highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
+   "animation_moves": [
+    "snap camera zoom",
+    "kinetic character squash and stretch",
+    "word-synced visual pop",
+    "dramatic low-angle shot"
+   ],
+   "captions": "bold dynamic word-by-word animated center captions",
+   "voice": "expressive high-energy storytelling narrative",
+   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
+   "avoid": [
+    "slow introductory monologue",
+    "static character framing",
+    "cluttered screen elements",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
+   "id": "xqbF37gGymQ",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 3017003,
+   "title": "The Scarecrows Play RED ROVER.. 🌽",
+   "learned": "2026-12-06"
   }
  ]
 }
