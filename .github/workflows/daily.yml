@@ -213,7 +213,7 @@ jobs:
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
           PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && (inputs.plan_only && '1' || '0') || '' }}
           VISUAL_STYLE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.visual_style != 'auto' && inputs.visual_style || '' }}
-          LANGUAGE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.language || 'Hinglish' }}
+          LANGUAGE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.language || 'English' }}
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
           BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
           BRIEF_MAIN: ${{ github.event_name == 'workflow_dispatch' && inputs.main_topic || '' }}
