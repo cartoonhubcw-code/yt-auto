@@ -316,6 +316,117 @@
   {
    "quality": "winning",
    "hook": {
+    "seconds": 2.5,
+    "pattern": "High-stakes challenge statement with instant gameplay action",
+    "text_style": "kinetic callouts with bold contrast"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Sheru Bhai challenge alert over intense Granny footage",
+     "motion": "rapid zoom-in with screen shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Hiding spot mechanics and rules of the challenge",
+     "motion": "quick whip pan across map"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Close-call escape from Granny while hiding",
+     "motion": "slow-motion highlight on enemy movement"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
+   "animation_moves": [
+    "snap zoom",
+    "screen shake effect",
+    "kinetic word highlight",
+    "pop-in element reveal"
+   ],
+   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
+   "voice": "high-energy, expressive commentary with heightened tension",
+   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
+   "avoid": [
+    "long static intros",
+    "unclear challenge rules",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
+   "id": "B3CGluxZk08",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 2123140,
+   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 1.5,
+    "pattern": "Nostalgic game twist with eerie visual characters",
+    "text_style": "Bold centered animated text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Scarecrows lining up dramatically for Red Rover",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Storyline escalation and character reaction in Roblox world",
+     "motion": "fast camera whip"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Comedic or chaotic resolution of the game",
+     "motion": "freeze frame highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
+   "animation_moves": [
+    "snap camera zoom",
+    "kinetic character squash and stretch",
+    "word-synced visual pop",
+    "dramatic low-angle shot"
+   ],
+   "captions": "bold dynamic word-by-word animated center captions",
+   "voice": "expressive high-energy storytelling narrative",
+   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
+   "avoid": [
+    "slow introductory monologue",
+    "static character framing",
+    "cluttered screen elements",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
+   "id": "xqbF37gGymQ",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 3017003,
+   "title": "The Scarecrows Play RED ROVER.. 🌽",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
     "seconds": 3,
     "pattern": "High-stakes chase in media res into a safe house",
     "text_style": "Urgent imperative command shouted over roaring monster sounds"
@@ -581,117 +692,6 @@
    "niche": "Gaming",
    "views": 1434161,
    "title": "Rahasmayi Chudi Bechne Wali Aurat..😨 Horror Story #shorts #mystery #trending",
-   "learned": "2026-12-06"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "High-stakes challenge statement with instant gameplay action",
-    "text_style": "kinetic callouts with bold contrast"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Sheru Bhai challenge alert over intense Granny footage",
-     "motion": "rapid zoom-in with screen shake"
-    },
-    {
-     "beat": "setup",
-     "seconds": 7,
-     "shown": "Hiding spot mechanics and rules of the challenge",
-     "motion": "quick whip pan across map"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Close-call escape from Granny while hiding",
-     "motion": "slow-motion highlight on enemy movement"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
-   "animation_moves": [
-    "snap zoom",
-    "screen shake effect",
-    "kinetic word highlight",
-    "pop-in element reveal"
-   ],
-   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
-   "voice": "high-energy, expressive commentary with heightened tension",
-   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
-   "avoid": [
-    "long static intros",
-    "unclear challenge rules",
-    "monotone vocal delivery"
-   ],
-   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
-   "id": "B3CGluxZk08",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_horror_story",
-   "niche": "Gaming",
-   "views": 2123140,
-   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
-   "learned": "2026-12-06"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 1.5,
-    "pattern": "Nostalgic game twist with eerie visual characters",
-    "text_style": "Bold centered animated text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Scarecrows lining up dramatically for Red Rover",
-     "motion": "snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Storyline escalation and character reaction in Roblox world",
-     "motion": "fast camera whip"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Comedic or chaotic resolution of the game",
-     "motion": "freeze frame highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
-   "animation_moves": [
-    "snap camera zoom",
-    "kinetic character squash and stretch",
-    "word-synced visual pop",
-    "dramatic low-angle shot"
-   ],
-   "captions": "bold dynamic word-by-word animated center captions",
-   "voice": "expressive high-energy storytelling narrative",
-   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
-   "avoid": [
-    "slow introductory monologue",
-    "static character framing",
-    "cluttered screen elements",
-    "monotone vocal delivery"
-   ],
-   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
-   "id": "xqbF37gGymQ",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_horror_story",
-   "niche": "Gaming",
-   "views": 3017003,
-   "title": "The Scarecrows Play RED ROVER.. 🌽",
    "learned": "2026-12-06"
   },
   {
@@ -985,6 +985,245 @@
    "niche": "gaming",
    "views": 12268278,
    "title": "a roblox wedding present 💍",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "Curiosity gap mystery premise",
+    "text_style": "bold dynamic text overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "close-up of vintage radio with mysterious glow",
+     "motion": "rapid zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7.5,
+     "shown": "thematic room setting introducing grandfather's story",
+     "motion": "slow tracking shot"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 10.0,
+     "shown": "chilling revelation or prediction coming true",
+     "motion": "glitch transition and flash"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
+   },
+   "visual_language": "Atmospheric storytelling visuals with high-contrast dynamic text and warm vintage tones.",
+   "animation_moves": [
+    "rapid zoom-in",
+    "glitch effect",
+    "word-by-word caption pop",
+    "vignette pulse"
+   ],
+   "captions": "animated bottom-center dynamic captions with key mystery terms highlighted",
+   "voice": "suspenseful, expressive storytelling tone with deliberate pauses for drama",
+   "audio_bed": "mysterious ambient tension track layered with retro radio static sound effects",
+   "avoid": [
+    "slow non-engaging intros",
+    "monotone narrative voice",
+    "cluttered screen visuals"
+   ],
+   "why_it_works": "Combines nostalgia with a high-curiosity premise ('radio predicting the future') to instantly hook viewers and sustain retention.",
+   "id": "RKTBeBDGHWw",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 172288,
+   "title": "Geleceği Bilen Radyo 📻",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-Stakes Time Lock Mystery",
+    "text_style": "bold punchy upper-case with high contrast"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Dramatic title overlay 'Hunted for 17 Years' with cassette tape visual",
+     "motion": "rapid zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 12,
+     "shown": "1984 radio recording visual and 2007 internet forum post screenshots",
+     "motion": "smooth pan across archival imagery"
+    },
+    {
+     "beat": "escalation",
+     "seconds": 25,
+     "shown": "Timeline of global internet search efforts and dead ends",
+     "motion": "fast cut list pop-ups"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 45,
+     "shown": "2024 photo of Michael Haedrich and German band FEX reveal",
+     "motion": "scale-up highlight"
+    },
+    {
+     "beat": "outro",
+     "seconds": 60,
+     "shown": "Audio sample playout with call to action",
+     "motion": "fade out"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.1,
+    "cuts_per_minute": 28
+   },
+   "visual_language": "Kinetic storytelling with high-contrast text overlays, retro cassette/radio graphics, forum screenshots, and visual timeline highlights.",
+   "animation_moves": [
+    "rapid snap zoom",
+    "word-by-word kinetic text pop",
+    "screenshot slide-in",
+    "waveform pulse visualizer"
+   ],
+   "captions": "bold lower-third center-aligned word-by-word highlighted captions",
+   "voice": "energetic, intrigue-driven storytelling tone with dramatic emphasis on key timeline beats",
+   "audio_bed": "suspenseful background synth pulsing under narration, fading into the actual 1980s synth-pop song snippet at the reveal",
+   "avoid": [
+    "slow introductory build-up",
+    "cluttered multi-line text blocks",
+    "spoiling the band name in the first frame"
+   ],
+   "why_it_works": "Taps into a famous viral internet lore event (the resolution of the Most Mysterious Song on the Internet). The title creates an immediate curiosity gap about the oblivious musician, driving strong completion rates.",
+   "id": "7eCau5iNPm4",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 29420,
+   "title": "The Internet Hunted His Song for 17 YEARS. He Had No Idea 💀 #Lostwave #Music #shorts",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Direct utility promise showing high-demand item/code",
+    "text_style": "bold vibrant text overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Title asking 'Want the best radio codes in MM2?' with catchy audio clip",
+     "motion": "rapid snap zoom onto MM2 radio item"
+    },
+    {
+     "beat": "setup",
+     "seconds": 5,
+     "shown": "Gameplay clip playing the first music track with code overlay",
+     "motion": "slow background pan with kinetic code pop-up"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 8,
+     "shown": "Rapid-fire list of working trendy radio IDs with track previews",
+     "motion": "word-by-word slide in with pulsing track text"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Bright Roblox gameplay background paired with large high-contrast numbers for radio IDs.",
+   "animation_moves": [
+    "pop-in code cards",
+    "beat-synced zoom",
+    "glowing text effect"
+   ],
+   "captions": "Center-screen high-contrast bold captions displaying exact code numbers",
+   "voice": "Energetic upbeat voiceover or clear AI voice calling out song titles",
+   "audio_bed": "Short previews of trending TikTok/gaming songs matching featured radio IDs",
+   "avoid": [
+    "expired or clickbait fake codes",
+    "blurry small font numbers",
+    "long talking intro without showing codes"
+   ],
+   "why_it_works": "Provides instant value and high utility to Roblox MM2 players looking for working audio IDs, driving saves and shares.",
+   "id": "3pYTdJKoPVs",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 19492,
+   "title": "Коды на радио в мм2/ммв!🎧🎵 #код #roblox #мм2 #радио #музыка #коды",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Sensationalized 2 AM horror trope with exaggerated emoji",
+    "text_style": "High-pitched dramatic Hindi voiceover with urgency"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Dramatic night jungle scene with glowing eyes or eerie radio icon",
+     "motion": "Sudden crash zoom on character/radio"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Block character walking with flashlight in misty woods, radio static sound",
+     "motion": "Slow forward camera push with camera shake"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Abrupt spooky warning voice ('Peeche mat mudna!') followed by incomplete cliffhanger",
+     "motion": "Screen blur and fast spin flip"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Low-fidelity block-style 3D render, dark contrast night filter, heavy reliance on red arrows, fog effects, and exaggerated shock visual cues.",
+   "animation_moves": [
+    "rapid jump zooms",
+    "screen shake on sound cues",
+    "flashing dark red vignettes"
+   ],
+   "captions": "Center-screen yellow and neon red Hinglish auto-captions with red stroke",
+   "voice": "Overly dramatic AI voiceover (Text-To-Speech) with forced whisper tone",
+   "audio_bed": "Stock creepy ambient synth hum layered with loud jump-scare screech SFX",
+   "avoid": [
+    "Melodramatic clickbait hooks with weak/unresolved narrative payoffs",
+    "Overusing generic horror clichés like '2 AM' and random spooky voices",
+    "Monotone or artificial TTS narration that breaks immersion",
+    "Low-effort cliffhangers designed solely to bait comments"
+   ],
+   "why_it_works": "Relies on high-contrast sensational titles and formulaic creepypasta tropes to capture quick scrollers, though low engagement signals suggest weak retention due to predictable clickbait execution.",
+   "id": "euCBSePm_0o",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 1154,
+   "title": "Raat Ke 2 Baje Jungle Mein Radio Ki Aawaz! 😱 | Block Master Mystery Short #shorts",
    "learned": "2026-12-07"
   }
  ]

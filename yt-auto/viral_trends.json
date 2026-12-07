@@ -74,5 +74,24 @@
   "instagram_read": 0,
   "added_short": 8,
   "added_long": 3
+ },
+ "gaming_story_minecraft_d0a27e37": {
+  "date": "2026-12-07",
+  "themes": [
+   "Solitary survival in overgrown abandoned Minecraft mega-cities",
+   "Static radio signals broadcasting from forgotten bedrock bunkers",
+   "Uncovering lore left behind by the last vanished players",
+   "Deciphering mysterious audio coordinates across empty server maps"
+  ],
+  "hooks": [
+   "I thought I was the only player left in this empty city until...",
+   "A radio frequency just started broadcasting from deep underground...",
+   "Day 100 as the final human survivor, and the radio just called my name.",
+   "This static signal proves someone else is still alive in this world."
+  ],
+  "youtube_read": 15,
+  "instagram_read": 0,
+  "added_short": 8,
+  "added_long": 3
  }
 }
