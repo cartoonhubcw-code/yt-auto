@@ -223,84 +223,85 @@ def _synthesize_ideas_and_angle(
     profile: dict,
     category_type: str,
     format_kind: str,
+    niche_records: list[dict],
     cat_records: list[dict],
     topic_records: list[dict],
     winners: list[dict],
     weak: list[dict],
     past: list[str],
 ) -> dict:
-    """Turn discovered YouTube metadata into grouped themes, unverified idea notes, and a unique angle."""
-    want_topic = profile.get("sub_topic") or profile.get("main_topic") or ""
-    existing_titles = [r["title"] for r in (topic_records + cat_records)[:20]]
+    """Turn 3-tier discovered YouTube metadata (Niche -> Category -> Domain/Topic) into themes & unique angle."""
+    want_dom = profile.get("domain") or ""
+    want_topic = profile.get("sub_topic") or profile.get("main_topic") or want_dom or ""
 
-    # Deterministic fallback if no LLM quota or dry run
     def _fallback():
         ideas = [r["title"] for r in winners[:4]]
         angle = (
-            f"Fresh {category_type or 'story'} angle on {profile.get('label')}: "
-            f"focus on the overlooked cause-and-effect or common misconception in {want_topic or profile.get('niche')}."
+            f"Fresh {category_type or 'story'} angle on {profile.get('label')} ({want_dom or profile.get('niche')}): "
+            f"focus on the overlooked cause-and-effect or vivid conflict in {want_topic or profile.get('niche')}."
         )
-        picked_topic = want_topic or (winners[0]["title"] if winners else f"{profile.get('niche')} explained")
+        picked_topic = want_topic or (winners[0]["title"] if winners else f"{want_dom or profile.get('niche')} explained")
         return {
+            "niche_themes": [r["title"][:60] for r in niche_records[:4]],
             "category_themes": [r["title"][:60] for r in cat_records[:5]],
             "youtube_ideas": ideas,
             "viewer_questions": [],
             "chosen_topic": picked_topic,
             "unique_angle": angle,
-            "why_different": "Focuses on a verified, self-contained explanation rather than repeating trending clickbait titles.",
+            "why_different": "Focuses on an original storyline/verified facts tailored to Niche, Category & Domain without copying creator scripts.",
             "avoid_patterns": [w["title"][:80] for w in weak[:2]],
         }
 
-    if not (cat_records or topic_records):
+    if not (niche_records or cat_records or topic_records):
         return _fallback()
 
-    cat_summary = "\n".join(f"- [{r['vph']}/h, {r['views']} views] {r['title']}" for r in cat_records[:10])
+    niche_summary = "\n".join(f"- [{r['vph']}/h, {r['views']} views] {r['title']}" for r in niche_records[:6])
+    cat_summary = "\n".join(f"- [{r['vph']}/h, {r['views']} views] {r['title']}" for r in cat_records[:8])
     top_summary = "\n".join(
         f"- [{r['vph']}/h, eng={r['eng_rate']}, {r['views']} views] {r['title']} | {r['description'][:120]}"
         for r in (winners + topic_records[:6])[:10]
     )
     weak_summary = "\n".join(f"- [{r['vph']}/h, eng={r['eng_rate']}] {r['title']}" for r in weak[:3])
-    prompt = f"""You are a YouTube & Reels research strategist.
-Selected niche/category: {profile.get('niche')}
-Selected content type: {category_type or 'story'}
-Requested main topic: {profile.get('main_topic') or '(auto-pick from niche trends)'}
-Requested sub-topic: {profile.get('sub_topic') or '(auto-pick a fresh non-duplicate sub-topic)'}
+    prompt = f"""You are a YouTube & Reels multi-stage research strategist.
+Stage 1 - Selected Niche: {profile.get('niche')}
+Stage 2 - Selected Category: {category_type or 'story'}
+Stage 3 - Selected Sub-Niche / Domain / Universe: {want_dom or '(open — infer top trending domain inside Niche)'}
+Stage 4 - Requested Topic: {profile.get('main_topic') or '(auto-pick)'} | Sub-Topic: {profile.get('sub_topic') or '(auto-pick)'}
 Target output format: {format_kind}
 
-1. TOP VIDEOS IN THIS NICHE (broad category landscape):
+1. BROAD VIRAL VIDEOS & REELS ACROSS THE WHOLE NICHE:
+{niche_summary or '(none)'}
+
+2. TOP VIDEOS FOR THIS CATEGORY INSIDE THE NICHE:
 {cat_summary or '(none)'}
 
-2. TRENDING VIDEOS FOR THIS TOPIC / CONTENT TYPE:
+3. TRENDING VIDEOS FOR THIS SPECIFIC DOMAIN / TOPIC / SUB-TOPIC:
 {top_summary or '(none)'}
 
-3. WEAK / OVERDONE / CRINGE EXAMPLES TO AVOID:
+4. WEAK / OVERDONE / CRINGE EXAMPLES TO AVOID:
 {weak_summary or '(none)'}
 
-4. OUR PAST VIDEOS (do NOT repeat these topics or angles):
+5. OUR PAST VIDEOS (do NOT repeat these topics or angles):
 {past[-25:]}
 
 Tasks:
-- Group what content types & sub-topics are winning in this niche.
-- Extract key claims/questions people ask on YouTube (mark them as IDEAS ONLY to be fact-checked later, never proof).
-- Propose ONE fresh, original topic & angle that:
-  (a) strictly matches the user's chosen niche, main topic, sub-topic (if given), and content type;
-  (b) does NOT copy any creator's title or repeat our past videos;
-  (c) picks an under-served perspective, hidden mechanism, or common myth vs. verified truth.
-- List specific clichés/cringe patterns seen in the weak/overdone videos to avoid.
+- Summarize what is viral across the broad Niche and specifically inside the selected Category & Domain.
+- Extract key viewer hooks/questions (IDEAS ONLY — never plot copy or factual proof).
+- Propose ONE fresh, original angle strictly anchored to `{profile.get('niche')} -> {category_type or 'story'} -> {want_dom or profile.get('label')} -> {want_topic}` that never duplicates trending titles or past videos.
 
 Return ONLY JSON:
 {{
-  "category_themes": ["3-5 themes working in this niche"],
-  "youtube_ideas": ["4-6 factual claims, hooks, or talking points seen on YouTube (to verify later)"],
-  "viewer_questions": ["2-4 questions viewers care about"],
+  "niche_themes": ["2-4 broad viral trends in this niche"],
+  "category_themes": ["3-5 winning patterns in this category + domain"],
+  "youtube_ideas": ["4-6 talking points or hooks seen on YouTube (ideas only)"],
+  "viewer_questions": ["2-4 questions viewers ask"],
   "chosen_topic": "concise topic/sub-topic title (keep user's topic if provided)",
-  "unique_angle": "2 sentences describing the fresh angle",
-  "why_different": "1 sentence explaining how this avoids repeating trending videos or past uploads",
+  "unique_angle": "2 sentences describing the fresh angle anchored to Niche+Category+Domain+Topic",
+  "why_different": "1 sentence explaining how this stays original",
   "avoid_patterns": ["3-5 cringe/overused patterns to avoid"]
 }}"""
     try:
         d = llm.generate_json(prompt, validate=lambda x: x.get("chosen_topic") and x.get("unique_angle"))
-        # Enforce non-duplication against history
         if any(_similarity(d["chosen_topic"], p) > 0.8 for p in past):
             d["why_different"] = str(d.get("why_different", "")) + " (Angle shifted to avoid past overlap.)"
         return d
@@ -312,10 +313,11 @@ Return ONLY JSON:
 def _cache_key(profile: dict, category_type: str = "", format_kind: str = "short") -> str:
     cat_norm = niche.norm_key(category_type or profile.get("category") or "story")
     sig = "|".join([
-        niche.norm_key(profile.get("key") or ""),
+        niche.norm_key(profile.get("niche") or ""),
+        cat_norm,
+        niche.norm_key(profile.get("domain") or ""),
         niche.norm_key(profile.get("main_topic") or ""),
         niche.norm_key(profile.get("sub_topic") or ""),
-        cat_norm,
         niche.norm_key(format_kind or "short"),
     ])
     return hashlib.sha1(sig.encode()).hexdigest()[:16]
@@ -335,7 +337,7 @@ def run_discovery(
     format_kind: str = "short",
     force: bool = False,
 ) -> dict:
-    """Run Category -> Topic -> Trending/Weak discovery and return the structured discovery pack."""
+    """Run Niche -> Category -> Domain -> Topic hierarchical discovery with full cache isolation."""
     ckey = _cache_key(profile, category_type, format_kind)
     cache = _load_cache()
     hit = cache.get(ckey)
@@ -346,13 +348,17 @@ def run_discovery(
     prefer_short = format_kind != "long"
     dur = "short" if prefer_short else "any"
 
-    cat_records, topic_records = [], []
+    niche_records, cat_records, topic_records = [], [], []
     if key:
-        niche_q = profile.get("niche_queries") or [profile.get("niche") or profile.get("label")]
-        cat_ids = _yt_search(key, niche_q, duration="any", max_per_q=10)
+        niche_q = (profile.get("niche_queries") or [profile.get("niche") or profile.get("label")])[:2]
+        niche_ids = _yt_search(key, niche_q, duration="any", max_per_q=8)
+        niche_records = _fetch_videos_and_channels(key, niche_ids)
+
+        cat_q = (profile.get("category_queries") or [f"{profile.get('niche')} {category_type}".strip()])[:2]
+        cat_ids = _yt_search(key, cat_q, duration="any", max_per_q=8)
         cat_records = _fetch_videos_and_channels(key, cat_ids)
 
-        topic_q = profile.get("yt_queries") or [profile.get("label")]
+        topic_q = (profile.get("yt_queries") or profile.get("domain_queries") or [profile.get("label")])[:2]
         topic_ids = _yt_search(key, topic_q, duration=dur, max_per_q=15)
         if not topic_ids and dur != "any":
             topic_ids = _yt_search(key, topic_q, duration="any", max_per_q=15)
@@ -360,20 +366,22 @@ def run_discovery(
     else:
         print("[discover] YOUTUBE_API_KEY not set - using offline/LLM discovery fallback")
 
-    winners, weak = _select_winners_and_weak(topic_records or cat_records, prefer_short=prefer_short)
+    winners, weak = _select_winners_and_weak(topic_records or cat_records or niche_records, prefer_short=prefer_short)
     past = _past_titles()
     synthesis = _synthesize_ideas_and_angle(
-        profile, category_type, format_kind, cat_records, topic_records, winners, weak, past
+        profile, category_type, format_kind, niche_records, cat_records, topic_records, winners, weak, past
     )
 
     result = {
         "ts": time.time(),
         "date": dt.date.today().isoformat(),
         "niche": profile.get("niche"),
+        "domain": profile.get("domain") or "",
         "main_topic": profile.get("main_topic"),
         "sub_topic": profile.get("sub_topic"),
         "category_type": category_type,
         "format_kind": format_kind,
+        "niche_top": niche_records[:6],
         "category_top": cat_records[:8],
         "topic_top": topic_records[:10],
         "winners": winners,
@@ -383,8 +391,8 @@ def run_discovery(
     cache[ckey] = result
     _save_cache(cache)
     print(
-        f"[discover] niche='{profile.get('niche')}' topic='{profile.get('label')}' "
-        f"({len(cat_records)} category, {len(topic_records)} topic videos, "
+        f"[discover] niche='{profile.get('niche')}' cat='{category_type}' dom='{profile.get('domain')}' topic='{profile.get('label')}' "
+        f"({len(niche_records)} niche, {len(cat_records)} category, {len(topic_records)} domain/topic, "
         f"{len(winners)} winners, {len(weak)} weak/cringe)"
     )
     return result

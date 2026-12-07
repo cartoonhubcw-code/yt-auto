@@ -127,7 +127,7 @@ def _write_script(topic: str, focus=None, extra: str = "", profile=None, materia
         extra_full = "\n".join(x for x in (story_block, discovery_block, extra) if x)
         return llm.generate_json(_fix(ramayana_prompts.long_prompt(topic, _SPEAK, prof.get("key") or focus, extra_full)), validate=_validate)
     prompt = f"""You write scripts for a faceless 3D animated YouTube channel about {prof.get('niche') or config.NICHE}, for {config.AUDIENCE}.
-Topic: "{topic}"
+Topic: "{topic}" | Domain/Universe: "{prof.get('domain') or '(auto)'}" | Main Topic: "{prof.get('main_topic') or topic}" | Sub-Topic: "{prof.get('sub_topic') or '(none)'}" | Category: "{prof.get('category') or 'Story'}"
 Language: {config.LANGUAGE}
 
 {story_block}
@@ -148,7 +148,7 @@ Rules:
   * Scenes 4-8 (ESCALATION & CRISIS): Rising conflict, mistakes, setbacks, and peak crisis with concrete visual actions.
   * Scenes 9-10 (TWIST / TURNING POINT): The clever breakthrough or unexpected reversal.
   * Scene {config.SCENES - 1} (PROPER ENDING): Complete satisfying payoff + final line that loops or echoes Scene 0.
-- TOPIC ANCHOR: Keep the title, hook, and every scene focused specifically on "{topic}" (not generic background on the broader category).
+- TOPIC ANCHOR & PLOT FIREWALL: Keep the title, hook, and every scene locked 100% to "{topic}" within Domain "{prof.get('domain') or prof.get('niche') or config.NICHE}". Take visual style/mood from researched trends, but take 100% of the plot, characters, and facts from Topic + Sub-Topic + Research (never copy plotlines from reference viral videos).
 - ORIGINALITY: NEVER copy sentences, wording, or scene order from YouTube videos or source pages. Write fresh narration in your own voice.
 {_speak_rules()}
 - No stage directions, no emojis, no markdown.
@@ -175,7 +175,7 @@ def _write_short_script(topic: str, focus=None, extra: str = "", profile=None, m
         extra_full = "\n".join(x for x in (story_block, discovery_block, extra) if x)
         return llm.generate_json(_fix(ramayana_prompts.short_prompt(topic, _SPEAK, prof.get("key") or focus, extra_full)), validate=_validate_short)
     prompt = f"""You write scripts for immersive 3D animated vertical SHORTS / REELS (75-100 seconds) for a channel about {prof.get('niche') or config.NICHE}, targeting {config.AUDIENCE}.
-Topic: "{topic}"
+Topic: "{topic}" | Domain/Universe: "{prof.get('domain') or '(auto)'}"
 Main Topic: "{prof.get('main_topic') or topic}" | Sub-Topic: "{prof.get('sub_topic') or '(none)'}" | Category: "{prof.get('category') or 'Story'}"
 Language: {config.LANGUAGE}
 
@@ -201,7 +201,7 @@ Rules:
   * "speaker": "narrator" (default), "radio" (speaker/broadcast), or "npc" (short character dialogue line).
   * "note_text": short readable text (max 10 words) ONLY when a readable sign/note/clue appears; otherwise "".
 - ABSOLUTELY NO "watch the full video", "link in description", "part 2", "check the channel" or any pointer to other content.
-- TOPIC ANCHOR: Keep the title, characters, setting, and every scene focused specifically on "{topic}".
+- TOPIC ANCHOR & PLOT FIREWALL: Keep the title, characters, setting, and every scene focused specifically on "{topic}" within Domain "{prof.get('domain') or prof.get('niche') or config.NICHE}". Take ONLY visual/character/camera/music styling from viral reference Shorts; take 100% of plot, character identities, and facts from Topic + Sub-Topic + Research.
 - ORIGINALITY: NEVER copy another creator's lines or structure verbatim.
 {_speak_rules()}
 - No stage directions, no emojis, no markdown.

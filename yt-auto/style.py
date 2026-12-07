@@ -37,9 +37,15 @@ def pick(fmt):
     if want != "auto":
         return {k: v for k, v in profiles.items() if k.lower() == want}
     orient = "vertical" if fmt["height"] > fmt["width"] else "horizontal"
+    active_prof = getattr(config, "ACTIVE_PROFILE", None) or {}
+    want_scope = active_prof.get("scope_key") or active_prof.get("key") or ""
     if config.is_ramayana() and getattr(config, "STYLE_ONLY_RAMAYANA", True):
         rama = {k: v for k, v in profiles.items() if k.startswith("ramayana_") or v.get("mode") == "ramayana"}
-        profiles = rama or profiles               # tech-channel profiles (cars, USB...) must not steer a Ramayana video
+        profiles = rama or profiles               # tech-channel profiles must not steer a Ramayana video
+    elif want_scope:
+        scoped = {k: v for k, v in profiles.items() if v.get("mode") == want_scope}
+        if scoped:
+            profiles = scoped
     same = {k: v for k, v in profiles.items() if v.get("format") == orient}
     return same or profiles
 
@@ -77,8 +83,8 @@ def apply(fmt):
     if tr:
         out["transition"] = round(_clamp(tr, 0.15, 0.35), 2)
     cy = avg("caption_y")
-    if cy and fmt["height"] > fmt["width"]:                    # captions at the learned height (vertical only)
-        out["cap_margin"] = int(fmt["height"] - (cy * fmt["height"] + fmt["cap_size"] * 0.6))
+    if cy and fmt["height"] > fmt["width"]:                    # captions at the learned height, clamped safely above Shorts overlay
+        out["cap_margin"] = max(320, int(fmt["height"] - (cy * fmt["height"] + fmt["cap_size"] * 0.6)))
     out["style_from"] = sorted(chosen)
     return out
 

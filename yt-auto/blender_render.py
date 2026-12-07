@@ -17,9 +17,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 import animations
 import config
+import textures_3d
 
 HERE = Path(__file__).parent
-RENDER_FPS = 24
+RENDER_FPS = 15
+BATCH_SCENES = 3
 TEMPLATES = {"3d_cut": "cut", "3d_stack": "stack", "3d_gears": "gears"}
 FALLBACK_2D = {"3d_cut": "blocks", "3d_stack": "flow", "3d_gears": "cycle"}
 
@@ -311,17 +313,41 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
     for cid, cinfo in cast_raw.items():
         ftex = {}
         feats = cinfo.get("face_features") or ()
+        skin_h = cinfo.get("skin", "#ffcc99")
+        hair_h = cinfo.get("hair", "#2b1d14")
+        hstyle = cinfo.get("hair_style", "short")
         for emo in sorted(used_emos.get(cid, {"neutral"})):
             fp = faces_dir / f"{cid}_{emo}.png"
-            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp, mouth_open=False, face_features=feats)
+            textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, emo, fp, mouth_open=False, face_features=feats)
             ftex[emo] = str(fp)
             fp_talk = faces_dir / f"{cid}_{emo}_talk.png"
-            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp_talk, mouth_open=True, face_features=feats)
+            textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, emo, fp_talk, mouth_open=True, face_features=feats)
             ftex[f"{emo}_talk"] = str(fp_talk)
         fp_blk = faces_dir / f"{cid}_blink.png"
-        _draw_face_png(cinfo.get("skin", "#ffcc99"), "neutral", fp_blk, blink=True, face_features=feats)
+        textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, "neutral", fp_blk, blink=True, face_features=feats)
         ftex["blink"] = str(fp_blk)
-        cast_spec[cid] = dict(cinfo, face_textures=ftex)
+        sh_path = faces_dir / f"{cid}_shirt.png"
+        textures_3d.draw_outfit_png(cinfo.get("shirt", "#3b82c4"), cinfo.get("pants", "#2c3e50"), cinfo.get("role", ""), sh_path)
+        cast_spec[cid] = dict(cinfo, face_textures=ftex, shirt_texture=str(sh_path))
+
+    # Procedural environment & crowd textures (zero external dependencies)
+    tex_dir = work / "_env_tex"
+    tex_dir.mkdir(parents=True, exist_ok=True)
+    first_pal = next(((s.get("story_3d") or {}).get("palette") or {} for s in scenes if s.get("story_3d")), {})
+    w_hex = first_pal.get("wall", "#8f8d85")
+    g_hex = first_pal.get("ground", "#4b4e54")
+    a_hex = first_pal.get("accent", "#d4b464")
+    sign_txt = "HOME" if any(k in (script.get("title", "") + str(script.get("_story", ""))).lower() for k in ("bunker", "home", "survivor", "last human", "zombie")) else (script.get("title", "SCENE").split()[0][:8] or "TOWN")
+    env_textures = {
+        "building_grid": str(textures_3d.draw_env_texture_png("building_grid", w_hex, a_hex, g_hex, tex_dir / "building_grid.png")),
+        "corrugated_metal": str(textures_3d.draw_env_texture_png("corrugated_metal", w_hex, a_hex, g_hex, tex_dir / "corrugated_metal.png")),
+        "concrete_bunker": str(textures_3d.draw_env_texture_png("concrete_bunker", w_hex, a_hex, g_hex, tex_dir / "concrete_bunker.png")),
+        "wood_planks": str(textures_3d.draw_env_texture_png("wood_planks", w_hex, a_hex, g_hex, tex_dir / "wood_planks.png")),
+        "asphalt_city": str(textures_3d.draw_env_texture_png("asphalt_city", w_hex, a_hex, g_hex, tex_dir / "asphalt_city.png")),
+        "sign_board": str(textures_3d.draw_env_texture_png("sign_board", w_hex, a_hex, g_hex, tex_dir / "sign_board.png", sign_text=sign_txt)),
+        "zombie_face": str(textures_3d.draw_wrapped_head_png("#849686", "#3d423e", "short", "angry", tex_dir / "zombie_face.png", face_features=["zombie"])),
+        "zombie_shirt": str(textures_3d.draw_outfit_png("#525c54", "#3b3e42", "zombie torn", tex_dir / "zombie_shirt.png")),
+    }
 
     sky_dir = work / "_skies"
     sky_dir.mkdir(parents=True, exist_ok=True)
@@ -357,8 +383,8 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         badge_textures[btxt] = str(bp)
 
     W, H = fmt["width"], fmt["height"]
-    # Render at 540p in Blender for ~58% less CPU load, then Lanczos upscale cleanly to 1080p in FFmpeg
-    target_short_side = 540
+    # Render at 480p in Blender for fast CPU speed, then Lanczos upscale cleanly to 1080p in FFmpeg
+    target_short_side = 480
     scale_k = min(1.0, target_short_side / min(W, H))
     rx = max(360, int(round(W * scale_k)) // 2 * 2)
     ry = max(360, int(round(H * scale_k)) // 2 * 2)
@@ -396,6 +422,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
             "atmosphere": atmo,
             "palette": st3.get("palette") or {},
             "crowd": st3.get("crowd") or "none",
+            "crowd_style": st3.get("crowd_style") or ((script.get("world_look") or {}).get("crowd_style")) or "neutral",
             "overlay": ov_type,
             "note_key": str(i) if str(i) in note_textures else "",
             "talk_frames": talk_frames,
@@ -408,7 +435,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
 
     engine = getattr(config, "BLENDER_ENGINE", "WORKBENCH")
     use_2d_bg = bool(getattr(config, "STORY_2D_BG", False))
-    spec = {
+    base_spec = {
         "fps": RENDER_FPS,
         "res": [rx, ry],
         "engine": engine,
@@ -416,52 +443,76 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         "transparent_bg": use_2d_bg,
         "cast": cast_spec,
         "assets_dir": str(HERE / "assets_glb"),
+        "env_textures": env_textures,
         "sky_textures": sky_textures,
         "note_textures": note_textures,
         "badge_textures": badge_textures,
-        "scenes": scenes_spec,
+        "scenes": [],
     }
-    spec_path = work / "story3d_spec.json"
-    spec_path.write_text(json.dumps(spec), encoding="utf-8")
 
-    # Try fast Workbench first; fall back to low-sample Cycles CPU if OpenGL/xvfb fails
-    rendered_ok = False
-    for eng_try in ([engine, "CYCLES"] if engine != "CYCLES" else ["CYCLES"]):
-        spec["engine"] = eng_try
+    # Render in small chunks (3 scenes per Blender process) so progress prints live & batches never stall
+    rendered_scenes = []
+    batch_timeout = max(240, min(600, int(getattr(config, "BLENDER_TIMEOUT", 1200)) // 2))
+    run_env = dict(os.environ)
+    if shutil.which("xvfb-run"):
+        run_env.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
+        run_env.setdefault("GALLIUM_DRIVER", "llvmpipe")
+
+    total_batches = (len(scenes_spec) + BATCH_SCENES - 1) // BATCH_SCENES
+    import time as _tmod
+    for b_idx in range(total_batches):
+        chunk = scenes_spec[b_idx * BATCH_SCENES:(b_idx + 1) * BATCH_SCENES]
+        spec = dict(base_spec, scenes=chunk)
+        spec_path = work / f"story3d_spec_{b_idx}.json"
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
+        t_b0 = _tmod.time()
+        batch_ok = False
         try:
             r = subprocess.run(
                 _blender_cmd("blender_story.py", spec_path),
                 capture_output=True,
                 text=True,
-                timeout=max(300, int(getattr(config, "BLENDER_TIMEOUT", 1200))),
+                timeout=batch_timeout,
+                env=run_env,
             )
             all_have_frames = all(
                 len(list(Path(sc["out_dir"]).glob("f_*.png"))) >= sc["frames"]
-                for sc in scenes_spec
+                for sc in chunk
             )
             if r.returncode == 0 and all_have_frames:
                 for line in (r.stdout or "").splitlines():
                     if "[blender_story]" in line:
                         print(line)
-                print(f"[blender:3d] rendered {len(scenes_spec)} scenes via {eng_try} ({rx}x{ry}@{RENDER_FPS}fps)")
-                rendered_ok = True
-                break
-            print(f"[blender:3d] {eng_try} incomplete (rc={r.returncode}): {(r.stderr or r.stdout)[-400:]}")
+                n_fr = sum(sc["frames"] for sc in chunk)
+                print(f"[blender:3d] batch {b_idx + 1}/{total_batches} OK ({len(chunk)} scenes, {n_fr} frames in {_tmod.time() - t_b0:.1f}s via {engine})")
+                batch_ok = True
+                rendered_scenes.extend(chunk)
+            else:
+                tail = (r.stderr or r.stdout or "")[-600:]
+                print(f"[blender:3d] batch {b_idx + 1}/{total_batches} incomplete (rc={r.returncode}): {tail}")
+        except subprocess.TimeoutExpired as te:
+            print(f"[blender:3d] batch {b_idx + 1}/{total_batches} TIMED OUT after {batch_timeout}s: {(te.stderr or '')[-300:]}")
         except Exception as e:  # noqa: BLE001
-            print(f"[blender:3d] {eng_try} failed: {str(e)[:200]}")
+            print(f"[blender:3d] batch {b_idx + 1}/{total_batches} failed: {str(e)[:300]}")
+        if not batch_ok:
+            # Salvage any completed scenes from chunk; drop incomplete ones
+            for sc in chunk:
+                if len(list(Path(sc["out_dir"]).glob("f_*.png"))) >= sc["frames"]:
+                    rendered_scenes.append(sc)
 
-    if not rendered_ok:
+    if not rendered_scenes:
         return {}
+    scenes_spec = rendered_scenes
 
     out_map = {}
     scope_png = work / "_scope_mask.png"
     atmo_vf = {
-        "sunbeams": ",eq=brightness=0.03:contrast=1.05,colorbalance=rs=0.06:gs=0.03:bs=-0.04",
-        "dust": ",colorbalance=rs=0.05:gs=0.03:bs=-0.03",
-        "sparks": ",eq=saturation=1.15:contrast=1.06,colorbalance=rs=0.07:gs=0.02:bs=-0.02",
-        "rain": ",colorbalance=bs=0.08:rs=-0.04,noise=alls=7:allf=t",
-        "mist": ",eq=brightness=0.02:contrast=0.95,colorbalance=gs=0.04:bs=0.06",
+        "sunbeams": ",eq=brightness=0.03:contrast=1.08:saturation=1.08,colorbalance=rs=0.06:gs=0.03:bs=-0.04",
+        "dust": ",eq=contrast=1.07,colorbalance=rs=0.05:gs=0.03:bs=-0.03",
+        "sparks": ",eq=saturation=1.18:contrast=1.10,colorbalance=rs=0.08:gs=0.02:bs=-0.02",
+        "rain": ",eq=contrast=1.08,colorbalance=bs=0.09:rs=-0.04,noise=alls=7:allf=t",
+        "mist": ",eq=brightness=0.01:contrast=1.04:saturation=0.92,colorbalance=gs=0.03:bs=0.06",
+        "clear": ",eq=contrast=1.06:saturation=1.06",
     }
     for sc, dur in zip(scenes_spec, [durations[x["idx"]] for x in scenes_spec]):
         idx = sc["idx"]

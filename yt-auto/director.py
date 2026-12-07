@@ -6,6 +6,7 @@ import re
 import config
 import llm
 import scene_engine
+import trend_learner
 import trend_recipe
 
 BATCH_2D = 5
@@ -13,6 +14,7 @@ BATCH_3D = 6
 MOTION_MIN = 2
 
 ENVS = ("suburban_street", "park_hill", "indoor_room", "temple_courtyard", "schoolyard", "arena", "tech_lab")
+MOODS = ("daylight", "dawn", "sunset", "night")
 POSES = ("walk", "run", "jump", "sit", "fall", "wave", "point", "handstand", "stone_freeze", "idle_talk", "climb", "sneak", "look_scope", "pull_lever", "hold_note", "cheer", "ride_bike")
 EMOTIONS = ("neutral", "happy", "shocked", "angry", "sad", "crying", "determined")
 CAMS = ("wide", "medium", "tracking", "closeup_face", "low_angle", "over_shoulder", "high_crowd", "climb_follow")
@@ -88,11 +90,17 @@ def _default_cast(script):
     }
 
 
+MUSIC_CUES = ("tension", "playful", "heroic", "calm", "climax")
+CROWD_STYLES = ("zombie_horde", "villagers", "students", "fans", "guards", "neutral")
+
+
 def build_cast(script: dict) -> dict:
     """Build ONE topic-authentic character cast sheet using researched subject traits & story context."""
     title = script.get("title", "")
     st = script.get("_story") or {}
-    rstyle = str(st.get("rig_style") or "stylized").lower()
+    vbp = script.get("_visual_blueprint") or {}
+    cb = vbp.get("character_blueprint") or {}
+    rstyle = str(st.get("rig_style") or cb.get("rig_style") or "stylized").lower()
     if rstyle not in RIG_STYLES:
         rstyle = "stylized"
     researched_chars = st.get("characters") or []
@@ -101,10 +109,16 @@ def build_cast(script: dict) -> dict:
         f"features={c.get('face_features')}, shirt={c.get('shirt')}, pants={c.get('pants')}, acc={c.get('accessory')} ({c.get('role')})"
         for c in researched_chars if isinstance(c, dict)
     )
+    vbp_line = (
+        f"Analyzed Short Character Craft (STYLE ONLY - never override real character identities): "
+        f"rig={cb.get('rig_style', rstyle)}, face={cb.get('face_style', '')}, proportions={cb.get('body_proportions', '')}, "
+        f"outfit_detail={cb.get('outfit_detail', '')}, acting={cb.get('acting_energy', '')}\n"
+    ) if cb else ""
     lines = "\n".join(f"{i}: {s.get('narration', '')[:120]}" for i, s in enumerate(script.get("scenes", [])[:14]))
     prompt = f"""You are a character designer for a 3D animated video titled "{title}" (rig_style="{rstyle}", genre="{st.get('genre_tone', 'general')}").
-Researched Character Bible (MUST stay faithful to real looks!):
+Researched Character Bible (MUST stay faithful to real looks & names!):
 {rc_lines or '(derive authentic looks from topic & narration)'}
+{vbp_line}
 
 Narration summary:
 {lines}
@@ -145,7 +159,17 @@ def _clean_palette(raw_pal: dict | None, base_pal: dict | None) -> dict:
     }
 
 
-def _repair_scene_3d(raw, narration: str, cast: dict, idx: int, scene_note: str = "", default_pal: dict | None = None, default_atmo: str = "clear") -> dict:
+def _repair_scene_3d(
+    raw,
+    narration: str,
+    cast: dict,
+    idx: int,
+    scene_note: str = "",
+    default_pal: dict | None = None,
+    default_atmo: str = "clear",
+    default_crowd_style: str = "neutral",
+    default_cue: str = "tension",
+) -> dict:
     cast_ids = list(cast.keys())
     hero_id = "hero" if "hero" in cast else cast_ids[0]
     env = str(raw.get("env") or "suburban_street").lower()
@@ -161,6 +185,12 @@ def _repair_scene_3d(raw, narration: str, cast: dict, idx: int, scene_note: str 
     crowd = str(raw.get("crowd") or "none").lower()
     if crowd not in ("none", "few", "horde"):
         crowd = "none"
+    crowd_style = str(raw.get("crowd_style") or default_crowd_style or "neutral").lower()
+    if crowd_style not in CROWD_STYLES:
+        crowd_style = default_crowd_style if default_crowd_style in CROWD_STYLES else "neutral"
+    music_cue = str(raw.get("music_cue") or default_cue or "tension").lower()
+    if music_cue not in MUSIC_CUES:
+        music_cue = default_cue if default_cue in MUSIC_CUES else "tension"
     ov = str(raw.get("overlay") or "").strip().lower()
     if ov not in ("", "scope", "mist", "note"):
         ov = ""
@@ -232,7 +262,19 @@ def _repair_scene_3d(raw, narration: str, cast: dict, idx: int, scene_note: str 
         c2 = [dict(c, pos=c["to"], pose=("point" if c["pose"] == "idle_talk" else c["pose"]), emotion=("shocked" if c["emotion"] == "neutral" else c["emotion"])) for c in s0["chars"]]
         cleaned_shots.append({"word": mid_w, "cam": "closeup_face" if s0["cam"] != "closeup_face" else "medium", "focus_char": s0["focus_char"], "chars": c2})
 
-    return {"env": env, "mood": mood, "atmosphere": atmo, "palette": pal, "crowd": crowd, "overlay": ov, "note_text": note_txt, "props": props, "shots": cleaned_shots}
+    return {
+        "env": env,
+        "mood": mood,
+        "atmosphere": atmo,
+        "palette": pal,
+        "crowd": crowd,
+        "crowd_style": crowd_style,
+        "music_cue": music_cue,
+        "overlay": ov,
+        "note_text": note_txt,
+        "props": props,
+        "shots": cleaned_shots,
+    }
 
 
 def _story_3d_to_2d(sc3d: dict, narration: str) -> dict:
@@ -265,7 +307,17 @@ def _story_3d_to_2d(sc3d: dict, narration: str) -> dict:
     return {"objects": objs[:6], "actions": acts[:14]}
 
 
-def _ask_3d(items, cast: dict, portrait: bool, story_ctx: str = "", prev_env: str = "", beat_hints: dict | None = None, key_props: list[str] | None = None):
+def _ask_3d(
+    items,
+    cast: dict,
+    portrait: bool,
+    story_ctx: str = "",
+    prev_env: str = "",
+    beat_hints: dict | None = None,
+    key_props: list[str] | None = None,
+    visual_ctx: str = "",
+    crowd_style: str = "neutral",
+):
     cast_desc = ", ".join(f"{cid} ({c['name']}, {c.get('body_type', 'standard')})" for cid, c in cast.items())
     bh = beat_hints or {}
     lines = "\n".join(
@@ -274,6 +326,7 @@ def _ask_3d(items, cast: dict, portrait: bool, story_ctx: str = "", prev_env: st
     )
     cont = f"Previous scene environment: {prev_env}. Keep environment continuous unless the narration clearly changes location.\n" if prev_env else ""
     sb = f"Subject & Story Context:\n{story_ctx}\n" if story_ctx else ""
+    vc = f"{visual_ctx}\n" if visual_ctx else ""
     kp = f"Preferred sub-topic props: {', '.join(key_props)}.\n" if key_props else ""
     prompt = f"""You are a cinematic 3D animation film director for a {'vertical animated Short' if portrait else '3D animated story'}.
 Cast available (use ONLY these ids): {cast_desc}.
@@ -281,26 +334,29 @@ Environments: {", ".join(ENVS)}.
 Moods: daylight, dawn, sunset, night.
 Atmosphere: {", ".join(ATMOS)}.
 Crowd density: none, few, horde.
+Crowd style: {", ".join(CROWD_STYLES)} (default for this story: {crowd_style}).
+Music cue: {", ".join(MUSIC_CUES)} (direct the soundtrack mood shift for each scene intentionally!).
 Camera angles: {", ".join(CAMS)} (use high_crowd for crowds, climb_follow for climbing, wide/tracking for chases/riding, closeup_face for emotion).
 Character poses: {", ".join(POSES)}.
 Facial emotions: {", ".join(EMOTIONS)}.
 Available 3D props: {", ".join(PROPS)}.
 Optional FFmpeg overlay: "" | "scope" (looking through binoculars/periscope) | "note" (reading a message) | "mist" (mist/haze).
 
-{sb}{kp}{cont}For EACH scene below, direct 2 to 3 smooth shots synced to EXACT words in that scene's narration:
-- Match `env`, `mood`, `atmosphere`, and `palette` hex colors (`sky_top`, `sky_horizon`, `ground`, `wall`, `accent`) to the REAL tone and setting of this story (bright sunny palette for cheerful outdoor adventures, warm torches for temples/castles, dark blue only for night mysteries).
+{sb}{vc}{kp}{cont}STRICT PLOT FIREWALL: Keep 100% of actions, props, and character beats faithful to THIS scene narration & Subject Context above; use the analyzed Shorts Visual Blueprint ONLY for 3D visual craft, camera energy, lighting polish, and music mood.
+For EACH scene below, direct 2 to 3 smooth shots synced to EXACT words in that scene's narration:
+- Match `env`, `mood`, `atmosphere`, `crowd_style`, `music_cue`, and `palette` hex colors (`sky_top`, `sky_horizon`, `ground`, `wall`, `accent`) to the REAL tone and setting of this story, and **vary `env` across story acts** (`2-4` distinct environments when characters move outdoors/indoors/landmarks) so the video feels cinematic rather than static.
 - Shot 1: establish world/setting ("wide", "high_crowd", or "tracking") at the start of the scene.
 - Shot 2-3: punch into expressions/action ("closeup_face", "medium", "low_angle", or "climb_follow") at exact emotional/action words! Use "over_shoulder" sparingly and NEVER during note reveals or climax pulls.
 - Match the character pose physically to the narration (`ride_bike` with `cycle` prop, `climb` with `ladder`, `sneak` through crowds, `look_scope` for scopes, `pull_lever` for levers, `hold_note` for notes).
 - Keep chest "badge" as "" unless the scene literally tracks a numeric countdown score.
-- Keep character x between -3.5 and 3.5, y between -1.0 and 3.0; place props slightly off-axis (`x` around ±2.0 or `y` around 2.0-3.5) so they never block the front camera.
+- Keep characters inside visible range (`x` between `-1.4` and `1.4`, `y` between `-0.4` and `2.0`); place focal props beside them (`x` around `±1.05`, `y` around `0.8..1.8`) so props stay cleanly inside vertical 9:16 framing without blocking the front camera!
 
 Scenes:
 {lines}
 
 Return ONLY JSON:
 {{"scenes": [
-  {{"i": 0, "env": "suburban_street", "mood": "daylight", "atmosphere": "sunbeams", "crowd": "few", "overlay": "", "note_text": "",
+  {{"i": 0, "env": "suburban_street", "mood": "daylight", "atmosphere": "sunbeams", "crowd": "few", "crowd_style": "{crowd_style}", "music_cue": "playful", "overlay": "", "note_text": "",
     "palette": {{"sky_top": "#4a9ae8", "sky_horizon": "#cbe6ff", "ground": "#769852", "wall": "#d9b98c", "accent": "#f0a830"}},
     "props": [{{"kind": "cycle", "pos": [1.8, 2.4], "to": [1.8, 2.4]}}],
     "shots": [
@@ -317,17 +373,25 @@ Return ONLY JSON:
 def direct_3d(script: dict, portrait: bool) -> dict:
     scenes = script.get("scenes") or []
     story_p = script.get("_story") or {}
+    vbp = script.get("_visual_blueprint") or {}
     cast = script.get("cast") or build_cast(script)
     script["cast"] = cast
     wl = story_p.get("world_look") or {}
-    default_pal = _clean_palette(wl.get("palette"), None)
-    default_atmo = str(wl.get("atmosphere") or "clear").lower()
+    wb = vbp.get("world_blueprint") or {}
+    md = vbp.get("music_direction") or {}
+    default_pal = _clean_palette(wl.get("palette") or wb.get("palette"), None)
+    default_atmo = str(wl.get("atmosphere") or wb.get("atmosphere") or "clear").lower()
     if default_atmo not in ATMOS:
         default_atmo = "clear"
+    default_crowd_style = str(wl.get("crowd_style") or wb.get("crowd_style") or "neutral").lower()
+    if default_crowd_style not in CROWD_STYLES:
+        default_crowd_style = "neutral"
+    script["dimension"] = str(vbp.get("dimension") or story_p.get("dimension") or "3d_world")
     script["rig_style"] = str(story_p.get("rig_style") or next(iter(cast.values())).get("rig_style") or "stylized")
-    script["music_style"] = str(story_p.get("music_style") or "mystery_suspense")
+    script["music_style"] = str(story_p.get("music_style") or md.get("music_style") or "mystery_suspense")
     script["world_look"] = wl
 
+    visual_ctx = trend_learner.visual_prompt_block(vbp) if vbp else ""
     story_ctx = ""
     beat_hints = {}
     if story_p:
@@ -346,7 +410,11 @@ def direct_3d(script: dict, portrait: bool) -> dict:
     for k in range(0, len(todo), BATCH_3D):
         batch = todo[k:k + BATCH_3D]
         try:
-            res = _ask_3d(batch, cast, portrait, story_ctx=story_ctx, prev_env=prev_env, beat_hints=beat_hints, key_props=story_p.get("key_props"))
+            res = _ask_3d(
+                batch, cast, portrait,
+                story_ctx=story_ctx, prev_env=prev_env, beat_hints=beat_hints,
+                key_props=story_p.get("key_props"), visual_ctx=visual_ctx, crowd_style=default_crowd_style,
+            )
             got.update(res)
             last_idx = batch[-1][0]
             if last_idx in res and res[last_idx].get("env"):
@@ -354,21 +422,40 @@ def direct_3d(script: dict, portrait: bool) -> dict:
         except Exception as e:  # noqa: BLE001
             print(f"[director:3d] batch failed ({str(e)[:140]}) - using deterministic 3D fallback for batch")
 
-    last_env = (story_p.get("setting") if story_p.get("setting") in ENVS else "suburban_street")
+    rbeats = story_p.get("reaction_beats") or []
+    kprops = story_p.get("key_props") or []
+    last_env = (story_p.get("setting") if story_p.get("setting") in ENVS else (wb.get("env_archetype") if wb.get("env_archetype") in ENVS else "suburban_street"))
+    base_cue = "playful" if script["music_style"] == "playful_comedy" else ("heroic" if script["music_style"] == "heroic_epic" else ("calm" if script["music_style"] == "calm_wonder" else "tension"))
+    n_sc = max(1, len(scenes))
     for i, s in enumerate(scenes):
         raw = dict(got.get(i) or {})
+        b = rbeats[i] if i < len(rbeats) and isinstance(rbeats[i], dict) else {}
+        if not raw:
+            if b.get("env") in ENVS:
+                raw["env"] = b["env"]
+            if b.get("mood") in MOODS:
+                raw["mood"] = b["mood"]
+            if b.get("atmosphere") in ATMOS:
+                raw["atmosphere"] = b["atmosphere"]
+            if b.get("crowd") in ("none", "few", "horde"):
+                raw["crowd"] = b["crowd"]
+            if kprops and i % 2 == 0:
+                raw["props"] = [{"kind": kprops[0], "pos": [1.05, 1.2], "to": [1.05, 1.4]}]
         if not raw.get("env"):
             raw["env"] = last_env
+        beat_name = str(b.get("beat") or "").lower()
+        fallback_cue = "climax" if (beat_name in ("climax", "twist") or i >= int(0.72 * n_sc)) else base_cue
         sc3d = _repair_scene_3d(
             raw, s.get("narration", ""), cast, i,
             scene_note=str(s.get("note_text") or ""),
             default_pal=default_pal, default_atmo=default_atmo,
+            default_crowd_style=default_crowd_style, default_cue=fallback_cue,
         )
         last_env = sc3d["env"]
         s["story_3d"] = sc3d
         if not s.get("story"):
             s["story"] = _story_3d_to_2d(sc3d, s.get("narration", ""))
-        print(f"[director:3d] scene {i}: env={sc3d['env']} mood={sc3d['mood']} atmo={sc3d['atmosphere']} crowd={sc3d['crowd']} shots={[sh['cam'] for sh in sc3d['shots']]}")
+        print(f"[director:3d] scene {i}: env={sc3d['env']} mood={sc3d['mood']} cue={sc3d['music_cue']} crowd={sc3d['crowd']}({sc3d['crowd_style']}) shots={[sh['cam'] for sh in sc3d['shots']]}")
     return script
 
 
@@ -412,7 +499,12 @@ Return ONLY JSON: {{"scenes":[{{"i": <scene number>, "story": {{...}}}}, ...]}}"
 
 
 def direct(script, portrait):
-    if getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" and getattr(config, "BLENDER_3D", True):
+    is_3d_dim = (
+        script.get("dimension") == "3d_world"
+        or (script.get("_visual_blueprint") or {}).get("dimension") == "3d_world"
+        or (script.get("_story") or {}).get("dimension") == "3d_world"
+    )
+    if getattr(config, "BLENDER_3D", True) and (getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" or is_3d_dim):
         try:
             return direct_3d(script, portrait)
         except Exception as e:  # noqa: BLE001

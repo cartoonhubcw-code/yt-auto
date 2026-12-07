@@ -67,9 +67,10 @@ def make_mat(name, color_rgba, rough=0.55, metal=0.0, emit=0.0):
     m.diffuse_color = color_rgba
     m.roughness = rough
     m.metallic = metal
-    m.use_nodes = True
+    if hasattr(m, "use_nodes") and not m.use_nodes:
+        m.use_nodes = True
     nt = m.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf = nt.nodes.get("Principled BSDF") if nt else None
     if bsdf:
         bsdf.inputs["Base Color"].default_value = color_rgba
         bsdf.inputs["Roughness"].default_value = rough
@@ -91,23 +92,71 @@ def load_image(path):
     return im
 
 
-def make_tex_mat(name, img_path, fallback_rgba=(1, 1, 1, 1), emit=0.0):
+def make_tex_mat(name, img_path, fallback_rgba=(1, 1, 1, 1), emit=0.0, extension="CLIP", rough=0.68):
     m = bpy.data.materials.new(name)
     m.diffuse_color = fallback_rgba
-    m.use_nodes = True
+    if hasattr(m, "use_nodes") and not m.use_nodes:
+        m.use_nodes = True
     nt = m.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf = nt.nodes.get("Principled BSDF") if nt else None
     im = load_image(img_path)
     if bsdf and im:
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = im
-        tex.extension = "CLIP"
+        tex.extension = extension
+        nt.nodes.active = tex
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-        bsdf.inputs["Roughness"].default_value = 0.65
+        bsdf.inputs["Roughness"].default_value = rough
         if emit > 0 and "Emission Strength" in bsdf.inputs:
             nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
             bsdf.inputs["Emission Strength"].default_value = emit
     return m
+
+
+def wrap_cyl_uv(obj):
+    """Map cylindrical UV coordinates so -Y front face sits cleanly at u=0.50 (0.36..0.64)."""
+    me = obj.data
+    if not me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    uv_layer = me.uv_layers.active.data
+    zs = [v.co.z for v in me.vertices] or [0.0, 1.0]
+    z0, z1 = min(zs), max(zs)
+    dz = max(0.01, z1 - z0)
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            ang = math.atan2(co.x, -co.y)
+            u = 0.5 + ang / (2.0 * math.pi)
+            v = (co.z - z0) / dz
+            uv_layer[li].uv = (u, max(0.02, min(0.98, v)))
+
+
+def apply_box_uv(obj, scale=0.45):
+    """Triplanar box-projection UV coordinates for outfits, skyscrapers, bunker walls, and tables."""
+    me = obj.data
+    if not me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    uv_layer = me.uv_layers.active.data
+    xs = [v.co.x for v in me.vertices] or [0.0, 1.0]
+    ys = [v.co.y for v in me.vertices] or [0.0, 1.0]
+    zs = [v.co.z for v in me.vertices] or [0.0, 1.0]
+    x0, dx = min(xs), max(0.01, max(xs) - min(xs))
+    y0, dy = min(ys), max(0.01, max(ys) - min(ys))
+    z0, dz = min(zs), max(0.01, max(zs) - min(zs))
+    for poly in me.polygons:
+        n = poly.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            if az >= ax and az >= ay:
+                u, v = (co.x - x0) / dx, (co.y - y0) / dy
+            elif ay >= ax:
+                u, v = (co.x - x0) / dx, (co.z - z0) / dz
+            else:
+                u, v = (co.y - y0) / dy, (co.z - z0) / dz
+            if scale != 1.0:
+                u, v = u * scale, v * scale
+            uv_layer[li].uv = (u, v)
 
 
 def set_plane_uv(obj):
@@ -123,8 +172,14 @@ def set_plane_uv(obj):
         uv[3].uv = (0.0, 1.0)
 
 
+def _smooth(o):
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
 # ---------------------------------------------------------------- primitives
-def add_box(name, loc, size, mat, parent=None, bevel=0.03):
+def add_box(name, loc, size, mat, parent=None, bevel=0.03, smooth=False):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
     o = bpy.context.active_object
     o.name = name
@@ -133,29 +188,35 @@ def add_box(name, loc, size, mat, parent=None, bevel=0.03):
     if bevel > 0:
         b = o.modifiers.new("bevel", "BEVEL")
         b.width = bevel
-        b.segments = 2
+        b.segments = 1
+    if smooth:
+        _smooth(o)
     o.data.materials.append(mat)
     if parent:
         o.parent = parent
     return o
 
 
-def add_cyl(name, loc, radius, depth, mat, parent=None, rot=(0, 0, 0)):
+def add_cyl(name, loc, radius, depth, mat, parent=None, rot=(0, 0, 0), smooth=True):
     bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=radius, depth=depth, location=loc)
     o = bpy.context.active_object
     o.name = name
     o.rotation_euler = rot
+    if smooth:
+        _smooth(o)
     o.data.materials.append(mat)
     if parent:
         o.parent = parent
     return o
 
 
-def add_sphere(name, loc, radius, mat, parent=None, scale=(1, 1, 1)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=radius, location=loc)
+def add_sphere(name, loc, radius, mat, parent=None, scale=(1, 1, 1), segs=18, rings=12, smooth=True):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=rings, radius=radius, location=loc)
     o = bpy.context.active_object
     o.name = name
     o.scale = scale
+    if smooth:
+        _smooth(o)
     o.data.materials.append(mat)
     if parent:
         o.parent = parent
@@ -185,10 +246,15 @@ def add_empty(name, loc=(0, 0, 0), parent=None):
     return e
 
 
-def _pivot_box(name, parent, pivot_loc, offset_from_pivot, size, mat, bevel=0.025):
-    """Create an Empty pivot at `pivot_loc` and a box offset from it so limb rotation hinges cleanly."""
+def _pivot_box(name, parent, pivot_loc, offset_from_pivot, size, mat, bevel=0.025, round_limb=False):
+    """Create an Empty pivot at `pivot_loc` and a box or smooth rounded capsule offset from it."""
     piv = add_empty(name + "_piv", pivot_loc, parent=parent)
-    add_box(name, offset_from_pivot, size, mat, parent=piv, bevel=bevel)
+    if round_limb:
+        rad = max(0.05, min(size[0], size[1]) * 0.50)
+        add_sphere(name + "_cap", (0, 0, -0.02), rad * 0.96, mat, parent=piv, segs=12, rings=8)
+        add_cyl(name, offset_from_pivot, rad, size[2], mat, parent=piv)
+    else:
+        add_box(name, offset_from_pivot, size, mat, parent=piv, bevel=bevel)
     return piv
 
 
@@ -221,7 +287,9 @@ class CharacterRig:
 
         m_skin = make_mat(f"{cid}_skin", skin, rough=0.6)
         m_hair = make_mat(f"{cid}_hair", hair, rough=0.55)
-        m_shirt = make_mat(f"{cid}_shirt", shirt, rough=0.6)
+        sh_tex = info.get("shirt_texture")
+        m_sleeve = make_mat(f"{cid}_sleeve", shirt, rough=0.65)
+        m_shirt = make_tex_mat(f"{cid}_shirt", sh_tex, fallback_rgba=shirt, rough=0.72) if sh_tex else m_sleeve
         self.m_pants = make_mat(f"{cid}_pants", pants, rough=0.65)
 
         self.root = add_empty(f"char_{cid}_root", (0, 0, 0))
@@ -229,24 +297,29 @@ class CharacterRig:
 
         m_collar = make_mat(f"{cid}_collar", (max(0.0, shirt[0] * 0.65), max(0.0, shirt[1] * 0.65), max(0.0, shirt[2] * 0.65), 1.0), rough=0.65)
         m_shoe = make_mat(f"{cid}_shoe", rgba((34, 36, 42)), rough=0.75)
+        m_shadow = make_mat("contact_shadow", rgba((18, 20, 26)), rough=0.95)
+        add_cyl(f"{cid}_cshadow", (0, 0, 0.015), 0.48 * sc, 0.02, m_shadow, parent=self.root)
 
-        # Torso adapted by body_type & rig_style + optional belly / cape
-        self.torso = add_box(f"{cid}_torso", (0, 0, 0.22 * sc), (tw * sc, td * sc, 0.72 * sc), m_shirt, parent=self.body, bevel=b_rad)
+        # Torso adapted by body_type & rig_style + UV mapped stitched hoodie/outfit texture
         if btype == "plump" and not is_voxel:
-            add_sphere(f"{cid}_belly", (0, -0.06 * sc, 0.14 * sc), 0.36 * sc, m_shirt, parent=self.body, scale=(1.15, 0.95, 1.05))
-        add_box(f"{cid}_collar", (0, 0, 0.56 * sc), ((tw + 0.04) * sc, (td + 0.04) * sc, 0.12 * sc), m_collar, parent=self.body, bevel=0.025 * sc)
+            self.torso = add_sphere(f"{cid}_torso", (0, -0.02 * sc, 0.22 * sc), 0.42 * sc, m_shirt, parent=self.body, scale=(1.12, 1.05, 0.96), segs=22, rings=14)
+        else:
+            self.torso = add_box(f"{cid}_torso", (0, 0, 0.22 * sc), (tw * sc, td * sc, 0.72 * sc), m_shirt, parent=self.body, bevel=(0.03 if is_voxel else 0.055) * sc)
+        apply_box_uv(self.torso, scale=1.0)
+        add_cyl(f"{cid}_collar", (0, 0, 0.56 * sc), 0.20 * sc, 0.12 * sc, m_collar, parent=self.body)
         if "cape" in acc:
             m_cape = make_mat(f"{cid}_cape", rgba((198, 42, 42)), rough=0.7)
-            add_box(f"{cid}_cape", (0, (td * 0.55 + 0.04) * sc, 0.05 * sc), (tw * 0.95 * sc, 0.06 * sc, 1.05 * sc), m_cape, parent=self.body, bevel=0.015 * sc)
+            add_box(f"{cid}_cape", (0, (td * 0.55 + 0.06) * sc, 0.05 * sc), (tw * 0.95 * sc, 0.06 * sc, 1.05 * sc), m_cape, parent=self.body, bevel=0.015 * sc)
 
-        # Chest badge planes (keyframed per value so switches work cleanly inside render(animation=True))
+        # Chest badge planes (keyframed per value)
         self.badge_planes = {}
+        badge_y = (-td * 0.58 - 0.04) * sc
         for btxt, bpath in (spec.get("badge_textures") or {}).items():
             mat = make_tex_mat(f"{cid}_badge_{hash(btxt) & 0xFFFF}", bpath, emit=0.35)
             pl = add_plane(
                 f"{cid}_badge_{hash(btxt) & 0xFFFF}",
-                (0, -0.188 * sc, 0.28 * sc),
-                (0.44 * sc, 0.22 * sc),
+                (0, badge_y, 0.28 * sc),
+                (0.40 * sc, 0.20 * sc),
                 (math.radians(90), 0, 0),
                 mat,
                 parent=self.body,
@@ -260,7 +333,7 @@ class CharacterRig:
             mat = make_tex_mat(f"{cid}_note_{nkey}", npath, emit=0.25)
             pl = add_plane(
                 f"{cid}_note_{nkey}",
-                (0, -0.44 * sc, 0.45 * sc),
+                (0, -0.48 * sc, 0.45 * sc),
                 (0.62 * sc, 0.46 * sc),
                 (math.radians(65), 0, 0),
                 mat,
@@ -269,49 +342,72 @@ class CharacterRig:
             pl.hide_render = True
             self.note_planes[nkey] = pl
 
-        # Seamless neck + head (smooth cartoon silhouette vs blocky voxel) + face planes
+        # Seamless neck + cylindrical-UV head (wraps hand-inked cartoon expression directly onto 3D head!)
         self.head_piv = add_empty(f"{cid}_head_piv", (0, 0, 0.60 * sc), parent=self.body)
-        add_cyl(f"{cid}_neck", (0, 0, 0.04 * sc), 0.14 * sc, 0.18 * sc, m_skin, parent=self.head_piv)
+        add_cyl(f"{cid}_neck", (0, 0, 0.04 * sc), 0.13 * sc, 0.18 * sc, m_skin, parent=self.head_piv)
         hs = sc * head_sc
-        head_bev = 0.04 * hs if is_voxel else 0.16 * hs
-        self.head = add_box(f"{cid}_head", (0, 0, 0.27 * hs), (0.50 * hs, 0.48 * hs, 0.48 * hs), m_skin, parent=self.head_piv, bevel=head_bev)
+        self.head = add_box(f"{cid}_head", (0, 0, 0.27 * hs), (0.48 * hs, 0.46 * hs, 0.48 * hs), m_skin, parent=self.head_piv, bevel=(0.04 if is_voxel else 0.13) * hs, smooth=True)
+        if not is_voxel:
+            b = self.head.modifiers.get("bevel")
+            if b:
+                b.segments = 2
+            bpy.context.view_layer.objects.active = self.head
+            bpy.ops.object.modifier_apply(modifier="bevel")
+        wrap_cyl_uv(self.head)
 
-        self.face_planes = {}
         ftex = info.get("face_textures") or {}
-        if not ftex:
-            pl = add_plane(f"{cid}_face_base", (0, -0.244 * hs, 0.27 * hs), (0.44 * hs, 0.42 * hs), (math.radians(90), 0, 0), m_skin, parent=self.head_piv)
-            self.face_planes["neutral"] = pl
-        else:
-            for emo, fpath in ftex.items():
-                mat = make_tex_mat(f"{cid}_face_{emo}", fpath, fallback_rgba=skin)
-                pl = add_plane(
-                    f"{cid}_face_{emo}",
-                    (0, -0.244 * hs, 0.27 * hs),
-                    (0.44 * hs, 0.42 * hs),
-                    (math.radians(90), 0, 0),
-                    mat,
-                    parent=self.head_piv,
-                )
-                pl.hide_render = (emo != "neutral")
-                self.face_planes[emo] = pl
+        self.head_shells = {}
+        self.eye_objs = []
+        self.brow_L = self.brow_R = self.mouth_closed = self.mouth_open = self.mouth_tongue = None
+        feats = {str(f).lower() for f in (info.get("face_features") or ())}
 
-        # Hair styles + accessories
-        if hstyle == "bald":
-            add_box(f"{cid}_tuftL", (-0.25 * hs, 0.04 * hs, 0.34 * hs), (0.06 * hs, 0.14 * hs, 0.12 * hs), m_hair, parent=self.head_piv, bevel=0.02 * hs)
-            add_box(f"{cid}_tuftR", (0.25 * hs, 0.04 * hs, 0.34 * hs), (0.06 * hs, 0.14 * hs, 0.12 * hs), m_hair, parent=self.head_piv, bevel=0.02 * hs)
-        elif hstyle == "spiky":
-            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.54 * hs, 0.52 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.04 * hs)
-            for sx in (-0.15, 0.0, 0.15):
-                add_box(f"{cid}_spk_{int(sx*10)}", (sx * hs, 0.0, 0.62 * hs), (0.14 * hs, 0.16 * hs, 0.18 * hs), m_hair, parent=self.head_piv, bevel=0.03 * hs)
-        elif hstyle == "long":
-            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.55 * hs, 0.54 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.06 * hs)
-            add_box(f"{cid}_hair_back", (0, 0.23 * hs, 0.14 * hs), (0.54 * hs, 0.14 * hs, 0.68 * hs), m_hair, parent=self.head_piv, bevel=0.04 * hs)
-        elif hstyle == "bun":
-            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.54 * hs, 0.52 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.06 * hs)
-            add_sphere(f"{cid}_bun", (0, 0.24 * hs, 0.52 * hs), 0.16 * hs, m_hair, parent=self.head_piv)
+        if ftex:
+            base_me = self.head.data
+            self.head.hide_render = True
+            for emo, fpath in ftex.items():
+                fmat = make_tex_mat(f"{cid}_hmat_{emo}", fpath, fallback_rgba=skin)
+                sh = bpy.data.objects.new(f"{cid}_head_{emo}", base_me)
+                sh.location = self.head.location
+                sh.scale = self.head.scale
+                sh.parent = self.head_piv
+                sh.material_slots[0].link = "OBJECT"
+                sh.material_slots[0].material = fmat
+                sh.hide_render = (emo != "neutral")
+                scene.collection.objects.link(sh)
+                self.head_shells[emo] = sh
         else:
-            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.54 * hs, 0.52 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.05 * hs)
-            add_box(f"{cid}_hair_back", (0, 0.23 * hs, 0.29 * hs), (0.52 * hs, 0.10 * hs, 0.38 * hs), m_hair, parent=self.head_piv, bevel=0.03 * hs)
+            # Pure fallback if no textures provided
+            self.head.hide_render = False
+            m_blk = make_mat("face_black", rgba((22, 22, 28)), rough=0.45)
+            m_wht = make_mat("face_white", rgba((248, 250, 255)), rough=0.35)
+            for side, ex in (("L", -0.092 * hs), ("R", 0.092 * hs)):
+                ew = add_sphere(f"{cid}_eyeW{side}", (ex, -0.24 * hs, 0.315 * hs), 0.044 * hs, m_wht, parent=self.head_piv, scale=(0.9, 0.5, 1.0), segs=10, rings=6)
+                add_sphere(f"{cid}_pup{side}", (0, -0.035 * hs, 0), 0.022 * hs, m_blk, parent=ew, segs=8, rings=6)
+                self.eye_objs.append(ew)
+
+        # Clean wrapped inked glasses stay crisp without duplicate 3D rings when face_textures is used
+        if "glasses" in feats and not ftex:
+            m_blk_gl = make_mat("face_black", rgba((22, 22, 28)), rough=0.45)
+            for side, gx in (("L", -0.095 * hs), ("R", 0.095 * hs)):
+                bpy.ops.mesh.primitive_torus_add(major_radius=0.056 * hs, minor_radius=0.010 * hs, location=(gx, -0.242 * hs, 0.258 * hs), rotation=(math.radians(90), 0, 0))
+                gl = bpy.context.active_object
+                gl.name = f"{cid}_glass{side}"
+                gl.data.materials.append(m_blk_gl)
+                gl.parent = self.head_piv
+            add_box(f"{cid}_glBridge", (0, -0.242 * hs, 0.258 * hs), (0.06 * hs, 0.015 * hs, 0.015 * hs), m_blk_gl, parent=self.head_piv, bevel=0.003 * hs)
+
+        # Hair styles + accessories (real 3D silhouette caps)
+        if hstyle == "bald":
+            pass  # side tufts painted cleanly on head UV map
+        elif hstyle == "spiky":
+            for sx in (-0.13, 0.0, 0.13):
+                add_box(f"{cid}_spk_{int(sx*10)}", (sx * hs, 0.0, 0.56 * hs), (0.11 * hs, 0.13 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.02 * hs)
+        elif hstyle == "long":
+            add_box(f"{cid}_hair_back", (0, 0.21 * hs, 0.14 * hs), (0.48 * hs, 0.12 * hs, 0.60 * hs), m_hair, parent=self.head_piv, bevel=0.03 * hs)
+        elif hstyle == "bun":
+            add_sphere(f"{cid}_bun", (0, 0.18 * hs, 0.52 * hs), 0.13 * hs, m_hair, parent=self.head_piv)
+        else:
+            add_box(f"{cid}_hair_cap", (0, 0.02 * hs, 0.49 * hs), (0.48 * hs, 0.46 * hs, 0.10 * hs), m_hair, parent=self.head_piv, bevel=0.03 * hs)
 
         if "hat" in acc or "cap" in acc:
             m_acc = make_mat(f"{cid}_acc", hex_rgba("#2b5797"), rough=0.5)
@@ -326,24 +422,30 @@ class CharacterRig:
             m_acc = make_mat(f"{cid}_helmet", rgba((210, 62, 52)), rough=0.35, metal=0.3)
             add_sphere(f"{cid}_helmet", (0, 0.0, 0.44 * hs), 0.33 * hs, m_acc, parent=self.head_piv, scale=(1.0, 1.05, 0.9))
 
-        # Arms, sleeves & Legs adapted by body_type
-        arm_off = (tw * 0.5 + arm_w * 0.5 + 0.02) * sc
-        self.arm_L = _pivot_box(f"{cid}_armL", self.body, (-arm_off, 0, 0.52 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.68 * sc), m_shirt, bevel=b_rad * 0.5)
-        self.arm_R = _pivot_box(f"{cid}_armR", self.body, (arm_off, 0, 0.52 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.68 * sc), m_shirt, bevel=b_rad * 0.5)
-        add_box(f"{cid}_handL", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_L, bevel=0.03 * sc)
-        add_box(f"{cid}_handR", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_R, bevel=0.03 * sc)
-        leg_x = 0.19 if btype == "plump" else 0.17
-        self.leg_L = _pivot_box(f"{cid}_legL", self.body, (-leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4)
-        self.leg_R = _pivot_box(f"{cid}_legR", self.body, (leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4)
-        add_box(f"{cid}_shoeL", (0, -0.04 * sc, -(leg_h * 0.92) * sc), (0.33 * sc, 0.38 * sc, 0.14 * sc), m_shoe, parent=self.leg_L, bevel=0.02 * sc)
-        add_box(f"{cid}_shoeR", (0, -0.04 * sc, -(leg_h * 0.92) * sc), (0.33 * sc, 0.38 * sc, 0.14 * sc), m_shoe, parent=self.leg_R, bevel=0.02 * sc)
+        # Arms, hands, legs & grounded shoes adapted by body_type & rig_style
+        round_l = not is_voxel
+        arm_off = (tw * (0.44 if not is_voxel else 0.5) + arm_w * 0.42 + 0.01) * sc
+        self.arm_L = _pivot_box(f"{cid}_armL", self.body, (-arm_off, 0, 0.50 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.64 * sc), m_sleeve, bevel=b_rad * 0.5, round_limb=round_l)
+        self.arm_R = _pivot_box(f"{cid}_armR", self.body, (arm_off, 0, 0.50 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.64 * sc), m_sleeve, bevel=b_rad * 0.5, round_limb=round_l)
+        if round_l:
+            add_sphere(f"{cid}_handL", (0, 0, -0.64 * sc), arm_w * 0.44 * sc, m_skin, parent=self.arm_L, segs=12, rings=8)
+            add_sphere(f"{cid}_handR", (0, 0, -0.64 * sc), arm_w * 0.44 * sc, m_skin, parent=self.arm_R, segs=12, rings=8)
+        else:
+            add_box(f"{cid}_handL", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_L, bevel=0.03 * sc)
+            add_box(f"{cid}_handR", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_R, bevel=0.03 * sc)
+        leg_x = 0.20 if btype == "plump" else 0.16
+        self.leg_L = _pivot_box(f"{cid}_legL", self.body, (-leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4, round_limb=round_l)
+        self.leg_R = _pivot_box(f"{cid}_legR", self.body, (leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4, round_limb=round_l)
+        self.leg_meshes = [ch for piv in (self.leg_L, self.leg_R) for ch in piv.children if ch.type == "MESH"]
+        add_box(f"{cid}_shoeL", (0, -0.05 * sc, -(leg_h * 0.92) * sc), (0.32 * sc, 0.40 * sc, 0.14 * sc), m_shoe, parent=self.leg_L, bevel=0.03 * sc)
+        add_box(f"{cid}_shoeR", (0, -0.05 * sc, -(leg_h * 0.92) * sc), (0.32 * sc, 0.40 * sc, 0.14 * sc), m_shoe, parent=self.leg_R, bevel=0.03 * sc)
         self.sc = sc
         self.all_objs = [self.root, self.body, self.torso, self.head_piv, self.head, self.arm_L, self.arm_R, self.leg_L, self.leg_R]
         self.all_objs.extend(self.badge_planes.values())
         self.all_objs.extend(self.note_planes.values())
-        self.all_objs.extend(self.face_planes.values())
-        for p in (self.body, self.arm_L, self.arm_R, self.leg_L, self.leg_R, self.head_piv):
-            for ch in p.children:
+        self.all_objs.extend(self.head_shells.values())
+        for p in (self.root, self.body, self.arm_L, self.arm_R, self.leg_L, self.leg_R, self.head_piv):
+            for ch in p.children_recursive:
                 if ch not in self.all_objs:
                     self.all_objs.append(ch)
 
@@ -352,8 +454,11 @@ class CharacterRig:
             o.animation_data_clear()
 
     def set_visible(self, vis: bool):
+        hidden_set = set(self.badge_planes.values()) | set(self.note_planes.values()) | set(self.head_shells.values())
+        if self.head_shells:
+            hidden_set.add(self.head)
         for o in self.all_objs:
-            if o in self.badge_planes.values() or o in self.note_planes.values() or o in self.face_planes.values():
+            if o in hidden_set:
                 o.hide_render = True
             else:
                 o.hide_render = not vis
@@ -363,17 +468,21 @@ class CharacterRig:
         self.root.location = (pos[0], pos[1], 0.0)
         self.root.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
 
-        # Face expression + talk/blink swap (keyframed via hide_render so multi-shot swaps persist!)
-        want_face = emotion if emotion in self.face_planes else "neutral"
-        if blink and "blink" in self.face_planes:
-            want_face = "blink"
-        elif talking and f"{emotion}_talk" in self.face_planes:
-            want_face = f"{emotion}_talk"
-        if want_face not in self.face_planes and self.face_planes:
-            want_face = next(iter(self.face_planes))
-        for k, pl in self.face_planes.items():
-            pl.hide_render = (k != want_face)
-            pl.keyframe_insert("hide_render", frame=frame)
+        if self.head_shells:
+            want_face = emotion if emotion in self.head_shells else "neutral"
+            if blink and "blink" in self.head_shells:
+                want_face = "blink"
+            elif talking and f"{emotion}_talk" in self.head_shells:
+                want_face = f"{emotion}_talk"
+            if want_face not in self.head_shells:
+                want_face = next(iter(self.head_shells))
+            for k, sh in self.head_shells.items():
+                sh.hide_render = (k != want_face)
+                sh.keyframe_insert("hide_render", frame=frame)
+        else:
+            for ew in self.eye_objs:
+                ew.scale.z = 0.12 if blink else 1.0
+                ew.keyframe_insert("scale", frame=frame)
 
         for k, pl in self.badge_planes.items():
             pl.hide_render = (k != badge_txt)
@@ -384,12 +493,10 @@ class CharacterRig:
             pl.hide_render = not (show_note and k == note_key)
             pl.keyframe_insert("hide_render", frame=frame)
 
-        # Reset limb mat unless stone_freeze
+        # Reset ONLY trouser mesh mats unless stone_freeze (keep shoes dark!)
         leg_mat = STONE_MAT if pose == "stone_freeze" else self.m_pants
-        for piv in (self.leg_L, self.leg_R):
-            for ch in piv.children:
-                if ch.type == "MESH":
-                    ch.data.materials[0] = leg_mat
+        for lm in self.leg_meshes:
+            lm.data.materials[0] = leg_mat
 
         bz = 1.0 * sc
         bx_rot = 0.0
@@ -547,15 +654,63 @@ def _make_house(parent, loc, wall_hex="#d8c3a5", roof_hex="#a84332", rot_z=0.0):
 
 
 _GLB_CACHE = {}
+_GLB_ROLE_MATS = {}
 
 
-def _sync_glb_materials(mesh_data):
-    """Ensure glTF Principled Base Color maps to Workbench diffuse_color cleanly."""
-    for mat in (getattr(mesh_data, "materials", None) or []):
-        if mat and mat.use_nodes:
-            bsdf = mat.node_tree.nodes.get("Principled BSDF")
-            if bsdf and "Base Color" in bsdf.inputs and not bsdf.inputs["Base Color"].is_linked:
-                mat.diffuse_color = tuple(bsdf.inputs["Base Color"].default_value)
+def _glb_fallback_color(filename: str) -> tuple[str, tuple[float, float, float, float]]:
+    fn = filename.lower()
+    if "tree" in fn:
+        return "foliage", rgba((62, 142, 58))
+    if "cloud" in fn:
+        return "skycloud", rgba((244, 248, 255))
+    if "fountain" in fn:
+        return "stone", rgba((196, 188, 174))
+    if "lamp" in fn:
+        return "metal", rgba((56, 62, 72))
+    if "flag" in fn:
+        return "accent", rgba((222, 68, 52))
+    if "vehicle" in fn:
+        return "vehicle", rgba((58, 128, 208))
+    if "building_a" in fn:
+        return "wall", rgba((216, 152, 98))
+    if "building_b" in fn:
+        return "wall", rgba((192, 114, 92))
+    if "building_c" in fn:
+        return "wall", rgba((154, 172, 194))
+    return "wall", rgba((204, 186, 156))
+
+
+def _sync_glb_materials(mesh_data, filename: str):
+    """Fix missing external Textures/colormap.png references so GLBs NEVER render magenta."""
+    role, col = _glb_fallback_color(filename)
+    mats = getattr(mesh_data, "materials", None) or []
+    for i, mat in enumerate(mats):
+        if not mat:
+            continue
+        mat = mat.copy()
+        mat.name = f"glb_{filename[:-4]}_{i}"
+        mats[i] = mat
+        _MATS[f"glb_{role}_{mat.name}"] = mat
+        _GLB_ROLE_MATS[mat.name] = role
+        nt = getattr(mat, "node_tree", None)
+        has_missing_tex = False
+        if nt:
+            for node in list(nt.nodes):
+                if node.type == "TEX_IMAGE":
+                    im = node.image
+                    fp = bpy.path.abspath(im.filepath) if (im and im.filepath) else ""
+                    if not im or (not im.has_data and (not fp or not os.path.exists(fp))):
+                        has_missing_tex = True
+                        nt.nodes.remove(node)
+            bsdf = nt.nodes.get("Principled BSDF")
+            if bsdf and "Base Color" in bsdf.inputs:
+                if has_missing_tex or not bsdf.inputs["Base Color"].is_linked:
+                    bsdf.inputs["Base Color"].default_value = col
+                    mat.diffuse_color = col
+                else:
+                    mat.diffuse_color = tuple(bsdf.inputs["Base Color"].default_value)
+        else:
+            mat.diffuse_color = col
 
 
 def _load_glb_parts(filename: str):
@@ -594,7 +749,7 @@ def _load_glb_parts(filename: str):
 
     parts = []
     for o in meshes:
-        _sync_glb_materials(o.data)
+        _sync_glb_materials(o.data, filename)
         o.data.use_fake_user = True
         parts.append((o.data, norm_xform @ o.matrix_world))
     for o in new_objs:
@@ -624,8 +779,20 @@ def _place_glb(filename: str, parent, loc, height: float = 4.0, rot_z: float = 0
 
 
 def _add_sky_clouds(root):
-    for cx, cy, cz, ch in ((-12.0, 20.0, 10.5, 2.2), (0.5, 24.0, 12.0, 2.6), (13.0, 19.0, 10.0, 2.0)):
-        _place_glb("cloud.glb", root, (cx, cy, cz), height=ch, rot_z=0.15)
+    m_cld = make_mat("sky_cloud_soft", rgba((246, 250, 255)), rough=0.85)
+    for cx, cy, cz, sc in ((-9.5, 22.0, 8.8, 1.3), (2.2, 25.0, 10.2, 1.5), (10.5, 21.0, 8.5, 1.2)):
+        add_sphere(f"cld_{int(cx)}", (cx, cy, cz), sc, m_cld, parent=root, scale=(1.9, 0.8, 0.65), segs=12, rings=8)
+
+
+def _env_tex_mat(key: str, fallback_rgba, rough=0.82, emit=0.0):
+    mkey = f"envtex_{key}"
+    if mkey in _MATS:
+        return _MATS[mkey]
+    ep = (spec.get("env_textures") or {}).get(key)
+    ext = "CLIP" if key == "sign_board" else "REPEAT"
+    m = make_tex_mat(mkey, ep, fallback_rgba=fallback_rgba, emit=emit, extension=ext, rough=rough) if ep else make_mat(mkey, fallback_rgba, rough=rough, emit=emit)
+    _MATS[mkey] = m
+    return m
 
 
 def build_env(name):
@@ -634,29 +801,55 @@ def build_env(name):
     root = add_empty(f"env_{name}")
 
     if name == "park_hill":
-        m_grass = make_mat("grass", rgba((78, 152, 64)), rough=0.9)
-        m_path = make_mat("dirt", rgba((172, 146, 110)), rough=0.95)
+        m_grass = make_mat("grass", rgba((62, 118, 52)), rough=0.9)
+        m_path = _env_tex_mat("asphalt_city", rgba((120, 108, 90)), rough=0.92)
         m_water = make_mat("water", rgba((55, 145, 220)), rough=0.15)
-        m_rock = make_mat("rock", rgba((120, 125, 132)), rough=0.85)
+        m_bunk = _env_tex_mat("concrete_bunker", rgba((142, 138, 126)), rough=0.88)
+        m_sign = _env_tex_mat("sign_board", rgba((212, 196, 162)), rough=0.6, emit=0.25)
+        m_bulb = make_mat("bunk_bulb", rgba((255, 228, 155)), rough=0.2, emit=1.6)
         add_box("ground", (0, 2, -0.25), (44, 44, 0.5), m_grass, parent=root, bevel=0)
-        add_box("path", (0, 1, 0.02), (3.2, 28, 0.05), m_path, parent=root, bevel=0)
-        add_box("river", (0, 14, 0.04), (44, 5.5, 0.08), m_water, parent=root, bevel=0)
-        add_box("rock1", (-3.8, 5.5, 0.3), (1.4, 1.2, 0.7), m_rock, parent=root, bevel=0.12)
-        _place_glb("fountain.glb", root, (2.8, 7.5, 0.0), height=2.2)
-        for tx, ty, sc in [(-3.6, 5.5, 3.2), (3.8, 6.2, 3.8), (-4.5, 10.5, 4.2), (4.2, 11.0, 3.5), (-2.2, 16.0, 4.5), (2.8, 16.5, 4.0)]:
+        p = add_box("path", (0, 1, 0.02), (3.4, 28, 0.05), m_path, parent=root, bevel=0)
+        apply_box_uv(p, scale=2.5)
+        add_box("river", (0, 15.5, 0.04), (44, 5.0, 0.08), m_water, parent=root, bevel=0)
+        # Concrete shelter doorway portal + sign + overhead warm light at y=7.5
+        portal = add_box("bunker_wall", (0, 8.2, 2.1), (9.5, 1.4, 4.2), m_bunk, parent=root, bevel=0.05)
+        apply_box_uv(portal, scale=1.8)
+        door = add_box("bunker_door", (0, 7.45, 1.35), (2.4, 0.2, 2.7), make_mat("door_steel", rgba((56, 62, 68)), rough=0.5, metal=0.4), parent=root, bevel=0.03)
+        add_plane("bunker_sign", (0, 7.44, 3.35), (1.9, 0.85), (math.radians(90), 0, 0), m_sign, parent=root)
+        add_sphere("portal_lamp", (0, 7.1, 4.0), 0.22, m_bulb, parent=root, segs=10, rings=6)
+        _place_glb("fountain.glb", root, (3.2, 4.8, 0.0), height=2.1)
+        for tx, ty, sc in [(-4.2, 5.2, 3.4), (4.4, 5.6, 3.8), (-4.8, 10.5, 4.2), (4.8, 11.0, 3.8)]:
             if not _place_glb("trees_tall.glb" if sc > 3.6 else "trees.glb", root, (tx, ty, 0), height=sc):
                 _make_tree(root, (tx, ty, 0), sc / 3.0, pine=True)
         _add_sky_clouds(root)
     elif name == "indoor_room":
-        m_floor = make_mat("wood_floor", rgba((148, 102, 66)), rough=0.6)
-        m_rug = make_mat("rug", rgba((178, 52, 48)), rough=0.9)
-        m_wall = make_mat("wall_blue", rgba((72, 112, 168)), rough=0.85)
-        m_wood = make_mat("furniture", rgba((105, 66, 38)), rough=0.65)
-        add_box("floor", (0, 0, -0.15), (14, 14, 0.3), m_floor, parent=root, bevel=0)
-        add_box("rug", (0, 0, 0.02), (5.5, 4.5, 0.04), m_rug, parent=root, bevel=0.01)
-        add_box("wall_back", (0, 5.2, 2.5), (14, 0.3, 5.0), m_wall, parent=root, bevel=0)
-        add_box("wall_left", (-5.5, 0, 2.5), (0.3, 14, 5.0), m_wall, parent=root, bevel=0)
-        add_box("table", (3.0, 3.2, 0.45), (1.8, 1.2, 0.9), m_wood, parent=root, bevel=0.03)
+        m_floor = _env_tex_mat("concrete_bunker", rgba((124, 118, 108)), rough=0.85)
+        m_arch = _env_tex_mat("corrugated_metal", rgba((112, 118, 124)), rough=0.65)
+        m_wood = _env_tex_mat("wood_planks", rgba((118, 78, 44)), rough=0.72)
+        m_rug = make_mat("rug", rgba((162, 58, 52)), rough=0.9)
+        m_bulb = make_mat("str_bulb", rgba((255, 224, 148)), rough=0.2, emit=1.8)
+        m_wire = make_mat("str_wire", rgba((28, 30, 34)), rough=0.8)
+        fl = add_box("floor", (0, 0, -0.15), (14, 18, 0.3), m_floor, parent=root, bevel=0)
+        apply_box_uv(fl, scale=2.2)
+        add_box("rug", (0, 0.5, 0.02), (4.8, 4.2, 0.04), m_rug, parent=root, bevel=0.01)
+        wb = add_box("wall_back", (0, 6.2, 2.4), (12, 0.4, 4.8), m_arch, parent=root, bevel=0)
+        apply_box_uv(wb, scale=2.4)
+        # Sloped Quonset corrugated side walls & overhead ceiling panels (camera corridor at -Y stays 100% open!)
+        wL = add_box("wall_L", (-4.4, 2.0, 2.0), (0.35, 10.0, 4.0), m_arch, parent=root, bevel=0)
+        wL.rotation_euler = (0, math.radians(14), 0); apply_box_uv(wL, scale=2.4)
+        wR = add_box("wall_R", (4.4, 2.0, 2.0), (0.35, 10.0, 4.0), m_arch, parent=root, bevel=0)
+        wR.rotation_euler = (0, math.radians(-14), 0); apply_box_uv(wR, scale=2.4)
+        rfL = add_box("roof_L", (-2.1, 2.0, 4.35), (4.6, 10.0, 0.3), m_arch, parent=root, bevel=0)
+        rfL.rotation_euler = (0, math.radians(32), 0); apply_box_uv(rfL, scale=2.4)
+        rfR = add_box("roof_R", (2.1, 2.0, 4.35), (4.6, 10.0, 0.3), m_arch, parent=root, bevel=0)
+        rfR.rotation_euler = (0, math.radians(-32), 0); apply_box_uv(rfR, scale=2.4)
+        tbl = add_box("table", (-2.1, 2.4, 0.45), (1.8, 1.2, 0.9), m_wood, parent=root, bevel=0.03)
+        apply_box_uv(tbl, scale=1.5)
+        bunk = add_box("bunk", (2.4, 3.2, 0.8), (1.4, 2.6, 1.6), m_wood, parent=root, bevel=0.03)
+        apply_box_uv(bunk, scale=1.5)
+        for bx in (-2.0, -1.0, 0.0, 1.0, 2.0):
+            add_sphere(f"bulb_{int(bx*10)}", (bx, 2.2, 3.35 - abs(bx) * 0.12), 0.11, m_bulb, parent=root, segs=8, rings=6)
+        add_box("wire_main", (0, 2.2, 3.42), (5.2, 0.03, 0.03), m_wire, parent=root, bevel=0)
     elif name == "temple_courtyard":
         m_stone = make_mat("temple_stone", rgba((176, 152, 120)), rough=0.82)
         m_pillar = make_mat("pillar", rgba((196, 134, 72)), rough=0.65)
@@ -706,24 +899,30 @@ def build_env(name):
         if not _place_glb("trees_tall.glb", root, (6.8, 5.8, 0), height=4.0):
             _make_tree(root, (6.8, 5.5, 0), 1.2)
         _add_sky_clouds(root)
-    else:  # suburban_street / city skyline
-        m_road = make_mat("road", rgba((72, 76, 84)), rough=0.9)
-        m_line = make_mat("road_line", rgba((240, 200, 60)), rough=0.6)
-        m_walk = make_mat("sidewalk", rgba((190, 186, 178)), rough=0.88)
-        m_lawn = make_mat("lawn", rgba((76, 148, 62)), rough=0.9)
-        add_box("lawn", (0, 2, -0.25), (46, 46, 0.5), m_lawn, parent=root, bevel=0)
-        add_box("road", (0, -0.5, 0.01), (46, 5.2, 0.04), m_road, parent=root, bevel=0)
-        add_box("sidewalk", (0, 3.2, 0.03), (46, 2.4, 0.08), m_walk, parent=root, bevel=0)
-        for dx in range(-12, 16, 4):
-            add_box("dash", (dx, -0.5, 0.035), (1.8, 0.16, 0.02), m_line, parent=root, bevel=0)
-            _place_glb("road_lamps.glb", root, (dx, 2.8, 0), height=3.2)
-        for bx, by, bh, mod in ((-3.8, 7.8, 5.4, "building_a.glb"), (3.8, 8.2, 6.2, "building_b.glb"), (-5.6, 13.0, 8.0, "building_c.glb"), (5.6, 13.5, 7.2, "building_a.glb"), (0.2, 14.5, 4.6, "building_garage.glb")):
-            if not _place_glb(mod, root, (bx, by, 0), height=bh) and abs(bx) < 8:
-                _make_house(root, (bx, by, 0))
-        if not _place_glb("trees.glb", root, (-1.2, 6.2, 0), height=3.4):
-            _make_tree(root, (-1.0, 6.2, 0), 1.15)
-        if not _place_glb("trees_tall.glb", root, (10.5, 6.5, 0), height=3.8):
-            _make_tree(root, (10.5, 6.5, 0), 1.25)
+    else:  # suburban_street / city canyon with textured tall buildings
+        m_road = _env_tex_mat("asphalt_city", rgba((64, 68, 76)), rough=0.92)
+        m_line = make_mat("road_line", rgba((225, 188, 60)), rough=0.6)
+        m_walk = _env_tex_mat("concrete_bunker", rgba((166, 162, 152)), rough=0.88)
+        m_lawn = make_mat("lawn", rgba((68, 128, 54)), rough=0.9)
+        m_tower = _env_tex_mat("building_grid", rgba((124, 128, 134)), rough=0.82)
+        add_box("lawn", (0, 2, -0.25), (48, 48, 0.5), m_lawn, parent=root, bevel=0)
+        rd = add_box("road", (0, 2.0, 0.01), (8.4, 44.0, 0.04), m_road, parent=root, bevel=0)
+        apply_box_uv(rd, scale=3.5)
+        swL = add_box("sidewalkL", (-5.4, 2.0, 0.03), (2.4, 44.0, 0.08), m_walk, parent=root, bevel=0)
+        swR = add_box("sidewalkR", (5.4, 2.0, 0.03), (2.4, 44.0, 0.08), m_walk, parent=root, bevel=0)
+        apply_box_uv(swL, scale=2.5); apply_box_uv(swR, scale=2.5)
+        for dy in range(-4, 24, 4):
+            add_box(f"dash_{dy}", (0, dy, 0.035), (0.18, 1.8, 0.02), m_line, parent=root, bevel=0)
+        for lx in (-4.3, 4.3):
+            _place_glb("road_lamps.glb", root, (lx, 5.2, 0), height=3.6)
+        # Flanking textured skyscraper canyon walls (leaving center sky aisle clear!)
+        for bx, by, bh in ((-6.8, 7.5, 11.5), (6.8, 8.0, 12.5), (-7.2, 14.5, 15.0), (7.2, 15.0, 14.0), (-5.2, 19.5, 10.5), (5.2, 20.0, 11.0)):
+            tw_b = add_box(f"tower_{int(bx)}_{int(by)}", (bx, by, bh * 0.5), (4.6, 5.2, bh), m_tower, parent=root, bevel=0.06)
+            apply_box_uv(tw_b, scale=1.6)
+        for bx, by, bh, mod in ((-4.2, 11.2, 4.8, "building_a.glb"), (4.2, 11.6, 5.2, "building_b.glb")):
+            _place_glb(mod, root, (bx, by, 0), height=bh)
+        _place_glb("trees.glb", root, (-3.6, 8.2, 0), height=3.2)
+        _place_glb("trees_tall.glb", root, (3.6, 8.6, 0), height=3.6)
         _add_sky_clouds(root)
 
     _ENV_ROOTS[name] = root
@@ -739,7 +938,7 @@ def show_env(active_name):
 
 
 _CROWD_OBJS = []
-_NPC_MESH = None
+_NPC_MESHES = {}
 
 
 def clear_crowd():
@@ -749,74 +948,94 @@ def clear_crowd():
     _CROWD_OBJS = []
 
 
-def _get_npc_mesh():
-    global _NPC_MESH
-    if _NPC_MESH is not None:
-        return _NPC_MESH
-    m_grey = make_mat("npc_coat", rgba((92, 98, 108)), rough=0.85)
+def _get_npc_mesh(crowd_style: str = "neutral"):
+    style_k = str(crowd_style or "neutral").lower()
+    is_zombie = any(w in style_k for w in ("zombie", "undead", "monster"))
+    cache_k = "zombie" if is_zombie else ("guards" if "guard" in style_k else ("students" if "student" in style_k else "civilian"))
+    if cache_k in _NPC_MESHES:
+        return _NPC_MESHES[cache_k]
+    etex = spec.get("env_textures") or {}
+    if is_zombie:
+        m_cloth = _env_tex_mat("zombie_shirt", rgba((78, 86, 78)), rough=0.85)
+        m_head = make_tex_mat("npc_zhead", etex["zombie_face"], fallback_rgba=rgba((132, 150, 134))) if etex.get("zombie_face") else make_mat("npc_zhead", rgba((132, 150, 134)), rough=0.8)
+        m_pants = make_mat("npc_pants", rgba((48, 52, 58)), rough=0.88)
+        armL = (-0.44, -0.26, 1.42), (0.22, 0.62, 0.22)
+        armR = (0.44, -0.26, 1.42), (0.22, 0.62, 0.22)
+    else:
+        shirt_col = (54, 78, 128) if cache_k == "guards" else ((214, 136, 48) if cache_k == "civilian" else (66, 122, 196))
+        m_cloth = make_mat(f"npc_shirt_{cache_k}", rgba(shirt_col), rough=0.72)
+        m_head = make_mat(f"npc_skin_{cache_k}", rgba((238, 184, 146)), rough=0.68)
+        m_pants = make_mat(f"npc_pants_{cache_k}", rgba((42, 50, 68)), rough=0.85)
+        armL = (-0.44, 0.0, 1.18), (0.20, 0.22, 0.68)
+        armR = (0.44, 0.0, 1.18), (0.20, 0.22, 0.68)
     parts = []
-    # Minimal 3-part low-poly R6 silhouette joined into one shared mesh for zero-cost crowd instancing
-    for name, loc, sc_xyz in (
-        ("_tmp_npc_legs", (0, 0, 0.42), (0.58, 0.30, 0.84)),
-        ("_tmp_npc_body", (0, 0, 1.22), (0.68, 0.36, 0.76)),
-        ("_tmp_npc_head", (0, 0, 1.88), (0.48, 0.46, 0.46)),
+    for name, loc, sc_xyz, mat, rot in (
+        (f"_tmp_npc_legs_{cache_k}", (0, 0, 0.40), (0.54, 0.28, 0.80), m_pants, (0, 0, 0)),
+        (f"_tmp_npc_body_{cache_k}", (0, 0, 1.18), (0.64, 0.34, 0.74), m_cloth, (0, 0, 0)),
+        (f"_tmp_npc_armL_{cache_k}", armL[0], armL[1], m_cloth, (0, 0, 0)),
+        (f"_tmp_npc_armR_{cache_k}", armR[0], armR[1], m_cloth, (0, 0, 0)),
     ):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
-        o = bpy.context.active_object
-        o.scale = sc_xyz
-        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-        o.data.materials.append(m_grey)
+        o = add_box(name, loc, sc_xyz, mat, bevel=0.025)
+        apply_box_uv(o, scale=1.0)
         parts.append(o)
+    hd = add_box(f"_tmp_npc_head_{cache_k}", (0, 0, 1.82), (0.46, 0.44, 0.46), m_head, bevel=0.08, smooth=True)
+    if is_zombie:
+        wrap_cyl_uv(hd)
+    else:
+        m_hair = make_mat(f"npc_hair_{cache_k}", rgba((46, 32, 24)), rough=0.82)
+        cap = add_box(f"_tmp_npc_cap_{cache_k}", (0, -0.01, 2.02), (0.48, 0.46, 0.14), m_hair, bevel=0.03)
+        parts.append(cap)
+    parts.append(hd)
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
         p.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.join()
     joined = bpy.context.active_object
-    _NPC_MESH = joined.data
+    _NPC_MESHES[cache_k] = joined.data
     bpy.data.objects.remove(joined, do_unlink=True)
-    return _NPC_MESH
+    return _NPC_MESHES[cache_k]
 
 
-def spawn_crowd(level: str, n_frames: int):
+def spawn_crowd(level: str, n_frames: int, crowd_style: str = "neutral"):
     clear_crowd()
     if level not in ("few", "horde"):
         return
-    count = 6 if level == "few" else 24
-    mesh = _get_npc_mesh()
+    count = 6 if level == "few" else 22
+    mesh = _get_npc_mesh(crowd_style)
     for idx in range(count):
-        lane_x = ((idx % 6) - 2.5) * 1.45 + (0.45 if (idx // 6) % 2 else -0.45)
-        if abs(lane_x) < 1.85:
-            lane_x += 2.2 if lane_x >= 0 else -2.2
-        row_y = 3.2 + (idx // 6) * 2.2 + (idx % 2) * 0.45
+        lane_x = ((idx % 5) - 2.0) * 1.15 + (0.35 if (idx // 5) % 2 else -0.35)
+        if abs(lane_x) < 0.95:
+            lane_x += 1.05 if lane_x >= 0 else -1.05
+        row_y = 2.0 + (idx // 5) * 1.7 + (idx % 2) * 0.45
         o = bpy.data.objects.new(f"crowd_{idx}", mesh)
         o.location = (lane_x, row_y, 0.0)
-        o.rotation_euler = (0.0, 0.0, math.radians(((idx * 17) % 24) - 12))
+        o.rotation_euler = (math.radians(6 if idx % 2 else 2), 0.0, math.radians(((idx * 17) % 28) - 14))
         scene.collection.objects.link(o)
         _CROWD_OBJS.append(o)
         o.location = (lane_x, row_y, 0.0)
         o.keyframe_insert("location", frame=1)
         mid_f = max(2, n_frames // 2)
-        o.location = (lane_x + (0.22 if idx % 2 else -0.22), row_y - 0.35, 0.04)
+        o.location = (lane_x + (0.20 if idx % 2 else -0.20), row_y - 0.45, 0.04)
         o.keyframe_insert("location", frame=mid_f)
-        o.location = (lane_x, row_y - 0.7, 0.0)
+        o.location = (lane_x, row_y - 0.90, 0.0)
         o.keyframe_insert("location", frame=max(3, n_frames))
 
 
 def _safe_prop_pos(kind: str, x: float, y: float, idx: int) -> tuple[float, float]:
-    """Keep props out of the hero's body and the front -Y camera corridor so they never block the lens."""
+    """Keep props out of hero torso & camera corridor while staying inside 9:16 portrait view."""
     if kind == "tank":
-        return (2.3 if idx % 2 == 0 else -2.3) if abs(x) < 2.0 else x, max(3.4, y)
+        return (1.65 if idx % 2 == 0 else -1.65) if abs(x) < 1.35 else x, max(2.6, y)
     if kind == "ladder":
-        return (0.65 if x >= 0 else -0.65), max(1.4, y)
+        return (0.65 if x >= 0 else -0.65), max(1.2, y)
     if kind == "lever":
-        return (1.25 if x >= 0 else -1.25), max(0.45, min(1.8, y))
+        return (1.05 if x >= 0 else -1.05), max(0.55, min(1.8, y))
     if kind == "cycle":
-        return (1.35 if x >= 0 else -1.35) if abs(x) < 1.1 else x, max(0.6, min(2.8, y))
-    # Keep moving/static props beside/behind hero (`y >= 2.2` or side-lane) so they never sweep across lens or torso
-    if abs(x) < 1.75:
-        x = 1.95 if (x >= 0 and idx % 2 == 0) else -1.95
-    return x, max(2.2, y)
+        return (1.05 if x >= 0 else -1.05) if abs(x) < 0.85 else max(-1.35, min(1.35, x)), max(0.7, min(2.2, y))
+    # Portrait-visible off-axis lane beside/behind hero
+    if abs(x) < 0.95:
+        x = 1.15 if (x >= 0 and idx % 2 == 0) else -1.15
+    return max(-1.6, min(1.6, x)), max(1.4, min(3.2, y))
 
 
 def spawn_props(props_list, n_frames=1):
@@ -931,7 +1150,7 @@ _SKY_PLANES = {}
 
 
 def apply_scene_palette(palette: dict | None):
-    """Dynamically tint environment ground/wall/accent colors to match any story world palette."""
+    """Dynamically tint environment & GLB ground/wall/accent/foliage colors to match any story world palette."""
     if not palette:
         return
     gcol = hex_rgba(palette.get("ground")) if palette.get("ground") else None
@@ -941,36 +1160,42 @@ def apply_scene_palette(palette: dict | None):
         target = None
         if gcol and any(k in mname for k in ("grass", "lawn", "yard_pave", "temple_stone", "wood_floor")):
             target = gcol
-        elif wcol and any(k in mname for k in ("wall_blue", "school_brick", "pillar", "hw_")):
+        elif wcol and any(k in mname for k in ("wall_blue", "school_brick", "pillar", "hw_", "glb_wall_")):
             target = wcol
-        elif acol and any(k in mname for k in ("road_line", "rug", "temple_gold", "arena_gold", "lab_glow")):
+        elif acol and any(k in mname for k in ("road_line", "rug", "temple_gold", "arena_gold", "lab_glow", "glb_accent_")):
             target = acol
         if target:
             mat.diffuse_color = target
-            if mat.use_nodes:
-                bsdf = mat.node_tree.nodes.get("Principled BSDF")
-                if bsdf:
-                    bsdf.inputs["Base Color"].default_value = target
+            nt = getattr(mat, "node_tree", None)
+            bsdf = nt.nodes.get("Principled BSDF") if nt else None
+            if bsdf:
+                bsdf.inputs["Base Color"].default_value = target
+
+
+_CELESTIAL_OBJ = None
 
 
 def setup_lighting(mood="daylight", sky_key="", atmosphere="clear"):
+    global _CELESTIAL_OBJ
     w = scene.world or bpy.data.worlds.new("world")
-    w.use_nodes = True
-    bg = w.node_tree.nodes["Background"]
+    if hasattr(w, "use_nodes") and not w.use_nodes:
+        w.use_nodes = True
+    bg = w.node_tree.nodes["Background"] if getattr(w, "node_tree", None) else None
     if mood == "night":
         col = rgba((14, 18, 42))
-        strength, sun_e = 0.85, 1.8
+        strength, sun_e, cel_col, cel_z = 0.85, 1.8, rgba((225, 236, 255)), 12.5
     elif mood == "dawn":
         col = rgba((92, 96, 138))
-        strength, sun_e = 1.0, 2.3
+        strength, sun_e, cel_col, cel_z = 1.0, 2.3, rgba((255, 175, 145)), 8.2
     elif mood == "sunset":
         col = rgba((225, 135, 92))
-        strength, sun_e = 1.15, 2.8
+        strength, sun_e, cel_col, cel_z = 1.15, 2.8, rgba((255, 165, 72)), 7.5
     else:
         col = rgba((88, 162, 236))
-        strength, sun_e = 1.2, 3.2
-    bg.inputs[0].default_value = col
-    bg.inputs[1].default_value = strength
+        strength, sun_e, cel_col, cel_z = 1.2, 3.2, rgba((255, 240, 165)), 13.0
+    if bg:
+        bg.inputs[0].default_value = col
+        bg.inputs[1].default_value = strength
     w.color = col[:3]
     scene.world = w
 
@@ -979,10 +1204,18 @@ def setup_lighting(mood="daylight", sky_key="", atmosphere="clear"):
         active_sky = sky_key if sky_key in sky_tex else (mood if mood in sky_tex else next(iter(sky_tex), ""))
         for mname, spath in sky_tex.items():
             if mname not in _SKY_PLANES:
-                mat = make_tex_mat(f"sky_mat_{mname}", spath, fallback_rgba=col, emit=0.9)
+                mat = make_tex_mat(f"sky_mat_{mname}", spath, fallback_rgba=col, emit=1.35)
                 pl = add_plane(f"sky_dome_{mname}", (0, 36, 10), (76, 38), (math.radians(90), 0, 0), mat)
                 _SKY_PLANES[mname] = pl
             _SKY_PLANES[mname].hide_render = (mname != active_sky)
+
+        # Glowing 3D sun / moon disc in sky (matte diffuse so Workbench never puts a plastic highlight on the sun)
+        cel_mat = make_mat(f"celestial_{mood}", cel_col, rough=1.0, emit=1.15)
+        if _CELESTIAL_OBJ is None:
+            _CELESTIAL_OBJ = add_sphere("sky_celestial", (4.5, 32.0, cel_z), 1.55, cel_mat, scale=(1.0, 0.25, 1.0), segs=16, rings=10)
+        else:
+            _CELESTIAL_OBJ.location = (4.5, 32.0, cel_z)
+            _CELESTIAL_OBJ.data.materials[0] = cel_mat
 
     if "sun" not in bpy.data.objects:
         sun = bpy.data.lights.new("sun", "SUN")
@@ -1011,17 +1244,24 @@ def setup_camera():
 
 
 def configure_renderer(engine_mode):
-    if engine_mode == "WORKBENCH":
+    if engine_mode == "EEVEE":
+        scene.render.engine = "BLENDER_EEVEE"
+        if hasattr(scene.eevee, "taa_render_samples"):
+            scene.eevee.taa_render_samples = max(4, SAMPLES)
+        if "warm_key" not in bpy.data.objects:
+            kl = bpy.data.lights.new("warm_key", "POINT")
+            kl.energy = 260.0
+            kl.color = (1.0, 0.90, 0.78)
+            ko = bpy.data.objects.new("warm_key", kl)
+            ko.location = (0.0, -2.5, 2.6)
+            scene.collection.objects.link(ko)
+    elif engine_mode == "WORKBENCH":
         scene.render.engine = "BLENDER_WORKBENCH"
         scene.display.shading.light = "STUDIO"
         scene.display.shading.color_type = "TEXTURE"
-        scene.display.shading.show_shadows = True
-        scene.display.shading.shadow_intensity = 0.45
+        scene.display.shading.show_shadows = False
         scene.display.shading.show_specular_highlight = True
-        scene.display.shading.show_cavity = True
-        scene.display.shading.cavity_type = "WORLD"
-        scene.display.shading.cavity_ridge_factor = 0.65
-        scene.display.shading.cavity_valley_factor = 0.90
+        scene.display.shading.show_cavity = False
         if not TRANSPARENT_BG:
             scene.display.shading.background_type = "WORLD"
     else:
@@ -1050,35 +1290,62 @@ def _rotate_xy(x, y, yaw_deg):
 
 
 def _cam_offsets(cam_type, t_prog, focus_yaw=0.0):
-    """Return (cam_offset_vec, target_z) in world space aligned cleanly to focus_char's face."""
+    """Return (cam_offset_vec, target_z) in world space aligned cleanly to character + props + sky."""
     if cam_type == "closeup_face":
-        ox, oy = _rotate_xy(0.28 * (t_prog - 0.5), -2.25 + 0.25 * t_prog, focus_yaw)
-        return Vector((ox, oy, 1.72)), 1.66
+        ox, oy = _rotate_xy(0.24 * (t_prog - 0.5), -2.35 + 0.22 * t_prog, focus_yaw)
+        return Vector((ox, oy, 1.66)), 1.60
     if cam_type == "low_angle":
-        ox, oy = _rotate_xy(0.55 - 0.8 * t_prog, -3.7 + 0.45 * t_prog, focus_yaw)
-        return Vector((ox, oy, 0.72)), 1.38
+        ox, oy = _rotate_xy(0.50 - 0.7 * t_prog, -4.4 + 0.4 * t_prog, focus_yaw)
+        return Vector((ox, oy, 0.78)), 1.30
     if cam_type == "over_shoulder":
-        # Diagonal front-3/4 framing instead of blocking the lens behind the hero's head
-        ox, oy = _rotate_xy(1.65 - 0.45 * t_prog, -2.55 + 0.25 * t_prog, focus_yaw * 0.7)
-        return Vector((ox, oy, 1.80)), 1.48
+        ox, oy = _rotate_xy(1.65 - 0.45 * t_prog, -2.95 + 0.25 * t_prog, focus_yaw * 0.7)
+        return Vector((ox, oy, 1.80)), 1.38
     if cam_type == "climb_follow":
-        ox, oy = _rotate_xy(-0.9 + 1.2 * t_prog, -4.4, focus_yaw * 0.3)
-        return Vector((ox, oy, 2.6 + 0.9 * t_prog)), 1.65 + 0.55 * t_prog
+        ox, oy = _rotate_xy(-0.9 + 1.2 * t_prog, -4.9, focus_yaw * 0.3)
+        return Vector((ox, oy, 2.6 + 0.9 * t_prog)), 1.55 + 0.55 * t_prog
     if cam_type == "high_crowd":
-        return Vector((-0.6 + 1.2 * t_prog, -6.2 + 0.9 * t_prog, 5.2 - 0.5 * t_prog)), 1.15
+        return Vector((-0.6 + 1.2 * t_prog, -7.2 + 0.8 * t_prog, 5.2 - 0.5 * t_prog)), 1.15
     if cam_type == "tracking":
-        return Vector((-1.6 + 1.4 * t_prog, -4.4, 1.85)), 1.32
+        return Vector((-1.5 + 1.5 * t_prog, -5.2, 1.85)), 1.25
     if cam_type == "wide":
-        return Vector((-0.8 + 1.6 * t_prog, -7.2 + 0.6 * t_prog, 2.85)), 1.22
-    # medium (3/4 front face + full upper body)
-    ox, oy = _rotate_xy(0.45 - 0.7 * t_prog, -4.2 + 0.35 * t_prog, focus_yaw * 0.85)
-    return Vector((ox, oy, 1.72)), 1.38
+        return Vector((-0.8 + 1.6 * t_prog, -8.0 + 0.6 * t_prog, 2.55)), 1.25
+    # medium: full head-to-shoe character + nearby prop + sky horizon
+    ox, oy = _rotate_xy(0.45 - 0.7 * t_prog, -5.2 + 0.35 * t_prog, focus_yaw * 0.85)
+    return Vector((ox, oy, 1.62)), 1.18
 
 
 def _lerp_pos(a, b, p):
     p = max(0.0, min(1.0, p))
     ease = 3 * p * p - 2 * p * p * p
     return (a[0] + (b[0] - a[0]) * ease, a[1] + (b[1] - a[1]) * ease)
+
+
+def _iter_action_fcurves(act):
+    """Yield F-curves safely across both legacy Blender 3/4 and Blender 5+ slotted Actions."""
+    if not act:
+        return
+    fcs = getattr(act, "fcurves", None)
+    if fcs is not None:
+        yield from fcs
+        return
+    for layer in getattr(act, "layers", ()) or ():
+        for strip in getattr(layer, "strips", ()) or ():
+            for cb in getattr(strip, "channelbags", ()) or ():
+                yield from (getattr(cb, "fcurves", ()) or ())
+
+
+def _set_interp_range(obj, f0: int, f1: int):
+    ad = getattr(obj, "animation_data", None)
+    act = getattr(ad, "action", None) if ad else None
+    if not act:
+        return
+    for fc in _iter_action_fcurves(act):
+        for kp in fc.keyframe_points:
+            kf = int(round(kp.co[0]))
+            if f0 > 1 and kf == f0 - 1:
+                kp.interpolation = "CONSTANT"
+            elif f0 <= kf <= f1:
+                kp.interpolation = "BEZIER"
 
 
 def render_one_scene(sc):
@@ -1093,7 +1360,7 @@ def render_one_scene(sc):
         apply_scene_palette(sc.get("palette"))
     setup_lighting(sc.get("mood") or "daylight", sky_key=str(sc.get("sky_key") or ""), atmosphere=str(sc.get("atmosphere") or "clear"))
     spawn_props(sc.get("props") or [], n_frames)
-    spawn_crowd(sc.get("crowd") or "none", n_frames)
+    spawn_crowd(sc.get("crowd") or "none", n_frames, crowd_style=str(sc.get("crowd_style") or "neutral"))
 
     cam.animation_data_clear()
     cam_tgt.animation_data_clear()
@@ -1139,7 +1406,7 @@ def render_one_scene(sc):
                     yaw = raw_yaw if cam_type in ("tracking", "high_crowd") else max(-40.0, min(40.0, raw_yaw))
                 is_focus = (cid == focus_id or (not focus_id and chars[0].get("id") == cid))
                 is_talking = (is_focus and (fr in talk_set) and ((fr // 2) % 2 == 0))
-                is_blink = ((fr % 47) in (0, 1))
+                is_blink = ((fr % 53) in (24, 25))
                 rigs[cid].apply_pose(
                     fr, cur, yaw, str(ch.get("pose") or "idle_talk"),
                     str(ch.get("emotion") or "neutral"), str(ch.get("badge") or ""), tp,
@@ -1155,21 +1422,16 @@ def render_one_scene(sc):
             cam_tgt.keyframe_insert("location", frame=fr)
             cam.keyframe_insert("location", frame=fr)
 
-        # Smooth BEZIER flow on all camera + full-body rig bones; hard CONSTANT cut at shot boundary
+        # Smooth BEZIER flow on camera + rig bones; hard CONSTANT cut at shot boundary
         anim_objs = [cam, cam_tgt]
         for ch in chars:
             rg = rigs.get(ch.get("id"))
             if rg:
-                anim_objs.extend([rg.root, rg.body, rg.arm_L, rg.arm_R, rg.leg_L, rg.leg_R, rg.head_piv])
+                anim_objs.extend([o for o in (rg.root, rg.body, rg.arm_L, rg.arm_R, rg.leg_L, rg.leg_R, rg.head_piv,
+                                  rg.brow_L, rg.brow_R, rg.mouth_closed, rg.mouth_open) if o is not None] + list(rg.eye_objs) + list(rg.head_shells.values()))
         for o in anim_objs:
             try:
-                for fc in o.animation_data.action.fcurves:
-                    for kp in fc.keyframe_points:
-                        kf = int(round(kp.co[0]))
-                        if f0 > 1 and kf == f0 - 1:
-                            kp.interpolation = "CONSTANT"
-                        elif f0 <= kf <= f1:
-                            kp.interpolation = "BEZIER"
+                _set_interp_range(o, f0, f1)
             except Exception:  # noqa: BLE001
                 pass
 

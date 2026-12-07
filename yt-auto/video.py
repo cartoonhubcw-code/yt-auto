@@ -491,12 +491,21 @@ def assemble(script, audios, work: Path, fmt: dict):
     if music and config.MUSIC:
         try:
             m_style = script.get("music_style") or (script.get("_story") or {}).get("music_style") or "mystery_suspense"
+            scene_cues = []
+            c_t = 0.0
+            for idx_s, s in enumerate(scenes):
+                sc_len = Ls[idx_s] if idx_s < len(Ls) else 4.0
+                cue = (s.get("story_3d") or {}).get("music_cue") or ""
+                if cue:
+                    scene_cues.append((c_t, c_t + sc_len, cue))
+                c_t += sc_len
             mus = music.make_music(
                 total + 1.0,
                 seed,
                 work / "music.wav",
                 story_arc=(use_3d_story or getattr(config, "VISUAL_STYLE", "") == "story_3d"),
                 music_style=m_style,
+                scene_cues=scene_cues or None,
             )
         except Exception as e:  # noqa: BLE001
             print(f"[music] skipped: {e}")

@@ -6,6 +6,7 @@ Supports:
   * Optional built-in Ramayana presets (ramayana, hanuman, angad, ravana, sita, lakshman)
 """
 import datetime as dt
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -119,6 +120,14 @@ def norm_key(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")[:32]
 
 
+def scope_key(niche_name: str = "", category: str = "", domain: str = "", topic: str = "") -> str:
+    """Collision-proof isolated cache key for (niche, category, domain, topic)."""
+    parts = [norm_key(x) or "_" for x in (niche_name, category, domain, topic)]
+    slug = "_".join(p for p in parts if p != "_")[:36] or "custom"
+    h = hashlib.sha1("|".join(parts).encode("utf-8")).hexdigest()[:8]
+    return f"{slug}_{h}"
+
+
 def _norm_compact(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", str(text or "").lower())
 
@@ -160,61 +169,100 @@ def _category_keywords(category: str) -> list[str]:
     return ["story", "explained", "shorts"]
 
 
-def build_profile(niche_text: str = "", main_topic: str = "", sub_topic: str = "", category: str = "") -> dict:
-    """Create a complete niche/topic profile from user inputs or presets."""
+def build_profile(niche_text: str = "", main_topic: str = "", sub_topic: str = "", category: str = "", domain: str = "") -> dict:
+    """Create a complete niche/domain/topic profile from open user inputs or presets."""
     niche_clean = str(niche_text or "").strip()
+    dom_clean = str(domain or "").strip()
     main_clean = str(main_topic or "").strip()
     sub_clean = str(sub_topic or "").strip()
     cat_clean = str(category or "").strip()
 
-    preset_key = match_preset(main_clean) or (match_preset(niche_clean) if not main_clean else "")
-    if preset_key and (not niche_clean or match_preset(niche_clean) or "ramayan" in niche_clean.lower()):
+    preset_key = match_preset(main_clean) or match_preset(dom_clean) or (match_preset(niche_clean) if not (main_clean or dom_clean) else "")
+    if preset_key and (not niche_clean or match_preset(niche_clean) or "ramayan" in niche_clean.lower() or "myth" in niche_clean.lower()):
         p = dict(PRESETS[preset_key])
-        p["key"] = preset_key
+        p["key"] = norm_key(f"{preset_key}_{cat_clean}") if cat_clean else preset_key
         p["niche"] = niche_clean or p.get("niche", "Ramayana")
-        p["main_topic"] = main_clean or p["label"]
+        p["domain"] = dom_clean or p.get("niche", "Ramayana")
+        p["main_topic"] = main_clean or dom_clean or p["label"]
         p["sub_topic"] = sub_clean
         p["category"] = cat_clean
-        if sub_clean:
-            p["wiki"] = _dedupe([f"{main_clean} {sub_clean}".strip(), main_clean] + p["wiki"])
-            p["yt_queries"] = _dedupe([f"{main_clean} {sub_clean}".strip()] + p["yt_queries"])
+        p["scope_key"] = scope_key(p["niche"], cat_clean, p["domain"])
+        if sub_clean or dom_clean:
+            p["wiki"] = _dedupe([f"{main_clean} {sub_clean}".strip(), dom_clean, main_clean] + p["wiki"])
+            p["yt_queries"] = _dedupe([f"{dom_clean} {main_clean} {sub_clean}".strip(), f"{main_clean} {sub_clean}".strip()] + p["yt_queries"])
+        p["category_queries"] = _dedupe([f"{p['niche']} {cat_clean}".strip(), f"{p['niche']} {_category_keywords(cat_clean)[0]}"])
+        p["domain_queries"] = _dedupe([f"{p['domain']} {cat_clean}".strip(), f"{p['domain']} {main_clean}".strip()])
         return p
 
-    # Non-Ramayana or completely custom niche/topic
-    combined = f"{niche_clean} {main_clean} {sub_clean}".lower()
+    # Completely open custom niche / category / domain / topic / sub-topic
+    combined = f"{niche_clean} {dom_clean} {main_clean} {sub_clean}".lower()
     is_myth = any(h in combined for h in _MYTHOLOGY_HINTS)
     is_tech = any(h in combined for h in _TECH_HINTS)
     is_fin = any(h in combined for h in _FINANCE_HINTS)
 
-    label = main_clean or niche_clean or "General"
-    niche_name = niche_clean or main_clean or str(getattr(config, "NICHE", "General knowledge"))
-    key = norm_key(f"{niche_name}_{main_clean}" if niche_clean and main_clean else label) or "custom"
+    label = main_clean or dom_clean or niche_clean or "General"
+    niche_name = niche_clean or dom_clean or main_clean or str(getattr(config, "NICHE", "General knowledge"))
+    dom_name = dom_clean or ""
+    cat_slug = norm_key(cat_clean or "story") or "story"
+    key = scope_key(niche_name, cat_slug, dom_name, main_clean)
 
     wiki_candidates = []
+    if dom_name and main_clean:
+        wiki_candidates.append(f"{dom_name} {main_clean}")
     if main_clean and sub_clean:
         wiki_candidates.append(f"{main_clean} {sub_clean}")
+    if dom_name and sub_clean:
+        wiki_candidates.append(f"{dom_name} {sub_clean}")
     if main_clean:
         wiki_candidates.append(main_clean)
-    if niche_clean and niche_clean.lower() != main_clean.lower():
+    if dom_name:
+        wiki_candidates.append(dom_name)
+    if niche_clean and niche_clean.lower() not in (main_clean.lower(), dom_name.lower()):
         wiki_candidates.append(niche_clean)
     if sub_clean:
         wiki_candidates.append(sub_clean)
 
     kw_suffixes = _category_keywords(cat_clean)
     yt_queries = []
+    if dom_name and main_clean and sub_clean:
+        yt_queries.append(f"{dom_name} {main_clean} {sub_clean}")
+    if dom_name and sub_clean:
+        yt_queries.append(f"{dom_name} {sub_clean}")
+    if dom_name and main_clean:
+        yt_queries.append(f"{dom_name} {main_clean} {kw_suffixes[0]}")
     if main_clean and sub_clean:
         yt_queries.append(f"{main_clean} {sub_clean}")
     if main_clean:
         yt_queries.extend(f"{main_clean} {kw}" for kw in kw_suffixes[:2])
-    if niche_clean and niche_clean.lower() != main_clean.lower():
+    if dom_name:
+        yt_queries.extend(f"{dom_name} {kw}" for kw in kw_suffixes[:2])
+    if niche_clean and niche_clean.lower() not in (main_clean.lower(), dom_name.lower()):
         yt_queries.extend(f"{niche_clean} {kw}" for kw in kw_suffixes[:2])
     if not yt_queries:
         yt_queries = ["interesting facts", "explained"]
 
+    niche_queries = _dedupe([
+        f"{niche_name} viral shorts",
+        f"{niche_name} trending video reels",
+        f"{niche_name} explained",
+    ])
+    category_queries = _dedupe([
+        f"{niche_name} {cat_clean or kw_suffixes[0]}",
+        f"{niche_name} {kw_suffixes[0]}",
+        f"{niche_name} {kw_suffixes[1] if len(kw_suffixes) > 1 else 'explained'}",
+    ])
+    dom_anchor = dom_name or niche_name
+    domain_queries = _dedupe([
+        f"{dom_anchor} {cat_clean or kw_suffixes[0]} shorts",
+        f"{dom_anchor} {kw_suffixes[0]}",
+        f"{dom_anchor} animation shorts" if "story" in cat_slug else f"{dom_anchor} {kw_suffixes[0]}",
+    ])
+
     niche_tag = re.sub(r"[^a-z0-9]+", "", niche_name.lower())[:24]
+    dom_tag = re.sub(r"[^a-z0-9]+", "", dom_name.lower())[:24]
     topic_tag = re.sub(r"[^a-z0-9]+", "", label.lower())[:24]
-    hashtags = _dedupe([t for t in (topic_tag, niche_tag, "explained" if not is_myth else "mythology", "facts") if t])
-    tags = _dedupe([label.lower(), niche_name.lower(), cat_clean.lower().replace("_", " "), "explained" if not is_myth else "indian mythology"])
+    hashtags = _dedupe([t for t in (dom_tag, topic_tag, niche_tag, "explained" if not is_myth else "mythology", "shorts") if t])
+    tags = _dedupe([t for t in (dom_name.lower(), label.lower(), niche_name.lower(), cat_clean.lower().replace("_", " "), "explained" if not is_myth else "indian mythology") if t])
     short_tags = _dedupe(["shorts"] + hashtags[:4])
 
     if is_myth:
@@ -235,6 +283,8 @@ def build_profile(niche_text: str = "", main_topic: str = "", sub_topic: str = "
         source_hints = ["Wikipedia", "verified encyclopedic or primary references"]
 
     about_parts = [f"Niche: {niche_name}"]
+    if dom_name:
+        about_parts.append(f"Domain/Universe: {dom_name}")
     if main_clean:
         about_parts.append(f"Topic: {main_clean}")
     if sub_clean:
@@ -242,16 +292,20 @@ def build_profile(niche_text: str = "", main_topic: str = "", sub_topic: str = "
 
     return dict(
         key=key,
+        scope_key=scope_key(niche_name, cat_slug, dom_name),
         label=label,
         niche=niche_name,
-        main_topic=main_clean or niche_name,
+        domain=dom_name,
+        main_topic=main_clean or dom_name or niche_name,
         sub_topic=sub_clean,
         category=cat_clean,
         about=". ".join(about_parts),
         wiki=_dedupe(wiki_candidates) or [label],
         hashtags=hashtags,
         yt_queries=_dedupe(yt_queries),
-        niche_queries=_dedupe([f"{niche_name} shorts", f"{niche_name} {kw_suffixes[0]}", f"best {niche_name} explained"]),
+        niche_queries=niche_queries,
+        category_queries=category_queries,
+        domain_queries=domain_queries,
         cast=[],
         tags=tags[:8],
         short_tags=short_tags[:6],
@@ -293,13 +347,14 @@ def pick_default_key(kind: str = "long") -> str:
 def active_from_env(my_content_dir: Path | None = None) -> dict:
     """Resolve the active niche/topic profile from env vars, pending my_content brief, or config."""
     env_niche = os.getenv("BRIEF_NICHE", "").strip()
+    env_dom = os.getenv("BRIEF_DOMAIN", "").strip()
     env_main = os.getenv("BRIEF_MAIN", "").strip()
     env_sub = os.getenv("BRIEF_SUB", "").strip()
     env_cat = os.getenv("BRIEF_CATEGORY", "").strip()
     env_focus = os.getenv("FOCUS", "").strip()
 
-    if env_niche or env_main or env_sub:
-        return build_profile(env_niche, env_main, env_sub, env_cat)
+    if env_niche or env_dom or env_main or env_sub:
+        return build_profile(env_niche, env_main, env_sub, env_cat, domain=env_dom)
 
     # Check top pending my_content file if present
     cdir = my_content_dir or (Path(__file__).parent / "my_content")
@@ -317,8 +372,8 @@ def active_from_env(my_content_dir: Path | None = None) -> dict:
                 if ":" in line and not line.strip().startswith("#"):
                     k, v = line.split(":", 1)
                     meta[k.strip().lower()] = v.split("  #")[0].strip()
-            if meta.get("niche") or meta.get("main_topic") or meta.get("sub_topic"):
-                return build_profile(meta.get("niche", ""), meta.get("main_topic", ""), meta.get("sub_topic", ""), meta.get("category", ""))
+            if meta.get("niche") or meta.get("domain") or meta.get("main_topic") or meta.get("sub_topic"):
+                return build_profile(meta.get("niche", ""), meta.get("main_topic", ""), meta.get("sub_topic", ""), meta.get("category", ""), domain=meta.get("domain", ""))
 
     if env_focus:
         return get_preset(env_focus) if env_focus.lower() in PRESETS else build_profile(env_focus, env_focus)

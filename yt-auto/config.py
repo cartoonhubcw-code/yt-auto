@@ -72,8 +72,8 @@ SHORT_FORMAT = dict(
     caption_outline_only=True,
     # Alignment=2 = bottom-centre. MarginV is in libass units (288 = full height), so 48 puts the
     # caption baseline ~17% above the bottom: below the animation area, above the Shorts title bar.
-    caption_style=("Fontname=DejaVu Sans,Fontsize=14,Bold=1,Outline=3,Shadow=0,"
-                   "Alignment=2,MarginV=48,PrimaryColour=&H00FFFFFF"),
+    caption_style=("Fontname=DejaVu Sans,Fontsize=15,Bold=1,Outline=3,Shadow=0,"
+                   "Alignment=2,MarginV=96,PrimaryColour=&H00FFFFFF"),
 )
 
 # ---- YouTube ----

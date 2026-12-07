@@ -121,13 +121,13 @@ Describe generic reusable patterns (or cringe/clickbait pitfalls if quality is w
 def learn_youtube():
     ykey = os.environ.get("YOUTUBE_API_KEY", "").strip()
     prof = niche.active_from_env()
-    key = prof["key"]
-    cat = os.getenv("BRIEF_CATEGORY", "").strip()
+    key = prof.get("scope_key") or prof["key"]
+    cat = os.getenv("BRIEF_CATEGORY", prof.get("category", "")).strip()
     vt = os.getenv("BRIEF_TYPE", "").strip().lower()
     kind = "long" if "long" in vt else "short"
 
     data, got = _load(), 0
-    have_ids = {r.get("id") for r in data["recipes"]}
+    have_ids = {(r.get("focus"), r.get("id")) for r in data["recipes"]}
     newest = max((r.get("learned", "") for r in data["recipes"] if r.get("focus") == key and r.get("source") == "youtube"), default="")
     if newest and (dt.date.today() - dt.date.fromisoformat(newest)).days < REFRESH_DAYS:
         print(f"[recipe] {key}: learned on {newest} - skipping (refresh every {REFRESH_DAYS} days)")
@@ -139,13 +139,13 @@ def learn_youtube():
     candidates = [(w, "winning") for w in winners[:3]] + [(wk, "weak_cringe") for wk in weak[:1]]
 
     if not candidates and ykey:
-        ids = trend_learner.find_trending(ykey, prof.get("yt_queries"))
+        ids = trend_learner.find_trending(ykey, prof.get("domain_queries") or prof.get("yt_queries"))
         candidates = [({"id": vid, "title": "", "views": 0}, "winning") for vid in ids[:PER_FOCUS]]
 
     quota_hit = False
     for vrec, q_label in candidates:
         vid = vrec.get("id")
-        if not vid or vid in have_ids:
+        if not vid or (key, vid) in have_ids:
             continue
         rec = None
         if keys.have() and not quota_hit:
@@ -164,11 +164,13 @@ def learn_youtube():
             source="youtube" if not quota_hit else "youtube_meta",
             focus=key,
             niche=prof.get("niche"),
+            domain=prof.get("domain", ""),
+            category=cat,
             views=int(vrec.get("views") or 0),
             title=str(vrec.get("title") or "")[:100],
             learned=dt.date.today().isoformat(),
         )
-        data["recipes"] = [r for r in data["recipes"] if r.get("id") != vid] + [rec]
+        data["recipes"] = [r for r in data["recipes"] if not (r.get("id") == vid and r.get("focus") == key)] + [rec]
         got += 1
         print(f"[recipe] {key} [{rec['quality']}]: learned from {vid} ({rec['views']:,} views): hook = {rec['hook']['pattern'][:75]}")
 
@@ -277,8 +279,8 @@ def learn_files():
 
 def _pick(focus_name, n=3):
     rec = sorted(_load()["recipes"], key=lambda r: r.get("learned", ""), reverse=True)
-    mine = [r for r in rec if r.get("focus") in (focus_name, "any")]
-    pool = mine or rec
+    mine = [r for r in rec if r.get("focus") == focus_name]
+    pool = mine or [r for r in rec if r.get("focus") == "any"]
     winners = [r for r in pool if r.get("quality") != "weak_cringe"][:n]
     weak = [r for r in pool if r.get("quality") == "weak_cringe"][:2]
     return winners, weak
@@ -286,7 +288,8 @@ def _pick(focus_name, n=3):
 
 def _angles(focus_name):
     try:
-        d = json.loads((HERE / "viral_trends.json").read_text(encoding="utf-8")).get(focus_name) or {}
+        vt = json.loads((HERE / "viral_trends.json").read_text(encoding="utf-8"))
+        d = vt.get(focus_name) or {}
         return d.get("themes", []), d.get("hooks", [])
     except Exception:  # noqa: BLE001
         return [], []
@@ -298,7 +301,7 @@ def prompt_block(focus_name="ramayana", kind="short"):
     if not (winners or weak or themes or hooks):
         return ""
     out = [
-        "VIRAL PATTERNS (re-create ONLY the abstract rhythm, hook style, and visual energy with our own original script and visuals — NEVER copy lines or scenes):"
+        "VIRAL PATTERNS FOR THIS EXACT NICHE+DOMAIN+CATEGORY (re-create ONLY abstract pacing/hook rhythm — NEVER copy reference plot, names, or lines):"
     ]
     if themes or hooks:
         out.append(f"- Performing angles & hook styles for this topic: themes {themes}; hooks {hooks}.")
@@ -321,7 +324,7 @@ def prompt_block(focus_name="ramayana", kind="short"):
 
 def director_block(portrait=True, profile=None):
     prof = profile or getattr(config, "ACTIVE_PROFILE", None) or {}
-    key = prof.get("key") or (focus.pick_name("short" if portrait else "long") if config.is_ramayana() else "any")
+    key = prof.get("scope_key") or prof.get("key") or (focus.pick_name("short" if portrait else "long") if config.is_ramayana() else "any")
     winners, weak = _pick(key, n=2)
     if not winners:
         return ""

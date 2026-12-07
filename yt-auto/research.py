@@ -108,9 +108,9 @@ def material_info(topic, profile_or_name=None, extra_queries=None):
     else:
         prof = niche.build_profile("", topic)
 
-    prof_key = prof.get("key") or "custom"
+    prof_key = prof.get("scope_key") or prof.get("key") or "custom"
     extra_sig = "|".join((extra_queries or [])[:4])
-    key = hashlib.sha1(f"{prof_key}|{topic}|{extra_sig}".encode()).hexdigest()[:16]
+    key = hashlib.sha1(f"{prof_key}|{prof.get('domain', '')}|{topic}|{extra_sig}".encode()).hexdigest()[:16]
     cache = _load()
     hit = cache.get(key)
     if hit and time.time() - hit.get("t", 0) < MAX_AGE_DAYS * 86400 and hit.get("text"):
@@ -123,6 +123,7 @@ def material_info(topic, profile_or_name=None, extra_queries=None):
 
     titles = list(prof.get("wiki") or [])
     q_clean = re.sub(r"[^\w\s]", " ", str(topic or "")).strip()
+    dom_clean = re.sub(r"[^\w\s]", " ", str(prof.get("domain") or "")).strip()
     main_clean = re.sub(r"[^\w\s]", " ", str(prof.get("main_topic") or "")).strip()
     niche_ctx = re.sub(r"[^\w\s]", " ", str(prof.get("niche") or "")).strip()
     search_queries = []
@@ -130,6 +131,8 @@ def material_info(topic, profile_or_name=None, extra_queries=None):
         search_queries.append(q_clean)
     if main_clean and main_clean.lower() not in [s.lower() for s in search_queries]:
         search_queries.append(main_clean)
+    if dom_clean and dom_clean.lower() not in [s.lower() for s in search_queries]:
+        search_queries.append(f"{dom_clean} {main_clean}".strip() if main_clean else dom_clean)
     if main_clean and niche_ctx and niche_ctx.lower() not in main_clean.lower():
         search_queries.append(f"{main_clean} {niche_ctx}")
     elif q_clean and niche_ctx and niche_ctx.lower() not in q_clean.lower():

@@ -23,7 +23,7 @@ def _slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")[:40] or "video"
 
 
-def write(main, sub, category, vtype, mode, notes="", niche_name="", plan_only=False):
+def write(main, sub, category, vtype, mode, notes="", niche_name="", domain="", plan_only=False):
     """Creates my_content/<name>.txt (two files for vtype 'all'). Returns the paths."""
     DIR.mkdir(exist_ok=True)
     plan = [("long", "long"), ("short", "short+reel")] if vtype == "all" else [("", vtype)]
@@ -31,7 +31,7 @@ def write(main, sub, category, vtype, mode, notes="", niche_name="", plan_only=F
     for suffix, vt in plan:
         if not notes.strip() and mode != "notes":
             mode = "notes"                                   # nothing to polish: the bot writes it
-        name = _slug(f"{niche_name}_{main}_{sub}") + (f"_{suffix}" if suffix else "")
+        name = _slug(f"{niche_name}_{domain}_{main}_{sub}") + (f"_{suffix}" if suffix else "")
         p = DIR / f"{name}.txt"
         i = 2
         while p.exists():
@@ -39,6 +39,7 @@ def write(main, sub, category, vtype, mode, notes="", niche_name="", plan_only=F
             i += 1
         head = [
             f"niche: {niche_name}",
+            f"domain: {domain}",
             f"main_topic: {main}",
             f"sub_topic: {sub}",
             f"category: {category}",
@@ -88,11 +89,12 @@ def interactive():
 def from_env():
     g = lambda k: os.environ.get(k, "").strip()  # noqa: E731
     niche_name = g("BRIEF_NICHE")
+    domain = g("BRIEF_DOMAIN")
     main = g("BRIEF_MAIN")
     sub = g("BRIEF_SUB")
     notes = g("BRIEF_NOTES")
-    if not (niche_name or main or sub or notes):
-        print("[brief] no niche or topic given - nothing to do")
+    if not (niche_name or domain or main or sub or notes):
+        print("[brief] no niche, domain or topic given - nothing to do")
         return
     cat = g("BRIEF_CATEGORY") or "story"
     cat = next((k for k, lab in CATEGORIES if cat in (k, lab, lab.split(" (")[0])), "story")
@@ -101,8 +103,8 @@ def from_env():
     md = g("BRIEF_MODE") or "notes"
     md = next((k for k, lab in MODES if md in (k, lab, lab.split(" (")[0])), "notes")
     plan_only = g("PLAN_ONLY").lower() in ("1", "true", "yes")
-    for p in write(main, sub, cat, vt, md, notes, niche_name=niche_name, plan_only=plan_only):
-        print(f"[brief] created {p.name}: {p.read_text(encoding='utf-8').splitlines()[:7]}")
+    for p in write(main, sub, cat, vt, md, notes, niche_name=niche_name, domain=domain, plan_only=plan_only):
+        print(f"[brief] created {p.name}: {p.read_text(encoding='utf-8').splitlines()[:8]}")
 
 
 if __name__ == "__main__":

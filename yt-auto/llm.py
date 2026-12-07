@@ -26,13 +26,24 @@ GROQ_BASE = "https://api.groq.com/openai/v1"
 DEFAULT_GEMINI_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite"
 DEFAULT_GROQ_MODELS = "llama-3.3-70b-versatile"
 
-MAX_REQUESTS = int(os.getenv("LLM_MAX_REQUESTS", "30"))   # hard cap per run
+MAX_REQUESTS = int(os.getenv("LLM_MAX_REQUESTS", "30"))   # base cap for 1 key; scales automatically with extra keys
 DAILY_COOLDOWN = 6 * 3600                                  # seconds a daily-limited model is skipped
 
 _used = 0                    # generate requests sent in this run
 _cool = {}                   # (key, model) -> time.time() when it may be used again
 _gemini_models_cache = None
 _groq_models_cache = None
+
+
+def effective_max_requests() -> int:
+    """Scale LLM request budget cleanly when multiple free API keys or 'all' (Long+Short) runs are configured."""
+    if os.getenv("LLM_MAX_REQUESTS", "").strip():
+        return max(10, int(os.getenv("LLM_MAX_REQUESTS")))
+    n_keys = max(1, len(keys.all_keys()))
+    cap = 30 + (n_keys - 1) * 20
+    if "all" in os.getenv("BRIEF_TYPE", "").lower() or "everything" in os.getenv("BRIEF_TYPE", "").lower():
+        cap += 15
+    return min(90, cap)
 
 
 class QuotaExhausted(RuntimeError):
@@ -51,9 +62,10 @@ def _clean_json(text: str):
 
 def _count_request():
     global _used
-    if _used >= MAX_REQUESTS:
+    cap = effective_max_requests()
+    if _used >= cap:
         raise RequestBudgetExceeded(
-            f"LLM request budget of {MAX_REQUESTS} reached - stopping to protect the free quota")
+            f"LLM request budget of {cap} reached - stopping to protect the free quota")
     _used += 1
 
 
@@ -274,7 +286,7 @@ def generate_json(prompt: str, validate=None):
                     data = _clean_json(fn(prompt))
                     if validate:
                         validate(data)
-                    print(f"[llm] ok via {label}  (requests used this run: {_used}/{MAX_REQUESTS})")
+                    print(f"[llm] ok via {label}  (requests used this run: {_used}/{effective_max_requests()})")
                     return data
                 except RequestBudgetExceeded:
                     raise

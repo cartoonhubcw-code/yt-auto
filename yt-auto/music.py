@@ -67,9 +67,18 @@ MINOR = [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]]         # i VI III VI
 PATTERNS = [[0, 1, 2, 1, 0, 1, 2, 1], [0, 2, 1, 2, 0, 2, 1, 2], [0, 1, 2, 3, 2, 1, 0, 1]]
 
 
-def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspense"):
+def _cue_at(t: float, scene_cues) -> str:
+    if not scene_cues:
+        return ""
+    for item in scene_cues:
+        if len(item) >= 3 and item[0] <= t < item[1]:
+            return str(item[2] or "").strip().lower()
+    return str(scene_cues[-1][2] or "").strip().lower() if len(scene_cues[-1]) >= 3 else ""
+
+
+def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspense", scene_cues=None):
     """Write a stereo 16-bit WAV of `duration` seconds.
-    Adapts harmony, tempo, and energy to `music_style` (playful_comedy, heroic_epic, calm_wonder, mystery_suspense)."""
+    Adapts harmony, tempo, and per-scene energy to `music_style` and optional `scene_cues` [(t0, t1, cue), ...]."""
     style = str(music_style or "mystery_suspense").strip().lower()
     if style not in ("playful_comedy", "heroic_epic", "calm_wonder", "mystery_suspense"):
         style = "mystery_suspense"
@@ -107,6 +116,7 @@ def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspe
     for b in range(nbars):
         t0 = b * bar
         prog = t0 / max(1.0, duration)
+        cue = _cue_at(t0, scene_cues)
         if style == "playful_comedy":
             ch = MAJOR[b % len(MAJOR)] if prog < 0.72 else MAJOR2[b % len(MAJOR2)]
             pad_vol = 0.044
@@ -128,6 +138,27 @@ def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspe
         else:
             ch = chords[b % len(chords)]
             pad_vol, arp_vol, perc_vol = 0.045, 0.07, 0.30
+
+        # Intentional storyboard act modulation from scene_cues
+        if cue == "climax":
+            ch = epic_triumph[b % len(epic_triumph)] if style != "mystery_suspense" else arc_minor[b % len(arc_minor)]
+            pad_vol *= 1.18
+            arp_vol *= 1.25
+            perc_vol = min(0.38, max(0.26, perc_vol * 1.35))
+        elif cue == "heroic":
+            ch = epic_triumph[b % len(epic_triumph)]
+            pad_vol *= 1.12
+            perc_vol = min(0.35, perc_vol * 1.2)
+        elif cue == "playful":
+            ch = MAJOR2[b % len(MAJOR2)]
+            arp_vol *= 1.15
+        elif cue == "calm":
+            pad_vol *= 1.08
+            arp_vol *= 0.75
+            perc_vol *= 0.45
+        elif cue == "tension":
+            ch = arc_minor[b % len(arc_minor)]
+            arp_vol *= 0.90
 
         for off in ch:                                   # warm pad, slightly detuned pairs
             f = _hz(root + 12 + off)

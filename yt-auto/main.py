@@ -27,6 +27,7 @@ import notify
 import research
 import script_gen
 import story_source
+import trend_learner
 import trend_recipe
 import tts
 import video
@@ -248,8 +249,12 @@ def _write_plan_summary(entries, briefs=()):
         syn = (disc or {}).get("synthesis") or {}
         fact = script.get("_fact") or {}
         story_p = script.get("_story") or {}
+        vbp = script.get("_visual_blueprint") or {}
         lines.append(f"Format: {kind.upper()} -> targets: {', '.join(targets(kind))}")
-        lines.append(f"Niche: {prof.get('niche')} | Visual mode: {config.VISUAL_STYLE} | Language: {config.LANGUAGE}")
+        lines.append(f"Niche: {prof.get('niche')} | Domain: {prof.get('domain') or '(auto)'} | Category: {prof.get('category') or '(auto)'} | Visual mode: {config.VISUAL_STYLE} | Language: {config.LANGUAGE}")
+        if vbp:
+            cb = vbp.get("character_blueprint") or {}
+            lines.append(f"Analyzed Visual Blueprint: dim={vbp.get('dimension', '3d_world')} | rig={cb.get('rig_style', '')} | env={(vbp.get('world_blueprint') or {}).get('env_archetype', '')}")
         lines.append(f"Topic: {topic}")
         lines.append(f"Title: {script.get('title')}")
         if story_p.get("premise"):
@@ -411,14 +416,17 @@ def main():
         else:
             res_info = research.material_info(topic, prof, extra_queries=yt_ideas)
             mat_block = "" if is_story_mode else research.prompt_block(topic, prof, extra_queries=yt_ideas)
-            rec_block = trend_recipe.prompt_block(prof["key"], kind)
-            sp = story_source.build_story_source(prof, category_type=cat, discovery=disc, material_text=res_info.get("text", ""))
+            scope_key = prof.get("scope_key") or prof["key"]
+            rec_block = trend_recipe.prompt_block(scope_key, kind)
+            vbp = trend_learner.visual_blueprint_for(prof, cat)
+            sp = story_source.build_story_source(prof, category_type=cat, discovery=disc, material_text=res_info.get("text", ""), visual_blueprint=vbp)
             sb = story_source.prompt_block(sp)
             if kind == "long":
                 sc = script_gen.write_script(topic, profile=prof, material_block=mat_block, recipe_block=rec_block, discovery_block=d_block, story_block=sb)
             else:
                 sc = script_gen.write_short_script(topic, profile=prof, material_block=mat_block, recipe_block=rec_block, discovery_block=d_block, story_block=sb)
             sc["_story"] = sp
+            sc["_visual_blueprint"] = vbp
             if is_story_mode:
                 sc["_fact"] = {"skipped": True, "reason": "Story mode (imaginary narrative)", "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": []}
                 print("[fact check] skipped (Story mode - imaginary narrative)")

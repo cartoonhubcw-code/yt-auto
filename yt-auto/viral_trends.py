@@ -145,18 +145,21 @@ def _past_history():
 
 
 def research_profile(prof, ideas):
-    key = prof["key"]
-    cached_disc = discover.cached_for(prof, os.getenv("BRIEF_CATEGORY", ""), "short")
-    if cached_disc and (cached_disc.get("topic_top") or cached_disc.get("category_top")):
-        merged = (cached_disc.get("topic_top") or []) + (cached_disc.get("category_top") or [])
+    key = prof.get("scope_key") or prof["key"]
+    cat = os.getenv("BRIEF_CATEGORY", prof.get("category", "")).strip()
+    dom = prof.get("domain") or ""
+    cached_disc = discover.cached_for(prof, cat, "short")
+    if cached_disc and (cached_disc.get("topic_top") or cached_disc.get("category_top") or cached_disc.get("niche_top")):
+        merged = (cached_disc.get("topic_top") or []) + (cached_disc.get("category_top") or []) + (cached_disc.get("niche_top") or [])
         yt = sorted({r["id"]: (r["vph"], r["views"], r["title"]) for r in merged}.values(), reverse=True)[:15]
     else:
-        yt = youtube_titles(prof.get("yt_queries") or [prof.get("label")])
+        yt = youtube_titles(prof.get("yt_queries") or prof.get("domain_queries") or [prof.get("label")])
     ig = instagram_posts((prof.get("hashtags") or [])[:3])
     if not (yt or ig or ideas):
         print(f"[viral] {key}: no YOUTUBE_API_KEY, no Instagram token and no instagram_ideas.txt - skipping")
         return None
-    sl, ss = (HERE / niche.topic_file(key, "long")), (HERE / niche.topic_file(key, "short"))
+    topic_k = prof["key"]
+    sl, ss = (HERE / niche.topic_file(topic_k, "long")), (HERE / niche.topic_file(topic_k, "short"))
     waiting = [r["topic"] for p in (sl, ss) for r in _rows(p) if r["used"].strip() != "1"]
     if len(waiting) > MAX_WAITING:
         print(f"[viral] {key}: {len(waiting)} topics already waiting - skipping")
@@ -170,17 +173,19 @@ def research_profile(prof, ideas):
         + "\nIdeas the channel owner collected:\n"
         + "\n".join(f"- {i}" for i in ideas)
     )
-    prompt = f"""You research what is trending and viral on YouTube Shorts and Instagram Reels for ONE niche/subject.
+    prompt = f"""You research what is trending and viral on YouTube Shorts and Instagram Reels strictly for:
 Niche: {prof.get('niche')}
+Category: {cat or 'story'}
+Sub-Niche / Domain / Universe: {dom or '(general inside niche)'}
 Subject: {prof.get('label')} ({prof.get('about')}).
 
 {mat[:9000]}
 
-Find the themes, hooks, and content angles that perform well (myth vs truth, surprising facts, little-known moments, POV, life lessons).
-Propose NEW, original topics about this subject.
+Find the themes, hooks, and content angles that perform well inside `{prof.get('niche')} -> {cat or 'story'} -> {dom or prof.get('label')}`.
+Propose NEW, original topics about this exact domain/subject.
 Rules:
-- NEVER copy another creator's title or caption.
-- Treat YouTube/Instagram trends as ideas only; every proposed topic must be grounded in real, verifiable subject matter (no clickbait fabrications).
+- NEVER copy another creator's title or caption, and NEVER drift into a different game/show/domain.
+- Treat YouTube/Instagram trends as ideas only; every proposed topic must fit `{dom or prof.get('niche')}` cleanly.
 - Do NOT repeat any of these past or queued topics: {done}.
 Return ONLY JSON: {{"themes": ["3-6 short themes that perform"], "hooks": ["3-5 hook styles that perform"],
  "short_topics": ["8 topics for 45-90 second Shorts, each under 12 words"], "long_topics": ["3 deeper topics for 6 minute videos, each under 15 words"]}}"""
@@ -210,12 +215,12 @@ def run():
     active = niche.active_from_env()
     targets = [active]
     if getattr(config, "CONTENT_MODE", "auto") == "ramayana" and not (
-        os.getenv("BRIEF_NICHE") or os.getenv("BRIEF_MAIN") or os.getenv("FOCUS")
+        os.getenv("BRIEF_NICHE") or os.getenv("BRIEF_DOMAIN") or os.getenv("BRIEF_MAIN") or os.getenv("FOCUS")
     ):
         targets = [niche.get_preset(n) for n in focus.enabled()]
 
     for prof in targets:
-        key = prof["key"]
+        key = prof.get("scope_key") or prof["key"]
         if _fresh(cache, key):
             print(f"[viral] {key}: researched recently - skipping")
             continue

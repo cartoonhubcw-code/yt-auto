@@ -27,13 +27,20 @@ def build_story_source(
     discovery: dict | None = None,
     material_text: str = "",
     notes: str = "",
+    visual_blueprint: dict | None = None,
 ) -> dict:
+    import trend_learner
+
     cat = (category_type or "story").lower()
     is_pure_story = cat in ("story", "relatable")
     niche_name = profile.get("niche") or "General"
+    domain_name = profile.get("domain") or ""
     main_t = profile.get("main_topic") or profile.get("label") or niche_name
     sub_t = profile.get("sub_topic") or ""
     topic_label = f"{main_t}: {sub_t}" if (main_t and sub_t and sub_t.lower() not in main_t.lower()) else (sub_t or main_t)
+
+    vbp = visual_blueprint if isinstance(visual_blueprint, dict) else (trend_learner.visual_blueprint_for(profile, cat) or {})
+    visual_block = trend_learner.visual_prompt_block(vbp) if vbp else ""
 
     syn = (discovery or {}).get("synthesis") or {}
     angle_hint = syn.get("unique_angle") or ""
@@ -73,6 +80,7 @@ def build_story_source(
 
     prompt = f"""You are a universal creative director & world-builder for 3D animated Shorts and videos.
 Niche / Content: {niche_name}
+Domain / Universe: {domain_name or '(open - derive strictly from Niche + Main Topic)'}
 Main Topic: {main_t}
 Sub-Topic: {sub_t or '(none)'}
 Topic Focus: {topic_label}
@@ -84,9 +92,16 @@ Avoid Clichés: {avoid_hint}
 Researched Reference Material (use this to match REAL characters, appearance, personality & setting!):
 {material_text[:3200] if material_text else '(no web page retrieved — rely strictly on authentic well-known traits of the topic)'}
 
-First, research & define the TRUE identity of "{topic_label}" within "{niche_name}":
+{visual_block}
+
+STRICT PLOT FIREWALL:
+- Take 100% of the plot, storyline, character names/identities, dialogue, and factual claims from the Niche, Category, Domain/Universe, Main Topic, Sub-Topic, and Researched Reference Material above.
+- If a Visual & Character Blueprint from winning Shorts is provided above, recreate ONLY its visual/3D world aesthetic, character rig/acting energy, camera feel, and music mood — NEVER copy its plot or unrelated character names.
+
+First, research & define the TRUE identity of "{topic_label}" within "{domain_name or niche_name}" ({niche_name}):
 - Identify the real characters' visual looks (body build: plump/thin/heroic/kid/elder/standard, skin tone, hair/baldness, mustache/glasses/beard/scar/tilak, exact iconic outfit colors, hat/crown/turban/cape).
-- Choose the fitting `rig_style` (`cartoon`, `heroic`, `stylized` — use `blocky_voxel` ONLY if the topic is actually Roblox/Minecraft/Lego!).
+- Choose the fitting `rig_style` (`cartoon`, `heroic`, `stylized`, `blocky_voxel` — use `blocky_voxel` ONLY if the domain/topic is actually Roblox/Minecraft/Lego/voxel!).
+- If the analyzed Shorts use a 3D world (`3d_world`) or this is a 3D animated story, treat `dimension` as `"3d_world"` and give rich, accurate 3D architectural, prop, lighting, and crowd details.
 - Design a **cinematic background atmosphere & color palette** (`sky_top`, `sky_horizon`, `ground`, `wall`, `accent`, plus `atmosphere`) tailored to THIS world and story (e.g. warm golden dusty market/town for sunny comedy, deep misted forest, bright stadium, neon lab, ancient stone courtyard).
 - Pick `key_props` fitting `{sub_t or topic_label}` from: cycle, car, cart, sword_staff, book_scroll, laptop_screen, trophy, throne_bench, ladder, lever, scope, tank, crate, sign.
 
@@ -142,23 +157,39 @@ Return ONLY JSON:
             validate=lambda x: x.get("premise") and isinstance(x.get("reaction_beats"), list) and len(x["reaction_beats"]) >= 4,
         )
         d["is_pure_story"] = is_pure_story
-        d.setdefault("rig_style", _infer_rig_style(f"{niche_name} {main_t} {sub_t}"))
+        cb = vbp.get("character_blueprint") or {}
+        wb = vbp.get("world_blueprint") or {}
+        md = vbp.get("music_direction") or {}
+        d["dimension"] = (vbp.get("dimension") if vbp else None) or d.get("dimension") or "3d_world"
+        d.setdefault("rig_style", cb.get("rig_style") or _infer_rig_style(f"{niche_name} {domain_name} {main_t} {sub_t}"))
+        if md.get("music_style") and not d.get("music_style"):
+            d["music_style"] = md["music_style"]
+        if wb.get("crowd_style") and isinstance(d.get("world_look"), dict) and not d["world_look"].get("crowd_style"):
+            d["world_look"]["crowd_style"] = wb["crowd_style"]
         return d
     except Exception as e:  # noqa: BLE001
         print(f"[story_source] fallback ({str(e)[:120]})")
-        rig = _infer_rig_style(f"{niche_name} {main_t} {sub_t}")
-        mstyle = "playful_comedy" if rig == "cartoon" else ("heroic_epic" if rig == "heroic" else "calm_wonder")
+        cb = vbp.get("character_blueprint") or {}
+        wb = vbp.get("world_blueprint") or {}
+        md = vbp.get("music_direction") or {}
+        rig = cb.get("rig_style") or _infer_rig_style(f"{niche_name} {domain_name} {main_t} {sub_t}")
+        mstyle = md.get("music_style") or ("playful_comedy" if rig == "cartoon" else ("heroic_epic" if rig == "heroic" else "calm_wonder"))
+        pal = wb.get("palette") if isinstance(wb.get("palette"), dict) and wb.get("palette") else {
+            "sky_top": "#4a9ae8", "sky_horizon": "#cbe6ff", "ground": "#769852", "wall": "#d9b98c", "accent": "#f0a830"
+        }
         return {
             "is_pure_story": is_pure_story,
+            "dimension": (vbp.get("dimension") if vbp else None) or "3d_world",
             "genre_tone": "comedy_cartoon" if rig == "cartoon" else "educational_explainer",
             "rig_style": rig,
             "music_style": mstyle,
-            "premise": f"An unforgettable adventure around {topic_label} puts the main characters to the test.",
-            "setting": "suburban_street",
+            "premise": f"An unforgettable adventure around {topic_label} in {domain_name or niche_name} puts the main characters to the test.",
+            "setting": wb.get("env_archetype") or "suburban_street",
             "world_look": {
-                "setting_desc": f"Lively colorful world inspired by {topic_label}",
-                "atmosphere": "sunbeams",
-                "palette": {"sky_top": "#4a9ae8", "sky_horizon": "#cbe6ff", "ground": "#769852", "wall": "#d9b98c", "accent": "#f0a830"},
+                "setting_desc": wb.get("architecture_detail") or f"Lively colorful 3D world inspired by {domain_name or topic_label}",
+                "atmosphere": wb.get("atmosphere") or "sunbeams",
+                "crowd_style": wb.get("crowd_style") or "neutral",
+                "palette": pal,
             },
             "chekhov_skill": f"mastering {sub_t or main_t}",
             "key_props": ["cycle"] if any(w in topic_label.lower() for w in ("cycle", "bike", "bicycle")) else ["sign"],
@@ -201,8 +232,8 @@ def prompt_block(story_pack: dict) -> str:
     props_line = f"\n- KEY PROPS: {', '.join(story_pack.get('key_props') or [])}" if story_pack.get("key_props") else ""
     return (
         f"{kind_hdr}\n"
-        f"- GENRE TONE: {story_pack.get('genre_tone', 'storytelling')} | RIG STYLE: {story_pack.get('rig_style', 'stylized')}\n"
-        f"- WORLD ATMOSPHERE: {wl.get('setting_desc', story_pack.get('setting', ''))} (atmo: {wl.get('atmosphere', 'clear')})\n"
+        f"- DIMENSION: {story_pack.get('dimension', '3d_world')} | GENRE TONE: {story_pack.get('genre_tone', 'storytelling')} | RIG STYLE: {story_pack.get('rig_style', 'stylized')} | MUSIC STYLE: {story_pack.get('music_style', 'mystery_suspense')}\n"
+        f"- WORLD ATMOSPHERE: {wl.get('setting_desc', story_pack.get('setting', ''))} (atmo: {wl.get('atmosphere', 'clear')}, crowd_style: {wl.get('crowd_style', 'neutral')})\n"
         f"- PREMISE: {story_pack.get('premise')}{skill_line}{props_line}\n"
         f"- CHARACTERS: {chars}\n"
         f"- STORY BEATS:\n{beats}\n"

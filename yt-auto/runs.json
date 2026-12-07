@@ -1,10 +1,1 @@
-{
- "date": "2026-12-07",
- "count": 1,
- "kinds": [
-  "short"
- ],
- "scheduled_times": [
-  "2026-12-07T16:34:24Z"
- ]
-}
+{"date": "2026-12-04", "kinds": ["long", "short"]}

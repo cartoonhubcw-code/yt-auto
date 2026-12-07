@@ -16,6 +16,7 @@ import niche
 import research
 import script_gen
 import story_source
+import trend_learner
 import trend_recipe
 
 DIR = Path(__file__).parent / "my_content"
@@ -53,7 +54,7 @@ def parse(path):
     if not sep:
         head, body = "", raw
     meta = {
-        "niche": "", "kind": "", "mode": "polish", "focus": "", "title": "",
+        "niche": "", "domain": "", "kind": "", "mode": "polish", "focus": "", "title": "",
         "main_topic": "", "sub_topic": "", "category": "", "video_type": "", "plan_only": "false",
     }
     for line in head.splitlines():
@@ -74,20 +75,25 @@ def parse(path):
     meta["body"] = body.strip()
     meta["path"] = str(path)
 
-    niche_text, main, sub = meta["niche"], meta["main_topic"], meta["sub_topic"]
+    niche_text, dom_text, main, sub = meta["niche"], meta["domain"], meta["main_topic"], meta["sub_topic"]
     if not meta["body"]:
-        if not (niche_text or main or sub):
+        if not (niche_text or dom_text or main or sub):
             return meta
         meta["mode"] = "notes"
-        parts = [f"Niche: {niche_text}." if niche_text else "", f"Main topic: {main}." if main else "", f"Sub topic: {sub}." if sub else ""]
+        parts = [
+            f"Niche: {niche_text}." if niche_text else "",
+            f"Domain/Universe: {dom_text}." if dom_text else "",
+            f"Main topic: {main}." if main else "",
+            f"Sub topic: {sub}." if sub else "",
+        ]
         meta["body"] = " ".join(p for p in parts if p)
 
-    prof = niche.build_profile(niche_text=niche_text, main_topic=main or meta["focus"], sub_topic=sub, category=meta["category"])
+    prof = niche.build_profile(niche_text=niche_text, main_topic=main or meta["focus"], sub_topic=sub, category=meta["category"], domain=dom_text)
     meta["profile"] = prof
     meta["focus"] = prof["key"]
-    meta["topic"] = (f"{main}: {sub}" if main and sub else main or sub or niche_text or "")
+    meta["topic"] = (f"{main}: {sub}" if main and sub else main or sub or dom_text or niche_text or "")
     if not meta["title"]:
-        meta["title"] = (sub or main or niche_text or meta["body"].split("\n")[0] or Path(path).stem)[:70]
+        meta["title"] = (sub or main or dom_text or niche_text or meta["body"].split("\n")[0] or Path(path).stem)[:70]
     return meta
 
 
@@ -281,19 +287,23 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
     q_topic = item.get("topic") or item["title"]
     res_info = research.material_info(q_topic, prof, extra_queries=extra_queries)
     material_block = "" if is_story_mode else research.prompt_block(q_topic, prof, extra_queries=extra_queries)
-    recipe_block = trend_recipe.prompt_block(prof["key"], kind)
+    scope_key = prof.get("scope_key") or prof["key"]
+    recipe_block = trend_recipe.prompt_block(scope_key, kind)
+    vbp = trend_learner.visual_blueprint_for(prof, cat)
     story_pack = story_source.build_story_source(
         prof,
         category_type=cat,
         discovery=discovery,
         material_text=res_info.get("text", ""),
         notes=item.get("body", ""),
+        visual_blueprint=vbp,
     )
     story_block = story_source.prompt_block(story_pack)
 
     if item["mode"] == "exact":
         sk = _skeleton(item, scenes)
         sk["_story"] = story_pack
+        sk["_visual_blueprint"] = vbp
         if is_story_mode:
             sk["tags"] = list(prof.get("tags") or [])[:8]
             sk["_fact"] = {"skipped": True, "reason": "Story mode (imaginary narrative)", "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": []}
@@ -361,6 +371,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
 
         if is_story_mode:
             script["_story"] = story_pack
+            script["_visual_blueprint"] = vbp
             script["_fact"] = {
                 "skipped": True,
                 "reason": "Story mode (imaginary narrative)",
@@ -378,6 +389,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
 
     verified, trad, unverified, bad = report(checks)
     script["_story"] = story_pack
+    script["_visual_blueprint"] = vbp
     script["_fact"] = {
         "skipped": False,
         "supported": len(verified),
