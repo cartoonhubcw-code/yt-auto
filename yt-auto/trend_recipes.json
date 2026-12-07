@@ -1,60 +1,6 @@
 {
  "recipes": [
   {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "curiosity-driven character intro",
-    "text_style": "bold statement"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "fighter silhouette",
-     "motion": "rapid zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "training montage",
-     "motion": "dynamic pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "event promotion graphics",
-     "motion": "impact slam"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.0,
-    "cuts_per_minute": 30
-   },
-   "visual_language": "High-contrast cinematic sports lighting with kinetic typography and branded event overlays.",
-   "animation_moves": [
-    "fast push-in",
-    "impact frame-freeze",
-    "text slide-in"
-   ],
-   "captions": "dynamic bold yellow subtitles centered on screen",
-   "voice": "energetic sports broadcaster tone with dramatic pauses",
-   "audio_bed": "punchy hip-hop beat mixed with cinematic hits",
-   "avoid": [
-    "slow verbal intros",
-    "low-energy delivery",
-    "cluttered screen space"
-   ],
-   "why_it_works": "Leverages major combat sports star power combined with a compelling underdog narrative hook, driving massive initial engagement through strong pacing and clear event branding.",
-   "id": "Sro2eSNdGEw",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 17879120,
-   "title": "The Boy Who Punched Back 💪🏼",
-   "learned": "2026-12-04"
-  },
-  {
    "quality": "weak_cringe",
    "hook": {
     "seconds": 2.0,
@@ -985,6 +931,60 @@
    "niche": "gaming",
    "views": 1424,
    "title": "What If You Were the LAST Human on Earth? 😱 (Part 1) #shorts  #hindianimation #whatif #2danimation",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "curiosity gap involving a high-value virtual event item",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "wedding setting reveal",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "present delivery context",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "reaction to the gift",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Bright Roblox avatar styling with clear situational context and expressive character movements.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "energetic, narrative-driven delivery tailored to younger audiences",
+   "audio_bed": "upbeat game soundtrack with situational sound effects",
+   "avoid": [
+    "slow 5-second intro",
+    "cluttered text",
+    "irrelevant tangents"
+   ],
+   "why_it_works": "Leverages popular gaming tropes and a high-interest emotional premise (a wedding) within a massive platform (Roblox), driving strong initial click-through and sustained retention.",
+   "id": "SwNu7JJOlNs",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 12268278,
+   "title": "a roblox wedding present 💍",
    "learned": "2026-12-07"
   }
  ]
