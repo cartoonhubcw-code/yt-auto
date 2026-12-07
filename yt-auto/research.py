@@ -123,18 +123,23 @@ def material_info(topic, profile_or_name=None, extra_queries=None):
 
     titles = list(prof.get("wiki") or [])
     q_clean = re.sub(r"[^\w\s]", " ", str(topic or "")).strip()
+    main_clean = re.sub(r"[^\w\s]", " ", str(prof.get("main_topic") or "")).strip()
     niche_ctx = re.sub(r"[^\w\s]", " ", str(prof.get("niche") or "")).strip()
     search_queries = []
     if q_clean:
         search_queries.append(q_clean)
-    if q_clean and niche_ctx and niche_ctx.lower() not in q_clean.lower():
+    if main_clean and main_clean.lower() not in [s.lower() for s in search_queries]:
+        search_queries.append(main_clean)
+    if main_clean and niche_ctx and niche_ctx.lower() not in main_clean.lower():
+        search_queries.append(f"{main_clean} {niche_ctx}")
+    elif q_clean and niche_ctx and niche_ctx.lower() not in q_clean.lower():
         search_queries.append(f"{q_clean} {niche_ctx}")
     for eq in (extra_queries or [])[:2]:
         eq_c = re.sub(r"[^\w\s]", " ", str(eq)).strip()
         if eq_c and eq_c not in search_queries:
             search_queries.append(eq_c)
 
-    for sq in search_queries[:3]:
+    for sq in search_queries[:4]:
         try:
             for t in search(sq, 3):
                 if t not in titles:

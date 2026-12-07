@@ -67,14 +67,27 @@ MINOR = [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]]         # i VI III VI
 PATTERNS = [[0, 1, 2, 1, 0, 1, 2, 1], [0, 2, 1, 2, 0, 2, 1, 2], [0, 1, 2, 3, 2, 1, 0, 1]]
 
 
-def make_music(duration, seed, path, story_arc=False):
+def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspense"):
     """Write a stereo 16-bit WAV of `duration` seconds.
-    When story_arc=True, evolves smoothly: dark mystery (0..35%) -> rising tension (35..75%) -> warm emotional payoff (75..100%)."""
+    Adapts harmony, tempo, and energy to `music_style` (playful_comedy, heroic_epic, calm_wonder, mystery_suspense)."""
+    style = str(music_style or "mystery_suspense").strip().lower()
+    if style not in ("playful_comedy", "heroic_epic", "calm_wonder", "mystery_suspense"):
+        style = "mystery_suspense"
     rng = random.Random(seed)
     nrng = np.random.default_rng(seed)
-    root = rng.choice([45, 47, 48, 50, 52])
+    if style == "playful_comedy":
+        root = rng.choice([48, 50, 52])
+        bpm = 114
+    elif style == "heroic_epic":
+        root = rng.choice([45, 48, 50])
+        bpm = 102
+    elif style == "calm_wonder":
+        root = rng.choice([47, 48, 50, 52])
+        bpm = 86
+    else:
+        root = rng.choice([45, 47, 48, 50, 52])
+        bpm = 84 if story_arc else rng.choice([92, 98, 104, 110])
     chords = rng.choice([MAJOR, MAJOR2, MINOR])
-    bpm = 84 if story_arc else rng.choice([92, 98, 104, 110])
     pattern = rng.choice(PATTERNS)
     beat = 60.0 / bpm
     bar = 4 * beat
@@ -87,12 +100,27 @@ def make_music(duration, seed, path, story_arc=False):
 
     arc_minor = [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]]
     arc_warm = [[8, 12, 15], [5, 9, 12], [0, 4, 7], [7, 11, 14]]
+    epic_rise = [[0, 7, 12], [5, 9, 12], [8, 12, 15], [7, 11, 14]]
+    epic_triumph = [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]]
 
     nbars = int(total / bar) + 1
     for b in range(nbars):
         t0 = b * bar
         prog = t0 / max(1.0, duration)
-        if story_arc:
+        if style == "playful_comedy":
+            ch = MAJOR[b % len(MAJOR)] if prog < 0.72 else MAJOR2[b % len(MAJOR2)]
+            pad_vol = 0.044
+            arp_vol = 0.068 if prog < 0.72 else 0.078
+            perc_vol = 0.24 if prog < 0.75 else 0.28
+        elif style == "heroic_epic":
+            ch = epic_triumph[b % len(epic_triumph)] if prog >= 0.65 else epic_rise[b % len(epic_rise)]
+            pad_vol = 0.062 if prog < 0.65 else 0.072
+            arp_vol = 0.055 if prog < 0.4 else 0.068
+            perc_vol = 0.26 if prog < 0.4 else 0.34
+        elif style == "calm_wonder":
+            ch = MAJOR2[b % len(MAJOR2)]
+            pad_vol, arp_vol, perc_vol = 0.068, 0.048, 0.09
+        elif story_arc:
             ch = arc_warm[b % len(arc_warm)] if prog >= 0.72 else arc_minor[b % len(arc_minor)]
             pad_vol = 0.055 if prog < 0.72 else 0.065
             arp_vol = 0.032 if prog < 0.35 else (0.048 if prog < 0.72 else 0.062)
@@ -105,19 +133,27 @@ def make_music(duration, seed, path, story_arc=False):
             f = _hz(root + 12 + off)
             _tone(pad, t0, bar + 0.4, f, pad_vol, attack=0.6, release=0.7, harm=(1.0, 0.22))
             _tone(pad, t0, bar + 0.4, f * 1.004, pad_vol * 0.65, attack=0.6, release=0.7, harm=(1.0, 0.18))
-        _tone(bass, t0, beat * 1.8, _hz(root + ch[0] - 12), 0.20, attack=0.02, release=0.30, decay=1.4)
-        _tone(bass, t0 + 2 * beat, beat * 1.8, _hz(root + ch[0] - 12), 0.16, attack=0.02, release=0.30, decay=1.4)
+        bass_vol = 0.24 if style == "heroic_epic" else (0.14 if style == "calm_wonder" else 0.20)
+        _tone(bass, t0, beat * 1.8, _hz(root + ch[0] - 12), bass_vol, attack=0.02, release=0.30, decay=1.4)
+        _tone(bass, t0 + 2 * beat, beat * 1.8, _hz(root + ch[0] - 12), bass_vol * 0.8, attack=0.02, release=0.30, decay=1.4)
         tones = [root + 24 + ch[0], root + 24 + ch[1], root + 24 + ch[2], root + 36 + ch[0]]
+        arp_decay = 9.0 if style == "playful_comedy" else (4.2 if style == "calm_wonder" else (5.5 if story_arc else 7.0))
+        arp_harm = (1.0, 0.16) if style == "calm_wonder" else (1.0, 0.25, 0.08)
         for k, idx in enumerate(pattern):
-            if story_arc and prog < 0.35 and k % 2 == 1:
+            if style == "mystery_suspense" and story_arc and prog < 0.35 and k % 2 == 1:
                 continue  # sparse eerie motif in Act 1
+            if style == "calm_wonder" and k % 2 == 1:
+                continue  # spacious breathing chime pattern
             _tone(arp, t0 + k * beat / 2, 0.55, _hz(tones[idx]), arp_vol, attack=0.008, release=0.25,
-                  harm=(1.0, 0.25, 0.08), decay=5.5 if story_arc else 7.0)
+                  harm=arp_harm, decay=arp_decay)
         _kick(perc, t0, perc_vol)
+        if style == "heroic_epic":
+            _kick(perc, t0 + 1.5 * beat, perc_vol * 0.65)
         _kick(perc, t0 + 2 * beat, perc_vol * 0.85)
+        hat_vol = 0.018 if style == "calm_wonder" else (0.045 if style in ("playful_comedy", "heroic_epic") else (0.03 if story_arc else 0.05))
         for k in range(8):
             if k % 2 == 1:
-                _hat(perc, t0 + k * beat / 2, 0.03 if story_arc else 0.05, nrng)
+                _hat(perc, t0 + k * beat / 2, hat_vol, nrng)
 
     d = int(beat * 0.75 * SR)                            # echo on the arpeggio
     echo = np.zeros(n)

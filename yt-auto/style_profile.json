@@ -329,29 +329,6 @@
     "caption_y": null,
     "music_volume": 0.4
    }
-  },
-  "trend_sysh02VXjoM": {
-   "format": "vertical",
-   "source": "gemini",
-   "style": {
-    "shot_len": 1.8,
-    "hook_shot_len": 1.25,
-    "zoom": 0.11,
-    "transition": 0.15,
-    "studio": true,
-    "caption_highlight": false,
-    "caption_y": null
-   },
-   "visual_types": [
-    "3D character animation",
-    "3D creature models",
-    "split-screen reaction panels",
-    "decorative channel overlay border",
-    "camera shake effects"
-   ],
-   "notes": "The dynamic camera work uses rapid cutaways, reaction close-ups, and sudden monster reveals to maintain high tension. Cinematic camera shakes and dramatic split-screen reaction panels heighten the dramatic machinima storytelling.",
-   "mode": "gaming_roblox_mysterious_story",
-   "learned": "2026-12-06"
   }
  }
 }

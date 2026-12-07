@@ -201,9 +201,21 @@ class CharacterRig:
         self.id = cid
         self.info = info
         sc = float(info.get("scale", 1.0))
+        rstyle = str(info.get("rig_style") or "stylized").lower()
+        btype = str(info.get("body_type") or "standard").lower()
+        hstyle = str(info.get("hair_style") or "short").lower()
+        acc = str(info.get("accessory") or "none").lower()
+
+        is_voxel = (rstyle == "blocky_voxel")
+        tw = 0.88 if btype == "plump" else (0.52 if btype == "thin" else (0.80 if btype == "heroic" else 0.68))
+        td = 0.54 if btype == "plump" else (0.30 if btype == "thin" else 0.36)
+        arm_w = 0.30 if btype in ("plump", "heroic") else (0.21 if btype == "thin" else 0.27)
+        leg_h = 0.84 if btype == "thin" else 0.76
+        head_sc = 1.14 if btype == "kid" else 1.0
+        b_rad = 0.03 * sc if is_voxel else 0.08 * sc
 
         skin = hex_rgba(info.get("skin"), (255, 204, 153))
-        hair = hex_rgba(info.get("hair"), (235, 110, 35))
+        hair = hex_rgba(info.get("hair"), (55, 38, 28))
         shirt = hex_rgba(info.get("shirt"), (45, 155, 185))
         pants = hex_rgba(info.get("pants"), (40, 85, 115))
 
@@ -218,9 +230,14 @@ class CharacterRig:
         m_collar = make_mat(f"{cid}_collar", (max(0.0, shirt[0] * 0.65), max(0.0, shirt[1] * 0.65), max(0.0, shirt[2] * 0.65), 1.0), rough=0.65)
         m_shoe = make_mat(f"{cid}_shoe", rgba((34, 36, 42)), rough=0.75)
 
-        # Torso + layered jacket collar
-        self.torso = add_box(f"{cid}_torso", (0, 0, 0.22 * sc), (0.68 * sc, 0.36 * sc, 0.72 * sc), m_shirt, parent=self.body, bevel=0.04 * sc)
-        add_box(f"{cid}_collar", (0, 0, 0.56 * sc), (0.72 * sc, 0.40 * sc, 0.12 * sc), m_collar, parent=self.body, bevel=0.025 * sc)
+        # Torso adapted by body_type & rig_style + optional belly / cape
+        self.torso = add_box(f"{cid}_torso", (0, 0, 0.22 * sc), (tw * sc, td * sc, 0.72 * sc), m_shirt, parent=self.body, bevel=b_rad)
+        if btype == "plump" and not is_voxel:
+            add_sphere(f"{cid}_belly", (0, -0.06 * sc, 0.14 * sc), 0.36 * sc, m_shirt, parent=self.body, scale=(1.15, 0.95, 1.05))
+        add_box(f"{cid}_collar", (0, 0, 0.56 * sc), ((tw + 0.04) * sc, (td + 0.04) * sc, 0.12 * sc), m_collar, parent=self.body, bevel=0.025 * sc)
+        if "cape" in acc:
+            m_cape = make_mat(f"{cid}_cape", rgba((198, 42, 42)), rough=0.7)
+            add_box(f"{cid}_cape", (0, (td * 0.55 + 0.04) * sc, 0.05 * sc), (tw * 0.95 * sc, 0.06 * sc, 1.05 * sc), m_cape, parent=self.body, bevel=0.015 * sc)
 
         # Chest badge planes (keyframed per value so switches work cleanly inside render(animation=True))
         self.badge_planes = {}
@@ -252,23 +269,25 @@ class CharacterRig:
             pl.hide_render = True
             self.note_planes[nkey] = pl
 
-        # Seamless neck + rounded R6 head + keyframed expression/talk/blink face planes
+        # Seamless neck + head (smooth cartoon silhouette vs blocky voxel) + face planes
         self.head_piv = add_empty(f"{cid}_head_piv", (0, 0, 0.60 * sc), parent=self.body)
         add_cyl(f"{cid}_neck", (0, 0, 0.04 * sc), 0.14 * sc, 0.18 * sc, m_skin, parent=self.head_piv)
-        self.head = add_box(f"{cid}_head", (0, 0, 0.27 * sc), (0.50 * sc, 0.48 * sc, 0.48 * sc), m_skin, parent=self.head_piv, bevel=0.10 * sc)
+        hs = sc * head_sc
+        head_bev = 0.04 * hs if is_voxel else 0.16 * hs
+        self.head = add_box(f"{cid}_head", (0, 0, 0.27 * hs), (0.50 * hs, 0.48 * hs, 0.48 * hs), m_skin, parent=self.head_piv, bevel=head_bev)
 
         self.face_planes = {}
         ftex = info.get("face_textures") or {}
         if not ftex:
-            pl = add_plane(f"{cid}_face_base", (0, -0.244 * sc, 0.27 * sc), (0.44 * sc, 0.42 * sc), (math.radians(90), 0, 0), m_skin, parent=self.head_piv)
+            pl = add_plane(f"{cid}_face_base", (0, -0.244 * hs, 0.27 * hs), (0.44 * hs, 0.42 * hs), (math.radians(90), 0, 0), m_skin, parent=self.head_piv)
             self.face_planes["neutral"] = pl
         else:
             for emo, fpath in ftex.items():
                 mat = make_tex_mat(f"{cid}_face_{emo}", fpath, fallback_rgba=skin)
                 pl = add_plane(
                     f"{cid}_face_{emo}",
-                    (0, -0.244 * sc, 0.27 * sc),
-                    (0.44 * sc, 0.42 * sc),
+                    (0, -0.244 * hs, 0.27 * hs),
+                    (0.44 * hs, 0.42 * hs),
                     (math.radians(90), 0, 0),
                     mat,
                     parent=self.head_piv,
@@ -276,26 +295,48 @@ class CharacterRig:
                 pl.hide_render = (emo != "neutral")
                 self.face_planes[emo] = pl
 
-        # Hair + optional accessory
-        add_box(f"{cid}_hair_top", (0, 0.02 * sc, 0.51 * sc), (0.54 * sc, 0.52 * sc, 0.16 * sc), m_hair, parent=self.head_piv, bevel=0.05 * sc)
-        add_box(f"{cid}_hair_back", (0, 0.23 * sc, 0.29 * sc), (0.52 * sc, 0.10 * sc, 0.38 * sc), m_hair, parent=self.head_piv, bevel=0.03 * sc)
-        acc = str(info.get("accessory") or "").lower()
+        # Hair styles + accessories
+        if hstyle == "bald":
+            add_box(f"{cid}_tuftL", (-0.25 * hs, 0.04 * hs, 0.34 * hs), (0.06 * hs, 0.14 * hs, 0.12 * hs), m_hair, parent=self.head_piv, bevel=0.02 * hs)
+            add_box(f"{cid}_tuftR", (0.25 * hs, 0.04 * hs, 0.34 * hs), (0.06 * hs, 0.14 * hs, 0.12 * hs), m_hair, parent=self.head_piv, bevel=0.02 * hs)
+        elif hstyle == "spiky":
+            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.54 * hs, 0.52 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.04 * hs)
+            for sx in (-0.15, 0.0, 0.15):
+                add_box(f"{cid}_spk_{int(sx*10)}", (sx * hs, 0.0, 0.62 * hs), (0.14 * hs, 0.16 * hs, 0.18 * hs), m_hair, parent=self.head_piv, bevel=0.03 * hs)
+        elif hstyle == "long":
+            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.55 * hs, 0.54 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.06 * hs)
+            add_box(f"{cid}_hair_back", (0, 0.23 * hs, 0.14 * hs), (0.54 * hs, 0.14 * hs, 0.68 * hs), m_hair, parent=self.head_piv, bevel=0.04 * hs)
+        elif hstyle == "bun":
+            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.54 * hs, 0.52 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.06 * hs)
+            add_sphere(f"{cid}_bun", (0, 0.24 * hs, 0.52 * hs), 0.16 * hs, m_hair, parent=self.head_piv)
+        else:
+            add_box(f"{cid}_hair_top", (0, 0.02 * hs, 0.51 * hs), (0.54 * hs, 0.52 * hs, 0.16 * hs), m_hair, parent=self.head_piv, bevel=0.05 * hs)
+            add_box(f"{cid}_hair_back", (0, 0.23 * hs, 0.29 * hs), (0.52 * hs, 0.10 * hs, 0.38 * hs), m_hair, parent=self.head_piv, bevel=0.03 * hs)
+
         if "hat" in acc or "cap" in acc:
             m_acc = make_mat(f"{cid}_acc", hex_rgba("#2b5797"), rough=0.5)
-            add_box(f"{cid}_hat", (0, -0.06 * sc, 0.59 * sc), (0.56 * sc, 0.62 * sc, 0.10 * sc), m_acc, parent=self.head_piv, bevel=0.02 * sc)
+            add_box(f"{cid}_hat", (0, -0.06 * hs, 0.59 * hs), (0.56 * hs, 0.62 * hs, 0.10 * hs), m_acc, parent=self.head_piv, bevel=0.02 * hs)
         elif "crown" in acc:
             m_acc = make_mat(f"{cid}_crown", rgba((240, 195, 50)), rough=0.3, metal=0.6)
-            add_cyl(f"{cid}_crown", (0, 0, 0.61 * sc), 0.20 * sc, 0.16 * sc, m_acc, parent=self.head_piv)
+            add_cyl(f"{cid}_crown", (0, 0, 0.61 * hs), 0.20 * hs, 0.16 * hs, m_acc, parent=self.head_piv)
+        elif "turban" in acc:
+            m_acc = make_mat(f"{cid}_turban", rgba((235, 138, 42)), rough=0.6)
+            add_sphere(f"{cid}_turban", (0, 0.0, 0.56 * hs), 0.32 * hs, m_acc, parent=self.head_piv, scale=(1.05, 1.1, 0.65))
+        elif "helmet" in acc:
+            m_acc = make_mat(f"{cid}_helmet", rgba((210, 62, 52)), rough=0.35, metal=0.3)
+            add_sphere(f"{cid}_helmet", (0, 0.0, 0.44 * hs), 0.33 * hs, m_acc, parent=self.head_piv, scale=(1.0, 1.05, 0.9))
 
-        # Arms, sleeves & Legs with shoe boots
-        self.arm_L = _pivot_box(f"{cid}_armL", self.body, (-0.49 * sc, 0, 0.52 * sc), (0, 0, -0.32 * sc), (0.28 * sc, 0.28 * sc, 0.68 * sc), m_shirt, bevel=0.035 * sc)
-        self.arm_R = _pivot_box(f"{cid}_armR", self.body, (0.49 * sc, 0, 0.52 * sc), (0, 0, -0.32 * sc), (0.28 * sc, 0.28 * sc, 0.68 * sc), m_shirt, bevel=0.035 * sc)
-        add_box(f"{cid}_handL", (0, 0, -0.62 * sc), (0.24 * sc, 0.24 * sc, 0.16 * sc), m_skin, parent=self.arm_L, bevel=0.03 * sc)
-        add_box(f"{cid}_handR", (0, 0, -0.62 * sc), (0.24 * sc, 0.24 * sc, 0.16 * sc), m_skin, parent=self.arm_R, bevel=0.03 * sc)
-        self.leg_L = _pivot_box(f"{cid}_legL", self.body, (-0.17 * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, 0.76 * sc), self.m_pants, bevel=0.03 * sc)
-        self.leg_R = _pivot_box(f"{cid}_legR", self.body, (0.17 * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, 0.76 * sc), self.m_pants, bevel=0.03 * sc)
-        add_box(f"{cid}_shoeL", (0, -0.04 * sc, -0.70 * sc), (0.33 * sc, 0.38 * sc, 0.14 * sc), m_shoe, parent=self.leg_L, bevel=0.02 * sc)
-        add_box(f"{cid}_shoeR", (0, -0.04 * sc, -0.70 * sc), (0.33 * sc, 0.38 * sc, 0.14 * sc), m_shoe, parent=self.leg_R, bevel=0.02 * sc)
+        # Arms, sleeves & Legs adapted by body_type
+        arm_off = (tw * 0.5 + arm_w * 0.5 + 0.02) * sc
+        self.arm_L = _pivot_box(f"{cid}_armL", self.body, (-arm_off, 0, 0.52 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.68 * sc), m_shirt, bevel=b_rad * 0.5)
+        self.arm_R = _pivot_box(f"{cid}_armR", self.body, (arm_off, 0, 0.52 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.68 * sc), m_shirt, bevel=b_rad * 0.5)
+        add_box(f"{cid}_handL", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_L, bevel=0.03 * sc)
+        add_box(f"{cid}_handR", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_R, bevel=0.03 * sc)
+        leg_x = 0.19 if btype == "plump" else 0.17
+        self.leg_L = _pivot_box(f"{cid}_legL", self.body, (-leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4)
+        self.leg_R = _pivot_box(f"{cid}_legR", self.body, (leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4)
+        add_box(f"{cid}_shoeL", (0, -0.04 * sc, -(leg_h * 0.92) * sc), (0.33 * sc, 0.38 * sc, 0.14 * sc), m_shoe, parent=self.leg_L, bevel=0.02 * sc)
+        add_box(f"{cid}_shoeR", (0, -0.04 * sc, -(leg_h * 0.92) * sc), (0.33 * sc, 0.38 * sc, 0.14 * sc), m_shoe, parent=self.leg_R, bevel=0.02 * sc)
         self.sc = sc
         self.all_objs = [self.root, self.body, self.torso, self.head_piv, self.head, self.arm_L, self.arm_R, self.leg_L, self.leg_R]
         self.all_objs.extend(self.badge_planes.values())
@@ -352,18 +393,21 @@ class CharacterRig:
 
         bz = 1.0 * sc
         bx_rot = 0.0
+        bz_rot = 0.0
         aL = aR = lL = lR = (0.0, 0.0, 0.0)
         h_rot = (0.0, 0.0, 0.0)
 
         if pose in ("walk", "run"):
-            hz = 2.6 if pose == "run" else 1.4
-            amp = 0.85 if pose == "run" else 0.50
+            hz = 2.5 if pose == "run" else 1.5
+            amp = 0.90 if pose == "run" else 0.55
             sw = math.sin(t_sec * math.pi * 2 * hz) * amp
-            bz += abs(math.cos(t_sec * math.pi * 2 * hz)) * (0.14 if pose == "run" else 0.05) * sc
-            bx_rot = 0.18 if pose == "run" else 0.05
-            aL = (sw, 0, 0); aR = (-sw, 0, 0)
+            bz += abs(math.cos(t_sec * math.pi * 2 * hz)) * (0.14 if pose == "run" else 0.06) * sc
+            bx_rot = 0.20 if pose == "run" else 0.07
+            bz_rot = sw * 0.14
+            aL = (sw, 0, math.radians(-8))
+            aR = (-sw, 0, math.radians(8))
             lL = (-sw, 0, 0); lR = (sw, 0, 0)
-            h_rot = (-bx_rot * 0.6, 0, 0)
+            h_rot = (-bx_rot * 0.55, math.radians(5 * math.sin(t_sec * math.pi * hz)), -bz_rot * 0.5)
         elif pose == "jump":
             arc = math.sin(min(1.0, phase * 1.4) * math.pi)
             bz += arc * 0.95 * sc
@@ -376,28 +420,30 @@ class CharacterRig:
             aL = (math.radians(-15), 0, 0); aR = (math.radians(-15), 0, 0)
         elif pose == "fall":
             t = min(1.0, phase * 1.6)
-            bx_rot = math.radians(65 * t)
-            bz = (1.0 - 0.55 * t) * sc
-            aL = (math.radians(-65 * t), 0, math.radians(-18))
-            aR = (math.radians(-65 * t), 0, math.radians(18))
-            lL = (math.radians(-55 * t), 0, 0); lR = (math.radians(-30 * t), 0, 0)
+            bx_rot = math.radians(48 * t)
+            bz = (1.0 - 0.45 * t) * sc
+            aL = (math.radians(-50 * t), 0, math.radians(-22))
+            aR = (math.radians(-50 * t), 0, math.radians(22))
+            lL = (math.radians(-42 * t), 0, 0); lR = (math.radians(-24 * t), 0, 0)
         elif pose == "climb":
             sw = math.sin(t_sec * math.pi * 3.0)
             bz += (0.25 + 0.55 * phase) * sc
             bx_rot = math.radians(12)
+            bz_rot = sw * 0.08
             aL = (math.radians(-135 + 32 * sw), 0, 0)
             aR = (math.radians(-135 - 32 * sw), 0, 0)
             lL = (math.radians(-35 - 28 * sw), 0, 0)
             lR = (math.radians(-35 + 28 * sw), 0, 0)
-            h_rot = (math.radians(-18), 0, 0)
+            h_rot = (math.radians(-16), 0, 0)
         elif pose == "sneak":
-            sw = math.sin(t_sec * math.pi * 2.2) * 0.32
-            bz = 0.86 * sc + abs(math.cos(t_sec * math.pi * 2.2)) * 0.03 * sc
+            sw = math.sin(t_sec * math.pi * 2.2) * 0.36
+            bz = 0.86 * sc + abs(math.cos(t_sec * math.pi * 2.2)) * 0.04 * sc
             bx_rot = math.radians(24)
+            bz_rot = sw * 0.16
             aL = (math.radians(-28) + sw, 0, math.radians(-10))
             aR = (math.radians(-28) - sw, 0, math.radians(10))
             lL = (math.radians(-20) - sw, 0, 0); lR = (math.radians(-20) + sw, 0, 0)
-            h_rot = (math.radians(-16), math.radians(8 * math.sin(t_sec * 1.7)), 0)
+            h_rot = (math.radians(-16), math.radians(10 * math.sin(t_sec * 2.0)), -bz_rot * 0.5)
         elif pose == "look_scope":
             aL = (math.radians(-92), 0, math.radians(18))
             aR = (math.radians(-92), 0, math.radians(-18))
@@ -411,6 +457,15 @@ class CharacterRig:
             aL = (math.radians(-68), 0, math.radians(16))
             aR = (math.radians(-68), 0, math.radians(-16))
             h_rot = (math.radians(14), 0, 0)
+        elif pose == "ride_bike":
+            sw = math.sin(t_sec * math.pi * 4.5) * 0.35
+            bz = 0.78 * sc + abs(sw) * 0.04 * sc
+            bx_rot = math.radians(16)
+            aL = (math.radians(-72), 0, math.radians(-10))
+            aR = (math.radians(-72), 0, math.radians(10))
+            lL = (math.radians(-48) + sw, 0, 0)
+            lR = (math.radians(-48) - sw, 0, 0)
+            h_rot = (math.radians(-10), math.radians(6 * math.sin(t_sec * 3.0)), 0)
         elif pose == "cheer":
             hop = abs(math.sin(t_sec * math.pi * 3.2)) * 0.25 * sc
             bz += hop
@@ -433,12 +488,13 @@ class CharacterRig:
         elif pose == "idle_talk":
             bob = math.sin(t_sec * math.pi * 2.5) * 0.03 * sc
             bz += bob
-            aL = (math.radians(-12 + 10 * math.sin(t_sec * math.pi * 2.5)), 0, 0)
-            aR = (math.radians(-18 - 12 * math.sin(t_sec * math.pi * 2.5)), 0, 0)
-            h_rot = (math.radians(4 * math.sin(t_sec * math.pi * 2.0)), 0, 0)
+            bz_rot = math.radians(4 * math.sin(t_sec * math.pi * 1.6))
+            aL = (math.radians(-14 + 14 * math.sin(t_sec * math.pi * 2.5)), 0, math.radians(-6))
+            aR = (math.radians(-22 - 16 * math.sin(t_sec * math.pi * 2.5)), 0, math.radians(6))
+            h_rot = (math.radians(5 * math.sin(t_sec * math.pi * 2.0)), math.radians(7 * math.sin(t_sec * math.pi * 1.2)), 0)
 
         self.body.location = (0, 0, bz)
-        self.body.rotation_euler = (bx_rot, 0, 0)
+        self.body.rotation_euler = (bx_rot, 0, bz_rot)
         self.arm_L.rotation_euler = aL
         self.arm_R.rotation_euler = aR
         self.leg_L.rotation_euler = lL
@@ -507,12 +563,14 @@ def _load_glb_parts(filename: str):
         return _GLB_CACHE[filename]
     fpath = os.path.join(ASSETS_DIR, filename) if ASSETS_DIR else ""
     if not fpath or not os.path.exists(fpath):
+        print(f"[blender_story] GLB missing: {fpath}")
         _GLB_CACHE[filename] = []
         return []
     before = set(bpy.data.objects)
     try:
         bpy.ops.import_scene.gltf(filepath=fpath)
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        print(f"[blender_story] GLB load failed {filename}: {str(e)[:140]}")
         _GLB_CACHE[filename] = []
         return []
     new_objs = [o for o in bpy.data.objects if o not in before]
@@ -542,6 +600,7 @@ def _load_glb_parts(filename: str):
     for o in new_objs:
         bpy.data.objects.remove(o, do_unlink=True)
     _GLB_CACHE[filename] = parts
+    print(f"[blender_story] GLB loaded: {filename} ({len(parts)} mesh parts)")
     return parts
 
 
@@ -583,8 +642,8 @@ def build_env(name):
         add_box("path", (0, 1, 0.02), (3.2, 28, 0.05), m_path, parent=root, bevel=0)
         add_box("river", (0, 14, 0.04), (44, 5.5, 0.08), m_water, parent=root, bevel=0)
         add_box("rock1", (-3.8, 5.5, 0.3), (1.4, 1.2, 0.7), m_rock, parent=root, bevel=0.12)
-        _place_glb("fountain.glb", root, (4.2, 7.2, 0.0), height=2.2)
-        for tx, ty, sc in [(-5.5, 4, 3.2), (5.8, 6, 3.8), (-7.0, 10, 4.2), (6.5, 11, 3.5), (-3.0, 18, 4.5), (4.5, 18, 4.0)]:
+        _place_glb("fountain.glb", root, (2.8, 7.5, 0.0), height=2.2)
+        for tx, ty, sc in [(-3.6, 5.5, 3.2), (3.8, 6.2, 3.8), (-4.5, 10.5, 4.2), (4.2, 11.0, 3.5), (-2.2, 16.0, 4.5), (2.8, 16.5, 4.0)]:
             if not _place_glb("trees_tall.glb" if sc > 3.6 else "trees.glb", root, (tx, ty, 0), height=sc):
                 _make_tree(root, (tx, ty, 0), sc / 3.0, pine=True)
         _add_sky_clouds(root)
@@ -619,8 +678,8 @@ def build_env(name):
         add_box("stage", (0, 6.5, 0.35), (6.5, 3.0, 0.7), m_dark, parent=root, bevel=0.04)
         add_box("pillarL", (-4.2, 6.0, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
         add_box("pillarR", (4.2, 6.0, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
-        _place_glb("building_c.glb", root, (-8.5, 11.5, 0), height=7.2)
-        _place_glb("building_b.glb", root, (8.5, 11.5, 0), height=6.5)
+        _place_glb("building_c.glb", root, (-4.2, 11.5, 0), height=6.8)
+        _place_glb("building_b.glb", root, (4.2, 11.5, 0), height=6.2)
         _add_sky_clouds(root)
     elif name == "arena":
         m_court = make_mat("arena_floor", rgba((44, 54, 80)), rough=0.6)
@@ -658,7 +717,7 @@ def build_env(name):
         for dx in range(-12, 16, 4):
             add_box("dash", (dx, -0.5, 0.035), (1.8, 0.16, 0.02), m_line, parent=root, bevel=0)
             _place_glb("road_lamps.glb", root, (dx, 2.8, 0), height=3.2)
-        for bx, by, bh, mod in ((-6.8, 8.0, 5.4, "building_a.glb"), (6.0, 8.4, 6.2, "building_b.glb"), (-13.5, 13.5, 8.0, "building_c.glb"), (12.5, 14.0, 7.2, "building_a.glb"), (0.5, 13.8, 4.6, "building_garage.glb")):
+        for bx, by, bh, mod in ((-3.8, 7.8, 5.4, "building_a.glb"), (3.8, 8.2, 6.2, "building_b.glb"), (-5.6, 13.0, 8.0, "building_c.glb"), (5.6, 13.5, 7.2, "building_a.glb"), (0.2, 14.5, 4.6, "building_garage.glb")):
             if not _place_glb(mod, root, (bx, by, 0), height=bh) and abs(bx) < 8:
                 _make_house(root, (bx, by, 0))
         if not _place_glb("trees.glb", root, (-1.2, 6.2, 0), height=3.4):
@@ -726,10 +785,10 @@ def spawn_crowd(level: str, n_frames: int):
     count = 6 if level == "few" else 24
     mesh = _get_npc_mesh()
     for idx in range(count):
-        lane_x = ((idx % 6) - 2.5) * 1.35 + (0.4 if (idx // 6) % 2 else -0.4)
-        if abs(lane_x) < 1.1 and idx < 8:
+        lane_x = ((idx % 6) - 2.5) * 1.45 + (0.45 if (idx // 6) % 2 else -0.45)
+        if abs(lane_x) < 1.85:
             lane_x += 2.2 if lane_x >= 0 else -2.2
-        row_y = 2.6 + (idx // 6) * 2.1 + (idx % 2) * 0.4
+        row_y = 3.2 + (idx // 6) * 2.2 + (idx % 2) * 0.45
         o = bpy.data.objects.new(f"crowd_{idx}", mesh)
         o.location = (lane_x, row_y, 0.0)
         o.rotation_euler = (0.0, 0.0, math.radians(((idx * 17) % 24) - 12))
@@ -738,23 +797,79 @@ def spawn_crowd(level: str, n_frames: int):
         o.location = (lane_x, row_y, 0.0)
         o.keyframe_insert("location", frame=1)
         mid_f = max(2, n_frames // 2)
-        o.location = (lane_x + (0.25 if idx % 2 else -0.25), row_y - 0.55, 0.04)
+        o.location = (lane_x + (0.22 if idx % 2 else -0.22), row_y - 0.35, 0.04)
         o.keyframe_insert("location", frame=mid_f)
-        o.location = (lane_x, row_y - 1.0, 0.0)
+        o.location = (lane_x, row_y - 0.7, 0.0)
         o.keyframe_insert("location", frame=max(3, n_frames))
+
+
+def _safe_prop_pos(kind: str, x: float, y: float, idx: int) -> tuple[float, float]:
+    """Keep props out of the hero's body and the front -Y camera corridor so they never block the lens."""
+    if kind == "tank":
+        return (2.3 if idx % 2 == 0 else -2.3) if abs(x) < 2.0 else x, max(3.4, y)
+    if kind == "ladder":
+        return (0.65 if x >= 0 else -0.65), max(1.4, y)
+    if kind == "lever":
+        return (1.25 if x >= 0 else -1.25), max(0.45, min(1.8, y))
+    if kind == "cycle":
+        return (1.35 if x >= 0 else -1.35) if abs(x) < 1.1 else x, max(0.6, min(2.8, y))
+    # Keep moving/static props beside/behind hero (`y >= 2.2` or side-lane) so they never sweep across lens or torso
+    if abs(x) < 1.75:
+        x = 1.95 if (x >= 0 and idx % 2 == 0) else -1.95
+    return x, max(2.2, y)
 
 
 def spawn_props(props_list, n_frames=1):
     clear_props()
     for idx, pr in enumerate(props_list or []):
         kind = str(pr.get("kind") or "crate").lower()
-        pos = pr.get("pos") or [1.5, 1.5]
+        pos = pr.get("pos") or [1.8, 1.8]
         pto = pr.get("to") or pos
-        x, y = float(pos[0]), float(pos[1])
-        tx, ty = float(pto[0]), float(pto[1])
+        x, y = _safe_prop_pos(kind, float(pos[0]), float(pos[1]), idx)
+        tx, ty = _safe_prop_pos(kind, float(pto[0]), float(pto[1]), idx)
         piv = add_empty(f"prop_piv_{idx}", (x, y, 0.0))
         _PROP_OBJS.append(piv)
-        if kind in ("cart", "wheelbarrow", "stroller"):
+        if kind == "cycle":
+            m_tire = make_mat("cyc_tire", rgba((28, 30, 34)), rough=0.8)
+            m_frame = make_mat("cyc_frame", rgba((218, 56, 46)), rough=0.4, metal=0.4)
+            m_seat = make_mat("cyc_seat", rgba((55, 40, 32)), rough=0.7)
+            w1 = add_cyl(f"prop_{idx}_wf", (0, -0.58, 0.34), 0.34, 0.09, m_tire, parent=piv, rot=(0, math.radians(90), 0))
+            w2 = add_cyl(f"prop_{idx}_wr", (0, 0.58, 0.34), 0.34, 0.09, m_tire, parent=piv, rot=(0, math.radians(90), 0))
+            bar = add_box(f"prop_{idx}_fb", (0, 0.0, 0.72), (0.08, 1.05, 0.08), m_frame, parent=piv, bevel=0.01)
+            fork = add_box(f"prop_{idx}_fk", (0, -0.45, 0.62), (0.08, 0.08, 0.62), m_frame, parent=piv, bevel=0.01)
+            hb = add_box(f"prop_{idx}_hb", (0, -0.45, 0.96), (0.62, 0.07, 0.07), m_tire, parent=piv, bevel=0.01)
+            seat = add_box(f"prop_{idx}_st", (0, 0.32, 0.88), (0.22, 0.30, 0.09), m_seat, parent=piv, bevel=0.02)
+            _PROP_OBJS.extend([w1, w2, bar, fork, hb, seat])
+        elif kind == "sword_staff":
+            m_gold = make_mat("staff_gold", rgba((235, 192, 68)), rough=0.3, metal=0.6)
+            m_blade = make_mat("staff_steel", rgba((210, 218, 226)), rough=0.25, metal=0.7)
+            st = add_cyl(f"prop_{idx}_stf", (0, 0, 1.0), 0.06, 2.0, m_gold, parent=piv)
+            hd = add_sphere(f"prop_{idx}_orb", (0, 0, 2.1), 0.22, m_blade, parent=piv)
+            _PROP_OBJS.extend([st, hd])
+        elif kind == "book_scroll":
+            m_ped = make_mat("ped_stone", rgba((155, 145, 130)), rough=0.8)
+            m_page = make_mat("book_page", rgba((240, 230, 200)), rough=0.7)
+            ped = add_box(f"prop_{idx}_ped", (0, 0, 0.45), (0.7, 0.55, 0.9), m_ped, parent=piv, bevel=0.03)
+            pg = add_box(f"prop_{idx}_pg", (0, 0, 0.95), (0.58, 0.42, 0.10), m_page, parent=piv, bevel=0.02)
+            _PROP_OBJS.extend([ped, pg])
+        elif kind == "laptop_screen":
+            m_desk = make_mat("desk_wd", rgba((112, 74, 44)), rough=0.65)
+            m_scr = make_mat("scr_glow", rgba((72, 208, 245)), rough=0.2, emit=0.7)
+            dk = add_box(f"prop_{idx}_dk", (0, 0, 0.45), (1.3, 0.7, 0.9), m_desk, parent=piv, bevel=0.02)
+            sc_p = add_box(f"prop_{idx}_sc", (0, 0.05, 1.25), (0.95, 0.08, 0.62), m_scr, parent=piv, bevel=0.02)
+            _PROP_OBJS.extend([dk, sc_p])
+        elif kind == "trophy":
+            m_gold = make_mat("tr_gold", rgba((245, 202, 58)), rough=0.25, metal=0.7)
+            m_ped = make_mat("tr_ped", rgba((48, 52, 62)), rough=0.6)
+            pd = add_box(f"prop_{idx}_pd", (0, 0, 0.35), (0.7, 0.7, 0.7), m_ped, parent=piv, bevel=0.03)
+            cup = add_cyl(f"prop_{idx}_cup", (0, 0, 1.0), 0.24, 0.55, m_gold, parent=piv)
+            _PROP_OBJS.extend([pd, cup])
+        elif kind == "throne_bench":
+            m_wood = make_mat("th_wood", rgba((138, 86, 44)), rough=0.6)
+            seat = add_box(f"prop_{idx}_bseat", (0, 0, 0.32), (1.8, 0.7, 0.64), m_wood, parent=piv, bevel=0.04)
+            back = add_box(f"prop_{idx}_bback", (0, 0.28, 0.95), (1.8, 0.14, 0.95), m_wood, parent=piv, bevel=0.03)
+            _PROP_OBJS.extend([seat, back])
+        elif kind in ("cart", "wheelbarrow", "stroller"):
             m_cart = make_mat("prop_cart", rgba((215, 92, 42)), rough=0.55)
             m_wheel = make_mat("prop_wheel", rgba((40, 42, 46)), rough=0.8)
             o = add_box(f"prop_{idx}", (0, 0, 0.55), (1.0, 0.75, 0.55), m_cart, parent=piv, bevel=0.04)
@@ -815,7 +930,30 @@ def spawn_props(props_list, n_frames=1):
 _SKY_PLANES = {}
 
 
-def setup_lighting(mood="daylight"):
+def apply_scene_palette(palette: dict | None):
+    """Dynamically tint environment ground/wall/accent colors to match any story world palette."""
+    if not palette:
+        return
+    gcol = hex_rgba(palette.get("ground")) if palette.get("ground") else None
+    wcol = hex_rgba(palette.get("wall")) if palette.get("wall") else None
+    acol = hex_rgba(palette.get("accent")) if palette.get("accent") else None
+    for mname, mat in _MATS.items():
+        target = None
+        if gcol and any(k in mname for k in ("grass", "lawn", "yard_pave", "temple_stone", "wood_floor")):
+            target = gcol
+        elif wcol and any(k in mname for k in ("wall_blue", "school_brick", "pillar", "hw_")):
+            target = wcol
+        elif acol and any(k in mname for k in ("road_line", "rug", "temple_gold", "arena_gold", "lab_glow")):
+            target = acol
+        if target:
+            mat.diffuse_color = target
+            if mat.use_nodes:
+                bsdf = mat.node_tree.nodes.get("Principled BSDF")
+                if bsdf:
+                    bsdf.inputs["Base Color"].default_value = target
+
+
+def setup_lighting(mood="daylight", sky_key="", atmosphere="clear"):
     w = scene.world or bpy.data.worlds.new("world")
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
@@ -838,12 +976,13 @@ def setup_lighting(mood="daylight"):
 
     if not TRANSPARENT_BG:
         sky_tex = spec.get("sky_textures") or {}
+        active_sky = sky_key if sky_key in sky_tex else (mood if mood in sky_tex else next(iter(sky_tex), ""))
         for mname, spath in sky_tex.items():
             if mname not in _SKY_PLANES:
                 mat = make_tex_mat(f"sky_mat_{mname}", spath, fallback_rgba=col, emit=0.9)
                 pl = add_plane(f"sky_dome_{mname}", (0, 36, 10), (76, 38), (math.radians(90), 0, 0), mat)
                 _SKY_PLANES[mname] = pl
-            _SKY_PLANES[mname].hide_render = (mname != mood)
+            _SKY_PLANES[mname].hide_render = (mname != active_sky)
 
     if "sun" not in bpy.data.objects:
         sun = bpy.data.lights.new("sun", "SUN")
@@ -913,26 +1052,27 @@ def _rotate_xy(x, y, yaw_deg):
 def _cam_offsets(cam_type, t_prog, focus_yaw=0.0):
     """Return (cam_offset_vec, target_z) in world space aligned cleanly to focus_char's face."""
     if cam_type == "closeup_face":
-        ox, oy = _rotate_xy(0.32 * (t_prog - 0.5), -2.45 + 0.35 * t_prog, focus_yaw)
-        return Vector((ox, oy, 1.56)), 1.50
+        ox, oy = _rotate_xy(0.28 * (t_prog - 0.5), -2.25 + 0.25 * t_prog, focus_yaw)
+        return Vector((ox, oy, 1.72)), 1.66
     if cam_type == "low_angle":
-        ox, oy = _rotate_xy(0.55 - 0.8 * t_prog, -3.5 + 0.45 * t_prog, focus_yaw)
-        return Vector((ox, oy, 0.55)), 1.28
+        ox, oy = _rotate_xy(0.55 - 0.8 * t_prog, -3.7 + 0.45 * t_prog, focus_yaw)
+        return Vector((ox, oy, 0.72)), 1.38
     if cam_type == "over_shoulder":
-        ox, oy = _rotate_xy(0.95 - 0.3 * t_prog, 1.85 - 0.25 * t_prog, focus_yaw)
-        return Vector((ox, oy, 1.78)), 1.38
+        # Diagonal front-3/4 framing instead of blocking the lens behind the hero's head
+        ox, oy = _rotate_xy(1.65 - 0.45 * t_prog, -2.55 + 0.25 * t_prog, focus_yaw * 0.7)
+        return Vector((ox, oy, 1.80)), 1.48
     if cam_type == "climb_follow":
-        ox, oy = _rotate_xy(-0.8 + 1.2 * t_prog, -3.6, focus_yaw * 0.4)
-        return Vector((ox, oy, 2.3 + 0.9 * t_prog)), 1.45 + 0.55 * t_prog
+        ox, oy = _rotate_xy(-0.9 + 1.2 * t_prog, -4.4, focus_yaw * 0.3)
+        return Vector((ox, oy, 2.6 + 0.9 * t_prog)), 1.65 + 0.55 * t_prog
     if cam_type == "high_crowd":
-        return Vector((-0.6 + 1.2 * t_prog, -5.8 + 1.0 * t_prog, 4.9 - 0.6 * t_prog)), 1.0
+        return Vector((-0.6 + 1.2 * t_prog, -6.2 + 0.9 * t_prog, 5.2 - 0.5 * t_prog)), 1.15
     if cam_type == "tracking":
-        return Vector((-1.6 + 1.4 * t_prog, -3.8, 1.75)), 1.15
+        return Vector((-1.6 + 1.4 * t_prog, -4.4, 1.85)), 1.32
     if cam_type == "wide":
-        return Vector((-0.8 + 1.6 * t_prog, -7.2 + 0.6 * t_prog, 2.85)), 1.1
-    # medium (3/4 front face framing)
-    ox, oy = _rotate_xy(0.45 - 0.7 * t_prog, -4.1 + 0.35 * t_prog, focus_yaw * 0.85)
-    return Vector((ox, oy, 1.65)), 1.25
+        return Vector((-0.8 + 1.6 * t_prog, -7.2 + 0.6 * t_prog, 2.85)), 1.22
+    # medium (3/4 front face + full upper body)
+    ox, oy = _rotate_xy(0.45 - 0.7 * t_prog, -4.2 + 0.35 * t_prog, focus_yaw * 0.85)
+    return Vector((ox, oy, 1.72)), 1.38
 
 
 def _lerp_pos(a, b, p):
@@ -950,7 +1090,8 @@ def render_one_scene(sc):
 
     if not TRANSPARENT_BG:
         show_env(sc.get("env") or "suburban_street")
-    setup_lighting(sc.get("mood") or "daylight")
+        apply_scene_palette(sc.get("palette"))
+    setup_lighting(sc.get("mood") or "daylight", sky_key=str(sc.get("sky_key") or ""), atmosphere=str(sc.get("atmosphere") or "clear"))
     spawn_props(sc.get("props") or [], n_frames)
     spawn_crowd(sc.get("crowd") or "none", n_frames)
 
@@ -963,6 +1104,7 @@ def render_one_scene(sc):
     shots = sc.get("shots") or []
     talk_set = set(sc.get("talk_frames") or [])
     note_key = str(sc.get("note_key") or "")
+    ov_type = str(sc.get("overlay") or "")
     active_ids = {c["id"] for sh in shots for c in (sh.get("chars") or []) if c.get("id") in rigs}
     for cid in active_ids:
         rigs[cid].set_visible(True)
@@ -971,14 +1113,13 @@ def render_one_scene(sc):
         f0 = max(1, int(sh.get("start_f", 1)))
         f1 = min(n_frames, max(f0, int(sh.get("end_f", n_frames))))
         cam_type = str(sh.get("cam") or "medium")
+        if ov_type == "scope" and cam_type in ("closeup_face", "low_angle", "over_shoulder"):
+            cam_type = "wide"  # ensure periscope circle frames the whole subject cleanly
         focus_id = sh.get("focus_char")
         chars = sh.get("chars") or []
 
         span = max(1, f1 - f0)
-        step = 2 if span >= 6 else 1
-        frames = list(range(f0, f1 + 1, step))
-        if frames[-1] != f1:
-            frames.append(f1)
+        frames = list(range(f0, f1 + 1))  # 1:1 per-frame sampling for smooth 24fps motion
 
         for fr in frames:
             tp = (fr - f0) / span
@@ -994,8 +1135,8 @@ def render_one_scene(sc):
                 yaw = float(ch.get("yaw", 0.0))
                 if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 0.25 and "yaw" not in ch:
                     raw_yaw = math.degrees(math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])))
-                    # Keep 3/4 hero angle on standard dialogue/medium/wide unless tracking/crowd
-                    yaw = raw_yaw if cam_type in ("tracking", "high_crowd", "over_shoulder") else max(-42.0, min(42.0, raw_yaw))
+                    # Keep 3/4 hero angle on standard shots so face stays readable
+                    yaw = raw_yaw if cam_type in ("tracking", "high_crowd") else max(-40.0, min(40.0, raw_yaw))
                 is_focus = (cid == focus_id or (not focus_id and chars[0].get("id") == cid))
                 is_talking = (is_focus and (fr in talk_set) and ((fr // 2) % 2 == 0))
                 is_blink = ((fr % 47) in (0, 1))
@@ -1014,8 +1155,12 @@ def render_one_scene(sc):
             cam_tgt.keyframe_insert("location", frame=fr)
             cam.keyframe_insert("location", frame=fr)
 
-        # Smooth BEZIER flow inside shots; hard CONSTANT cut at shot boundary
-        anim_objs = [cam, cam_tgt] + [rigs[ch.get("id")].root for ch in chars if ch.get("id") in rigs]
+        # Smooth BEZIER flow on all camera + full-body rig bones; hard CONSTANT cut at shot boundary
+        anim_objs = [cam, cam_tgt]
+        for ch in chars:
+            rg = rigs.get(ch.get("id"))
+            if rg:
+                anim_objs.extend([rg.root, rg.body, rg.arm_L, rg.arm_R, rg.leg_L, rg.leg_R, rg.head_piv])
         for o in anim_objs:
             try:
                 for fc in o.animation_data.action.fcurves:

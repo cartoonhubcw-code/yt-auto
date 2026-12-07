@@ -490,7 +490,14 @@ def assemble(script, audios, work: Path, fmt: dict):
     seed = zlib.crc32(script["title"].encode("utf-8"))
     if music and config.MUSIC:
         try:
-            mus = music.make_music(total + 1.0, seed, work / "music.wav", story_arc=(use_3d_story or getattr(config, "VISUAL_STYLE", "") == "story_3d"))
+            m_style = script.get("music_style") or (script.get("_story") or {}).get("music_style") or "mystery_suspense"
+            mus = music.make_music(
+                total + 1.0,
+                seed,
+                work / "music.wav",
+                story_arc=(use_3d_story or getattr(config, "VISUAL_STYLE", "") == "story_3d"),
+                music_style=m_style,
+            )
         except Exception as e:  # noqa: BLE001
             print(f"[music] skipped: {e}")
     if music and config.SFX:

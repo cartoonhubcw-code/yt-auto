@@ -19,7 +19,7 @@ import animations
 import config
 
 HERE = Path(__file__).parent
-RENDER_FPS = 18
+RENDER_FPS = 24
 TEMPLATES = {"3d_cut": "cut", "3d_stack": "stack", "3d_gears": "gears"}
 FALLBACK_2D = {"3d_cut": "blocks", "3d_stack": "flow", "3d_gears": "cycle"}
 
@@ -53,8 +53,8 @@ def _hex_rgb(h: str, default=(255, 204, 153)):
     return default
 
 
-def _draw_face_png(skin_hex: str, emotion: str, out_path: Path, mouth_open: bool = False, blink: bool = False):
-    """Draw a crisp 512x512 Roblox/cartoon-style face texture with blink and talking states."""
+def _draw_face_png(skin_hex: str, emotion: str, out_path: Path, mouth_open: bool = False, blink: bool = False, face_features=()):
+    """Draw a crisp 512x512 character face texture supporting researched features (mustache, glasses, beard, tilak, scar)."""
     S = 512
     skin = _hex_rgb(skin_hex)
     im = Image.new("RGBA", (S, S), (*skin, 255))
@@ -63,6 +63,14 @@ def _draw_face_png(skin_hex: str, emotion: str, out_path: Path, mouth_open: bool
     wht = (255, 255, 255, 255)
     red = (212, 52, 56, 255)
     tear = (115, 205, 255, 235)
+    feats = {str(f).lower() for f in (face_features or ())}
+
+    # Optional forehead tilak or cheek scar
+    if "tilak" in feats:
+        d.polygon([(256, 48), (242, 118), (256, 134), (270, 118)], fill=(215, 42, 32, 255))
+        d.line([(256, 62), (256, 122)], fill=(248, 210, 68, 255), width=6)
+    if "scar" in feats:
+        d.line([(312, 256), (392, 316)], fill=(155, 72, 68, 220), width=10)
 
     # Eyes
     lx, rx, ey = 168, 344, 214
@@ -97,10 +105,22 @@ def _draw_face_png(skin_hex: str, emotion: str, out_path: Path, mouth_open: bool
         d.line([(114, 144), (214, 162)], fill=blk, width=18)
         d.line([(398, 144), (298, 162)], fill=blk, width=18)
 
+    # Glasses around eyes
+    if "glasses" in feats:
+        d.arc([lx - 60, ey - 58, lx + 60, ey + 58], start=0, end=360, fill=blk, width=12)
+        d.arc([rx - 60, ey - 58, rx + 60, ey + 58], start=0, end=360, fill=blk, width=12)
+        d.line([(lx + 58, ey - 6), (rx - 58, ey - 6)], fill=blk, width=11)
+        d.line([(48, ey - 10), (lx - 58, ey - 6)], fill=blk, width=10)
+        d.line([(rx + 58, ey - 6), (464, ey - 10)], fill=blk, width=10)
+
     # Tears
     if emotion == "crying":
         d.ellipse([lx - 48, ey + 42, lx - 18, ey + 86], fill=tear)
         d.ellipse([rx + 18, ey + 42, rx + 48, ey + 86], fill=tear)
+
+    # Beard (lower jaw outline/chin)
+    if "beard" in feats:
+        d.chord([118, 305, 394, 495], start=0, end=180, fill=(42, 34, 30, 235))
 
     # Mouth (syncs open when speaking!)
     my = 356
@@ -120,20 +140,30 @@ def _draw_face_png(skin_hex: str, emotion: str, out_path: Path, mouth_open: bool
     else:
         d.arc([188, my - 24, 324, my + 34], start=15, end=165, fill=blk, width=16)
 
+    # Mustache above mouth (classic expressive handlebar/arch)
+    if "mustache" in feats:
+        d.chord([146, 278, 258, 336], start=180, end=360, fill=blk)
+        d.chord([254, 278, 366, 336], start=180, end=360, fill=blk)
+        d.ellipse([136, 294, 178, 332], fill=blk)
+        d.ellipse([334, 294, 376, 332], fill=blk)
+
     im.save(out_path)
 
 
-def _draw_sky_png(mood: str, out_path: Path):
-    """Draw a stylized 1024x512 sky gradient with stars/moon or sunset clouds for the 3D sky dome."""
+def _draw_sky_png(mood: str, out_path: Path, sky_top: str = "", sky_horizon: str = ""):
+    """Draw a stylized 1024x512 sky gradient with custom story palette colors, stars, or clouds."""
     W, H = 1024, 512
-    pal = {
+    pal_map = {
         "night": ((10, 14, 34), (32, 46, 86)),
         "dawn": ((34, 48, 88), (168, 122, 138)),
         "sunset": ((86, 46, 108), (242, 138, 82)),
         "daylight": ((68, 148, 232), (186, 226, 252)),
-    }.get(mood, ((68, 148, 232), (186, 226, 252)))
+    }
+    def_t, def_h = pal_map.get(mood, pal_map["daylight"])
+    top_rgb = _hex_rgb(sky_top, def_t) if (sky_top and mood == "daylight") else def_t
+    hor_rgb = _hex_rgb(sky_horizon, def_h) if (sky_horizon and mood == "daylight") else def_h
     g = Image.linear_gradient("L").resize((W, H))
-    im = Image.composite(Image.new("RGB", (W, H), pal[1]), Image.new("RGB", (W, H), pal[0]), g).convert("RGBA")
+    im = Image.composite(Image.new("RGB", (W, H), hor_rgb), Image.new("RGB", (W, H), top_rgb), g).convert("RGBA")
     d = ImageDraw.Draw(im, "RGBA")
     if mood in ("night", "dawn"):
         for k in range(42):
@@ -142,7 +172,7 @@ def _draw_sky_png(mood: str, out_path: Path):
             d.ellipse([sx - r, sy - r, sx + r, sy + r], fill=(242, 248, 255, 210 if mood == "night" else 120))
     for k in range(5):
         cx, cy = 120 + k * 210, 110 + (k % 2) * 55
-        col = (255, 195, 155, 70) if mood in ("sunset", "dawn") else ((190, 210, 245, 45) if mood == "night" else (255, 255, 255, 115))
+        col = (255, 195, 155, 70) if mood in ("sunset", "dawn") else ((190, 210, 245, 45) if mood == "night" else (255, 255, 255, 125))
         d.ellipse([cx - 95, cy - 26, cx + 95, cy + 26], fill=col)
         d.ellipse([cx - 50, cy - 42, cx + 55, cy + 16], fill=col)
     im.save(out_path)
@@ -280,15 +310,16 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
     cast_spec = {}
     for cid, cinfo in cast_raw.items():
         ftex = {}
+        feats = cinfo.get("face_features") or ()
         for emo in sorted(used_emos.get(cid, {"neutral"})):
             fp = faces_dir / f"{cid}_{emo}.png"
-            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp, mouth_open=False)
+            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp, mouth_open=False, face_features=feats)
             ftex[emo] = str(fp)
             fp_talk = faces_dir / f"{cid}_{emo}_talk.png"
-            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp_talk, mouth_open=True)
+            _draw_face_png(cinfo.get("skin", "#ffcc99"), emo, fp_talk, mouth_open=True, face_features=feats)
             ftex[f"{emo}_talk"] = str(fp_talk)
         fp_blk = faces_dir / f"{cid}_blink.png"
-        _draw_face_png(cinfo.get("skin", "#ffcc99"), "neutral", fp_blk, blink=True)
+        _draw_face_png(cinfo.get("skin", "#ffcc99"), "neutral", fp_blk, blink=True, face_features=feats)
         ftex["blink"] = str(fp_blk)
         cast_spec[cid] = dict(cinfo, face_textures=ftex)
 
@@ -299,6 +330,15 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         sp = sky_dir / f"sky_{mname}.png"
         _draw_sky_png(mname, sp)
         sky_textures[mname] = str(sp)
+    for i, s in enumerate(scenes):
+        st3 = s.get("story_3d") or {}
+        pal = st3.get("palette") or {}
+        mname = st3.get("mood") or "daylight"
+        if pal.get("sky_top") or pal.get("sky_horizon"):
+            skey = f"{mname}_{i}"
+            sp = sky_dir / f"sky_{skey}.png"
+            _draw_sky_png(mname, sp, sky_top=pal.get("sky_top", ""), sky_horizon=pal.get("sky_horizon", ""))
+            sky_textures[skey] = str(sp)
 
     note_textures = {}
     for i, s in enumerate(scenes):
@@ -342,14 +382,21 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
             for k in range(max(1, int(round(wd * RENDER_FPS))))
         })
         ov_type = str(st3.get("overlay") or "")
-        scene_overlays[i] = (ov_type, str(st3.get("note_text") or s.get("note_text") or ""))
+        atmo = str(st3.get("atmosphere") or "clear")
+        mname = st3.get("mood") or "daylight"
+        skey = f"{mname}_{i}" if f"{mname}_{i}" in sky_textures else mname
+        scene_overlays[i] = (ov_type, str(st3.get("note_text") or s.get("note_text") or ""), atmo)
         scenes_spec.append({
             "idx": i,
             "frames": n_frames,
             "out_dir": str(fdir),
             "env": st3.get("env") or "suburban_street",
-            "mood": st3.get("mood") or "daylight",
+            "mood": mname,
+            "sky_key": skey,
+            "atmosphere": atmo,
+            "palette": st3.get("palette") or {},
             "crowd": st3.get("crowd") or "none",
+            "overlay": ov_type,
             "note_key": str(i) if str(i) in note_textures else "",
             "talk_frames": talk_frames,
             "props": st3.get("props") or [],
@@ -394,6 +441,9 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
                 for sc in scenes_spec
             )
             if r.returncode == 0 and all_have_frames:
+                for line in (r.stdout or "").splitlines():
+                    if "[blender_story]" in line:
+                        print(line)
                 print(f"[blender:3d] rendered {len(scenes_spec)} scenes via {eng_try} ({rx}x{ry}@{RENDER_FPS}fps)")
                 rendered_ok = True
                 break
@@ -406,11 +456,19 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
 
     out_map = {}
     scope_png = work / "_scope_mask.png"
+    atmo_vf = {
+        "sunbeams": ",eq=brightness=0.03:contrast=1.05,colorbalance=rs=0.06:gs=0.03:bs=-0.04",
+        "dust": ",colorbalance=rs=0.05:gs=0.03:bs=-0.03",
+        "sparks": ",eq=saturation=1.15:contrast=1.06,colorbalance=rs=0.07:gs=0.02:bs=-0.02",
+        "rain": ",colorbalance=bs=0.08:rs=-0.04,noise=alls=7:allf=t",
+        "mist": ",eq=brightness=0.02:contrast=0.95,colorbalance=gs=0.04:bs=0.06",
+    }
     for sc, dur in zip(scenes_spec, [durations[x["idx"]] for x in scenes_spec]):
         idx = sc["idx"]
         fdir = Path(sc["out_dir"])
         out_mp4 = work / f"b3d_scene_{idx}.mp4"
-        ov_type, ov_note = scene_overlays.get(idx, ("", ""))
+        ov_type, ov_note, sc_atmo = scene_overlays.get(idx, ("", "", "clear"))
+        afx = atmo_vf.get(sc_atmo, "")
         bg_mp4 = None
         if use_2d_bg:
             try:
@@ -451,7 +509,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
             cmd = [
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-framerate", str(RENDER_FPS), "-i", str(fdir / "f_%04d.png"),
-                "-vf", f"scale={W}:{H}:flags=lanczos,fps={fps},format=yuv420p",
+                "-vf", f"scale={W}:{H}:flags=lanczos,fps={fps}{afx},format=yuv420p",
                 "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                 "-r", str(fps), str(out_mp4),
             ]

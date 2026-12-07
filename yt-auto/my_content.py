@@ -293,6 +293,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
 
     if item["mode"] == "exact":
         sk = _skeleton(item, scenes)
+        sk["_story"] = story_pack
         if is_story_mode:
             sk["tags"] = list(prof.get("tags") or [])[:8]
             sk["_fact"] = {"skipped": True, "reason": "Story mode (imaginary narrative)", "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": []}
