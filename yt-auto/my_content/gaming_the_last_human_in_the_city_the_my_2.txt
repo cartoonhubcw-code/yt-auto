@@ -1,0 +1,9 @@
+niche: gaming
+main_topic: THE LAST HUMAN IN THE CITY
+sub_topic: The Mysterious Radio
+category: story
+video_type: short
+mode: notes
+plan_only: false
+---
+
