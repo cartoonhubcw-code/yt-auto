@@ -370,117 +370,6 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 2.5,
-    "pattern": "High-stakes challenge statement with instant gameplay action",
-    "text_style": "kinetic callouts with bold contrast"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Sheru Bhai challenge alert over intense Granny footage",
-     "motion": "rapid zoom-in with screen shake"
-    },
-    {
-     "beat": "setup",
-     "seconds": 7,
-     "shown": "Hiding spot mechanics and rules of the challenge",
-     "motion": "quick whip pan across map"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Close-call escape from Granny while hiding",
-     "motion": "slow-motion highlight on enemy movement"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
-   "animation_moves": [
-    "snap zoom",
-    "screen shake effect",
-    "kinetic word highlight",
-    "pop-in element reveal"
-   ],
-   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
-   "voice": "high-energy, expressive commentary with heightened tension",
-   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
-   "avoid": [
-    "long static intros",
-    "unclear challenge rules",
-    "monotone vocal delivery"
-   ],
-   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
-   "id": "B3CGluxZk08",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_horror_story",
-   "niche": "Gaming",
-   "views": 2123140,
-   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
-   "learned": "2026-12-06"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 1.5,
-    "pattern": "Nostalgic game twist with eerie visual characters",
-    "text_style": "Bold centered animated text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Scarecrows lining up dramatically for Red Rover",
-     "motion": "snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Storyline escalation and character reaction in Roblox world",
-     "motion": "fast camera whip"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Comedic or chaotic resolution of the game",
-     "motion": "freeze frame highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
-   "animation_moves": [
-    "snap camera zoom",
-    "kinetic character squash and stretch",
-    "word-synced visual pop",
-    "dramatic low-angle shot"
-   ],
-   "captions": "bold dynamic word-by-word animated center captions",
-   "voice": "expressive high-energy storytelling narrative",
-   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
-   "avoid": [
-    "slow introductory monologue",
-    "static character framing",
-    "cluttered screen elements",
-    "monotone vocal delivery"
-   ],
-   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
-   "id": "xqbF37gGymQ",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_horror_story",
-   "niche": "Gaming",
-   "views": 3017003,
-   "title": "The Scarecrows Play RED ROVER.. 🌽",
-   "learned": "2026-12-06"
-  },
-  {
-   "quality": "winning",
-   "hook": {
     "seconds": 3,
     "pattern": "High-stakes chase in media res into a safe house",
     "text_style": "Urgent imperative command shouted over roaring monster sounds"
@@ -747,6 +636,356 @@
    "views": 1434161,
    "title": "Rahasmayi Chudi Bechne Wali Aurat..😨 Horror Story #shorts #mystery #trending",
    "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-stakes challenge statement with instant gameplay action",
+    "text_style": "kinetic callouts with bold contrast"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Sheru Bhai challenge alert over intense Granny footage",
+     "motion": "rapid zoom-in with screen shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Hiding spot mechanics and rules of the challenge",
+     "motion": "quick whip pan across map"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Close-call escape from Granny while hiding",
+     "motion": "slow-motion highlight on enemy movement"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
+   "animation_moves": [
+    "snap zoom",
+    "screen shake effect",
+    "kinetic word highlight",
+    "pop-in element reveal"
+   ],
+   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
+   "voice": "high-energy, expressive commentary with heightened tension",
+   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
+   "avoid": [
+    "long static intros",
+    "unclear challenge rules",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
+   "id": "B3CGluxZk08",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 2123140,
+   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 1.5,
+    "pattern": "Nostalgic game twist with eerie visual characters",
+    "text_style": "Bold centered animated text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Scarecrows lining up dramatically for Red Rover",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Storyline escalation and character reaction in Roblox world",
+     "motion": "fast camera whip"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Comedic or chaotic resolution of the game",
+     "motion": "freeze frame highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
+   "animation_moves": [
+    "snap camera zoom",
+    "kinetic character squash and stretch",
+    "word-synced visual pop",
+    "dramatic low-angle shot"
+   ],
+   "captions": "bold dynamic word-by-word animated center captions",
+   "voice": "expressive high-energy storytelling narrative",
+   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
+   "avoid": [
+    "slow introductory monologue",
+    "static character framing",
+    "cluttered screen elements",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
+   "id": "xqbF37gGymQ",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 3017003,
+   "title": "The Scarecrows Play RED ROVER.. 🌽",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Asymmetrical conflict / curiosity-driven premise",
+    "text_style": "bold punchy keywords"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Massive robot army vs single paint can",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Dex and Max standing on a narrow rotten bridge",
+     "motion": "pan left to right"
+    },
+    {
+     "beat": "action",
+     "seconds": 13,
+     "shown": "Dex painting a single thick black line across the bridge",
+     "motion": "tracking push-in"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 20,
+     "shown": "Robot optical sensors glitching out on the line",
+     "motion": "quick cuts with dramatic zoom"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Cinematic sci-fi storytelling visual style with stark contrast between monochrome metallic army and vivid painted line.",
+   "animation_moves": [
+    "snap zoom on action",
+    "word-synced pop-in text",
+    "rapid perspective cuts",
+    "slow tracking shot"
+   ],
+   "captions": "large center-screen dynamic kinetic text with high-contrast highlight colors",
+   "voice": "urgent narrative delivery, high-energy storytelling tone",
+   "audio_bed": "driving synth-orchestra blend with dynamic tension rises and impact sound effects",
+   "avoid": [
+    "slow exposition",
+    "delayed core visual hook",
+    "cluttered screen layouts"
+   ],
+   "why_it_works": "Presents an irresistible 'David vs. Goliath' absurd engineering riddle in under two seconds. The high contrast visual hook combined with narrative tension drives exceptional retention and curiosity.",
+   "id": "CSzIwlwF6yI",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 28222,
+   "title": "He Stopped 10,000 Robots With One Can of Paint",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-concept existential premise and dramatic emotional hook",
+    "text_style": "Dramatic centered text with glowing highlight"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Desolate urban skyline with lone avatar standing in silence",
+     "motion": "Slow push-in with camera shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Character walking through abandoned streets, establishing solitude",
+     "motion": "Tracking shot with foggy cinematic shaders"
+    },
+    {
+     "beat": "inciting_inc",
+     "seconds": 6,
+     "shown": "Visual cue of ringing phone in an empty phone booth",
+     "motion": "Quick camera whip to phone object"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 5,
+     "shown": "Character picking up receiver, cut to black on mysterious whisper",
+     "motion": "Sudden zoom on face then flash to black"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "Moody Roblox cinematic edit featuring dark urban lighting, atmospheric fog, high-contrast focal points, and kinetic mystery captions.",
+   "animation_moves": [
+    "slow push-in",
+    "glitch transition effect",
+    "quick zoom-in cut",
+    "kinetic word highlight"
+   ],
+   "captions": "large high-contrast centered text with dynamic word-by-word highlight",
+   "voice": "dramatic narrative voiceover with deep atmospheric reverb",
+   "audio_bed": "eerie synth ambient soundscape punctuated by high-tension SFX",
+   "avoid": [
+    "cluttered visual clutter",
+    "overly bright comedic shaders",
+    "slow intro exposition",
+    "unfocused narrative pacing"
+   ],
+   "why_it_works": "Combines a universally intriguing sci-fi hook ('last person on Earth') with high-retention cinematic Roblox edit style and crisp sound design, driving strong view-through rates.",
+   "id": "Z53SnbGN4QY",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 4681,
+   "title": "I thought I was the only one left 🥀 #roblox #robloxedit #mystery",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "existential scenario prompt",
+    "text_style": "bold dynamic headline with visual trigger"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "dramatic visual of an empty futuristic city with 'LAST HUMAN ON EARTH' text",
+     "motion": "rapid crash zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "empty world concept with autonomous robots maintaining society",
+     "motion": "cinematic slow push-in"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "psychological dilemma of freedom vs. loneliness with comment engagement prompt",
+     "motion": "dramatic scale reveal"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "High-concept sci-fi aesthetic with desolate visual imagery and bold, high-contrast text overlays.",
+   "animation_moves": [
+    "crash zoom-in",
+    "slow push-in",
+    "kinetic text bounce",
+    "flash transition"
+   ],
+   "captions": "high-impact center kinetic captions with yellow keyword highlighting",
+   "voice": "intriguing, dramatic storytelling voice with suspenseful pauses",
+   "audio_bed": "cinematic ambient synth bed with deep bass impacts and risers",
+   "avoid": [
+    "flat static visuals",
+    "monotone delivery",
+    "delayed setup past 3 seconds"
+   ],
+   "why_it_works": "Leverages a universal high-curiosity thought experiment that immediately engages imagination and directly prompts comments via a relatable emotional dilemma.",
+   "id": "SHuXel6mA2g",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 1353,
+   "title": "What If You Were the LAST HUMAN on Earth?! 😨",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Hypothetical apocalypse scenario with exaggerated shock emojis",
+    "text_style": "bold high-contrast clickbait title text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Character waking up alone in empty city",
+     "motion": "rapid shock zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Driving through empty city enjoying total freedom",
+     "motion": "fast tracking shot"
+    },
+    {
+     "beat": "conflict",
+     "seconds": 12,
+     "shown": "Blackouts and internet cutting out abruptly",
+     "motion": "glitch effect and flash"
+    },
+    {
+     "beat": "cliffhanger",
+     "seconds": 18,
+     "shown": "Food rotting and dark shadow teaser for Part 2",
+     "motion": "slow fade to black"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Generic 2D animated style with saturated colors, dramatic lighting, and floating emoji graphics.",
+   "animation_moves": [
+    "dramatic camera shake",
+    "pop-in text graphics",
+    "rapid zoom-in on stressed face"
+   ],
+   "captions": "bright yellow centered captions with word-by-word highlights",
+   "voice": "over-dramatized robotic synthetic Hindi narration",
+   "audio_bed": "cliché tense cinematic background track with loud cartoon sound effects",
+   "avoid": [
+    "unnecessary multi-part cliffhangers",
+    "monotone text-to-speech voiceovers",
+    "overused apocalypse hypothetical tropes",
+    "excessive clickbait emojis"
+   ],
+   "why_it_works": "The content suffers from zero engagement due to generic text-to-speech narration, recycled 'what if' animation formulas, and frustrating multi-part cliffhanger baiting.",
+   "id": "cmOwHuNb0iA",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 1424,
+   "title": "What If You Were the LAST Human on Earth? 😱 (Part 1) #shorts  #hindianimation #whatif #2danimation",
+   "learned": "2026-12-07"
   }
  ]
 }
