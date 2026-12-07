@@ -11490,6 +11490,143 @@
  },
  "examples": [
   {
+   "idea": "Surrogacy where another mother carries the fetus",
+   "objects": [
+    "fetus",
+    "uterus"
+   ],
+   "motion": "Anatomical cross-section zooms into the uterus displaying a developing fetus.",
+   "video": "c_bqQZF8jWM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Artificial womb technology growing fetus outside human body",
+   "objects": [
+    "artificial_womb",
+    "fetus",
+    "lab"
+   ],
+   "motion": "Camera pans vertically across a glowing bio-pod fluid chamber nourishing a fetus.",
+   "video": "c_bqQZF8jWM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Worker places robot onto loose grain",
+   "objects": [
+    "worker",
+    "robot",
+    "grain"
+   ],
+   "motion": "A worker lowers a screw-driven robot onto grain.",
+   "video": "gB6WPfQ_hcw",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Robot moves across grain surface using screw drives",
+   "objects": [
+    "robot",
+    "grain"
+   ],
+   "motion": "The robot turns its screws to traverse loose grain.",
+   "video": "gB6WPfQ_hcw",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Robot redistributes grain safely inside the storage bin",
+   "objects": [
+    "robot",
+    "grain",
+    "silo"
+   ],
+   "motion": "The robot maneuvers around grain mounds to level them.",
+   "video": "gB6WPfQ_hcw",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Ancient ships used stone weights as anchors.",
+   "objects": [
+    "ship",
+    "rope",
+    "basket",
+    "stone"
+   ],
+   "motion": "A weighted basket drops to the seabed and slides across sand.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Wooden-stock anchors were introduced later.",
+   "objects": [
+    "anchor",
+    "chain"
+   ],
+   "motion": "A wooden anchor drops down and digs into the ocean bed.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "All-steel anchors dig deeply into mud.",
+   "objects": [
+    "anchor",
+    "chain"
+   ],
+   "motion": "A heavy steel anchor settles into mud and rotates to grip.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "Modern ships use dynamic thrusters and sensors.",
+   "objects": [
+    "ship",
+    "propeller"
+   ],
+   "motion": "Undersea thrusters activate, creating bubbles to stabilize the vessel.",
+   "video": "K0GrnKmyQbM",
+   "added": "2026-11-30"
+  },
+  {
+   "idea": "A master glasscutter scores a glass sheet manually.",
+   "objects": [
+    "hand",
+    "glass_cutter",
+    "glass_sheet"
+   ],
+   "motion": "The hand drags the glass cutter firmly across the glass sheet surface.",
+   "video": "uP0Z-gyNwUQ",
+   "added": "2026-12-01"
+  },
+  {
+   "idea": "The glass sheet suddenly snaps unpredictably along unintended lines.",
+   "objects": [
+    "glass_sheet",
+    "crack"
+   ],
+   "motion": "Jagged cracks branch rapidly across the glass sheet, splitting it into uneven pieces.",
+   "video": "uP0Z-gyNwUQ",
+   "added": "2026-12-01"
+  },
+  {
+   "idea": "Microscopic internal stress points push against each other inside the glass.",
+   "objects": [
+    "glass_sheet",
+    "arrow"
+   ],
+   "motion": "Opposing arrows glow and pulse outward within the glass sheet to show trapped tension.",
+   "video": "uP0Z-gyNwUQ",
+   "added": "2026-12-01"
+  },
+  {
+   "idea": "A modern laser focuses precise thermal energy along a complex path.",
+   "objects": [
+    "laser_head",
+    "laser_beam",
+    "glass_sheet"
+   ],
+   "motion": "The laser head glides horizontally while firing a sharp laser beam onto the glass sheet.",
+   "video": "uP0Z-gyNwUQ",
+   "added": "2026-12-01"
+  },
+  {
    "idea": "A perfectly smooth complex shape lifts out without any rough cracks.",
    "objects": [
     "glass_sheet",
@@ -11761,135 +11898,6 @@
    "motion": "Ram drops down in front of the charging wolves in slow motion.",
    "video": "2FeKh3e_rzs",
    "added": "2026-12-04"
-  },
-  {
-   "idea": "Key turns inside the ignition switch to initiate starting",
-   "objects": [
-    "hand",
-    "ignition_switch",
-    "engine"
-   ],
-   "motion": "A hand turns the key inside the ignition switch.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Electrical current travels from battery through wires to starter motor",
-   "objects": [
-    "battery",
-    "wire",
-    "ignition_switch",
-    "starter_motor"
-   ],
-   "motion": "Glowing electric charges pulse along the wires into the starter motor.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Starter motor engages and rotates the flywheel",
-   "objects": [
-    "starter_motor",
-    "flywheel"
-   ],
-   "motion": "The starter motor spins rapidly and turns the flywheel teeth.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Flywheel rotation moves pistons and turns the camshaft",
-   "objects": [
-    "flywheel",
-    "piston",
-    "camshaft",
-    "timing_chain"
-   ],
-   "motion": "Pistons move up and down as the timing chain spins the camshaft.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Fuel ignites above pistons allowing the engine to run continuously",
-   "objects": [
-    "piston",
-    "flame",
-    "engine",
-    "alternator"
-   ],
-   "motion": "Flames sequentially burst above pistons while all engine gears rotate continuously.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Narrator starts a twenty-four-hour tracking challenge",
-   "objects": [
-    "alarm_clock"
-   ],
-   "motion": "A large red alarm clock and challenge graphic pop into the frame.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Announcing the start of the following mission",
-   "objects": [
-    "speech_bubble"
-   ],
-   "motion": "A colorful speech bubble pops above the character.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Highlighting the cub playing on a smartphone",
-   "objects": [
-    "arrow"
-   ],
-   "motion": "A sharp red arrow points down at the small device.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Displaying an incoming social media follower alert",
-   "objects": [
-    "notification_badge"
-   ],
-   "motion": "A notification banner drops into view from the top left.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Focusing attention on the cub resting on the sofa",
-   "objects": [
-    "circle"
-   ],
-   "motion": "A dashed red circle pulses around the seated cub.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Directing eyes as the cub heads to bed",
-   "objects": [
-    "arrow"
-   ],
-   "motion": "A red arrow points toward the stairs and then onto the bed.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Pointing out the cub returning downstairs to the phone",
-   "objects": [
-    "arrow"
-   ],
-   "motion": "A red arrow drops down pointing to the cub on the couch.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
-  },
-  {
-   "idea": "Tracking the cub continuously holding the phone",
-   "objects": [
-    "arrow"
-   ],
-   "motion": "Red arrows flash near the cub to emphasize the device in hand.",
-   "video": "uXlZho3Y8Zw",
-   "added": "2026-12-06"
   }
  ],
  "wanted": {
@@ -11910,18 +11918,18 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 75,
-  "stylus_pen": 75,
-  "glass_panel": 75,
-  "transparent_layer": 75,
-  "sponge": 75,
-  "grid_paper": 75,
-  "winter_glove": 75,
-  "hand": 3,
+  "glass_layer": 70,
+  "stylus_pen": 70,
+  "glass_panel": 70,
+  "transparent_layer": 70,
+  "sponge": 70,
+  "grid_paper": 70,
+  "winter_glove": 70,
+  "hand": 2,
   "glass_cutter": 1,
   "glass_sheet": 1,
   "crack": 1,
-  "arrow": 5,
+  "arrow": 4,
   "laser_head": 1,
   "laser_beam": 1,
   "cutout_shape": 1,
@@ -11931,27 +11939,27 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 61,
+  "fire": 56,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 70,
-  "muscle_car": 70,
+  "hatchback": 65,
+  "muscle_car": 65,
   "turbocharger": 150,
-  "oxygen": 70,
+  "oxygen": 65,
   "exhaust_gas": 140,
-  "fan": 70,
-  "turbine": 65,
-  "compressor_fan": 65,
-  "air": 65,
-  "suitcase": 65,
-  "turbine_wheel": 100,
-  "compressor_wheel": 50,
-  "air_molecules": 45,
-  "smooth_tyre": 135,
-  "fuel_air_mixture": 70,
-  "exhaust_pipe": 35,
-  "sensor": 30,
-  "wing": 120,
+  "fan": 65,
+  "turbine": 60,
+  "compressor_fan": 60,
+  "air": 60,
+  "suitcase": 60,
+  "turbine_wheel": 90,
+  "compressor_wheel": 45,
+  "air_molecules": 40,
+  "smooth_tyre": 120,
+  "fuel_air_mixture": 60,
+  "exhaust_pipe": 30,
+  "sensor": 25,
+  "wing": 100,
   "plastic_doll": 1,
   "clay_block": 1,
   "sculpting_tool": 1,
@@ -11961,37 +11969,23 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "sage": 30,
-  "forest": 50,
-  "anjana": 40,
+  "sage": 15,
+  "forest": 30,
+  "anjana": 30,
   "diya": 5,
-  "ayodhya": 20,
-  "lotus": 30,
+  "ayodhya": 15,
+  "lotus": 15,
   "kumbhakarna": 1,
   "trumpet": 1,
   "crown": 1,
   "clay_model": 1,
-  "sita": 6,
+  "sita": 1,
   "lakshman": 1,
   "bow": 1,
   "sword": 1,
   "wolf": 1,
   "audience": 1,
-  "arrow_indicator": 1,
-  "anjani": 5,
-  "kesari": 5,
-  "hanuman": 15,
-  "ignition_switch": 1,
-  "starter_motor": 1,
-  "flywheel": 1,
-  "camshaft": 1,
-  "timing_chain": 1,
-  "alternator": 1,
-  "wire": 1,
-  "alarm_clock": 1,
-  "speech_bubble": 1,
-  "notification_badge": 1,
-  "circle": 1
+  "arrow_indicator": 1
  },
  "attempts": {
   "microscope": 3,
