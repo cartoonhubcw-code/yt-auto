@@ -14,6 +14,11 @@ on:
         description: "Plan only: research, fact-check and send the plan for approval without rendering or uploading"
         type: boolean
         default: false
+      photoreal:
+        description: "Photoreal mode: AI photo keyframes + cinematic depth camera (falls back to the 3D look if images cannot be made)"
+        type: choice
+        options: ["on", "off"]
+        default: "on"
       visual_style:
         description: "Animation style (auto = 3D character animation for all videos)"
         type: choice
@@ -126,11 +131,11 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt numpy
 
-      - name: Cache the Kokoro voice model
+      - name: Cache the Kokoro voice + depth model
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: kokoro-82m-v1
+          key: hf-kokoro-depthanything-v1
 
       - name: Create your content brief from the answers above
         if: ${{ github.event_name == 'workflow_dispatch' && (inputs.niche != '' || inputs.domain != '' || inputs.main_topic != '' || inputs.sub_topic != '' || inputs.notes != '') }}
@@ -230,6 +235,7 @@ jobs:
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
           PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && (inputs.plan_only && '1' || '0') || '' }}
           VISUAL_STYLE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.visual_style != 'auto' && inputs.visual_style || '' }}
+          PHOTOREAL: ${{ github.event_name == 'workflow_dispatch' && inputs.photoreal == 'off' && '0' || '1' }}
           LANGUAGE_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.language || 'English' }}
           FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.focus || '' }}
           BRIEF_NICHE: ${{ github.event_name == 'workflow_dispatch' && inputs.niche || '' }}
