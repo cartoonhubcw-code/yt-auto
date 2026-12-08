@@ -12,8 +12,10 @@ import requests
 from PIL import Image, ImageDraw, ImageFont
 
 import animations
+import av_sync
 import blender_render
 import config
+import photoreal
 import scene_engine
 import style
 
@@ -456,22 +458,46 @@ def assemble(script, audios, work: Path, fmt: dict):
     scenes = script["scenes"]
     n = len(scenes)
     use_3d_story = getattr(config, "VISUAL_STYLE", "story_3d") == "story_3d" and blender_render.available()
-    # Hard cuts (T=0) in story_3d mode keep 3D shot boundaries, audio, and captions in exact millisecond sync
-    T = 0.0 if use_3d_story else (float(fmt.get("transition", 0.3)) if config.TRANSITIONS else 0.0)
+    photo_on = (not script.get("_dry")) and photoreal.enabled()
+
+    def _transition(hard):
+        # Hard cuts (T=0) keep shot boundaries, audio and captions in exact sync (3D story + photoreal modes)
+        return 0.0 if hard else (float(fmt.get("transition", 0.3)) if config.TRANSITIONS else 0.0)
+
+    T = _transition(use_3d_story or photo_on)
     used_ids, segs, credits, Ls, acts = set(), [], [], [], []
     scene_words, cuts_abs, cursor = [], [], 0.0
 
-    # Pre-populate word timings & durations so all story_3d scenes can batch-render in ONE Blender process
+    # Pre-populate word timings & durations so every scene can be pre-rendered in one go
     adurs = [duration(a) for a in audios]
-    durs_total = []
-    for i, (scene, audio, adur) in enumerate(zip(scenes, audios, adurs)):
-        L = adur + fmt["pad"]
-        extra = T if i < n - 1 else 0.0
-        durs_total.append(L + extra)
-        scene["_words"] = _scene_words(audio, scene["narration"], adur)
+
+    def _durations(T_):
+        out = []
+        for i_, (scene_, audio_, adur_) in enumerate(zip(scenes, audios, adurs)):
+            out.append(adur_ + fmt["pad"] + (T_ if i_ < n - 1 else 0.0))
+            scene_["_words"] = _scene_words(audio_, scene_["narration"], adur_)
+        return out
+
+    durs_total = _durations(T)
 
     pre_3d = {}
-    if use_3d_story:
+    if photo_on:
+        # Photoreal first: AI keyframe per narration beat + depth-based cinematic camera. Returns {} when it cannot
+        # cover (almost) the whole video, so one video never mixes two looks.
+        try:
+            pre_3d = photoreal.render_all(script, durs_total, work, fmt, FPS)
+        except Exception as e:  # noqa: BLE001
+            if photoreal._strict():
+                raise            # strict: never upload a cartoon-look video when realism was requested
+            print(f"[photoreal] skipped ({str(e)[:200]})")
+            pre_3d = {}
+        if not pre_3d:
+            if photoreal._strict():
+                raise RuntimeError("photoreal (strict): no photoreal scenes were produced")
+            photo_on = False
+            T = _transition(use_3d_story)
+            durs_total = _durations(T)
+    if use_3d_story and not pre_3d:
         try:
             pre_3d = blender_render.render_all_story_scenes(script, durs_total, work, fmt, FPS)
         except Exception as e:  # noqa: BLE001
@@ -500,7 +526,25 @@ def assemble(script, audios, work: Path, fmt: dict):
     mus = sfx = amb = None
     seed = zlib.crc32(script["title"].encode("utf-8"))
     dom_style = str((script.get("domain_set") or {}).get("visual_style") or "")
-    if music and config.MUSIC:
+    # ---- one shared timeline for picture and sound: scene starts are downbeats, cuts sit on beats (see av_sync.py)
+    av = script.get("_av") if photo_on else None
+    if getattr(config, "AV_SYNC", True) and av is None:
+        _mood = script.get("music_style") or (script.get("_story") or {}).get("music_style") or "mystery_suspense"
+        _mood = {"playful_comedy": "warm_uplifting"}.get(_mood, _mood)
+        _mood = _mood if _mood in av_sync.MOODS else "mystery_suspense"
+        _bpm = av_sync.pick_bpm(_mood, seed)
+        av = {"mood": _mood, "bpm": _bpm, "grid": av_sync.build_grid(Ls, _bpm), "rows": {}}
+    if music and config.MUSIC and av and getattr(config, "AV_SYNC", True):
+        try:
+            en = av_sync.derive_energies(
+                n, [(av["rows"].get(i) or {}).get("energy") for i in range(n)],
+                [(s_.get("story_3d") or {}).get("music_cue") for s_ in scenes])
+            mus = av_sync.compose(av["grid"], work / "music.wav", av["mood"], en, seed, cut_times=[t_ for t_, _k in cuts_abs])
+            print(f"[av] music {av['mood']} {av['bpm']} bpm, energy per scene {en}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[av] beat-locked music failed ({str(e)[:200]}), using the older generator")
+            mus = None
+    if music and config.MUSIC and mus is None:
         try:
             m_style = script.get("music_style") or (script.get("_story") or {}).get("music_style") or "mystery_suspense"
             scene_cues = []
@@ -522,7 +566,22 @@ def assemble(script, audios, work: Path, fmt: dict):
             )
         except Exception as e:  # noqa: BLE001
             print(f"[music] skipped: {e}")
-    if music and config.SFX:
+    photo_av = bool(av) and photo_on and bool(pre_3d)
+    if music and config.SFX and photo_av:
+        try:
+            ev_p = av_sync.sfx_events(scenes, av["grid"], [t_ for t_, _k in cuts_abs], av["rows"])
+            sfx = av_sync.make_sfx_track(total, ev_p, work / "sfx.wav")
+            spans = []
+            for i_, g_ in enumerate(av["grid"]):
+                kind_ = str((av["rows"].get(i_) or {}).get("ambience") or "").lower()
+                if kind_ not in av_sync.AMBIENCE:
+                    kind_ = av_sync.default_ambience(av["mood"], (scenes[i_].get("story_3d") or {}).get("env", ""))
+                spans.append((g_["start"], g_["start"] + g_["len"], kind_))
+            amb = av_sync.make_ambience_track(total + 1.0, spans, work / "ambience.wav")
+            print(f"[av] {len(ev_p)} sound effects placed on cuts/words; ambience {[x[2] for x in spans]}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[av] sfx skipped: {e}")
+    elif music and config.SFX:
         try:
             ev, acc = [], acts[0]
             for i in range(1, n):

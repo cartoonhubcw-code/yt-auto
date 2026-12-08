@@ -162,6 +162,7 @@ def build(kind, script, dry):
     fmt = config.LONG_FORMAT if kind == "long" else config.SHORT_FORMAT
     work = WORK / kind
     work.mkdir(parents=True)
+    script["_dry"] = bool(dry)
     if TEST_MODE and not dry and TEST_SCENES > 0 and kind == "long":
         script["scenes"] = script["scenes"][:TEST_SCENES]
     if not dry and (getattr(config, "STORY_VISUALS", True) or getattr(config, "VISUAL_STYLE", "") == "story_3d"):

@@ -32,6 +32,12 @@ VISUAL_STYLE = "story_3d"                 # "story_3d" = full 3D character story
 ANIMATED_VISUALS = True                    # free code-drawn animations (fallback if Blender unavailable)
 # Real 3D scenes (Blender, free). Used for ALL scenes in story_3d mode; falls back to 2D if Blender fails.
 BLENDER_3D = True
+# ---- Photoreal mode: AI keyframe per narration beat + depth-based cinematic camera (see photoreal.py) ----
+# Falls back to the Blender/2D look automatically when keyframes cannot be made. Switch off with env PHOTOREAL=0.
+PHOTOREAL = True
+PHOTOREAL_MAX_IMAGES = 14                 # keyframes per video (free image quotas are limited)
+PHOTOREAL_STRICT = True                   # never fall back to the cartoon 2D/3D look; stop instead of uploading a worse video
+PHOTOREAL_MIN_COVERAGE = 0.7              # below this share of scenes the whole video uses the Blender/2D look
 BLENDER_BIN = "blender"
 BLENDER_ENGINE = "WORKBENCH"              # WORKBENCH = fast CPU 3D with studio lighting + textures; CYCLES = fallback
 BLENDER_SAMPLES = 6                       # only used if falling back to CYCLES
@@ -49,6 +55,7 @@ STYLE_SHOT_LEN = None                     # force seconds per shot (e.g. 2.5); N
 # ---- Professional edit (all free) ----
 MUSIC = True                              # background music generated in code (royalty-free), ducks under the voice
 MUSIC_VOLUME = 0.55                       # 0.3 = quieter, 0.8 = louder
+AV_SYNC = True                            # beat-locked music + peak-aligned, content-matched SFX/ambience (av_sync.py)
 SFX = True                                # whoosh on transitions, impact on cutaways
 SFX_VOLUME = 0.6
 TRANSITIONS = True                        # animated transitions between scenes
