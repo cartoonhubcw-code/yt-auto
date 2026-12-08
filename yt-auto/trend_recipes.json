@@ -936,60 +936,6 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 2.0,
-    "pattern": "curiosity gap involving a high-value virtual event item",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "wedding setting reveal",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "present delivery context",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "reaction to the gift",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Bright Roblox avatar styling with clear situational context and expressive character movements.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "energetic, narrative-driven delivery tailored to younger audiences",
-   "audio_bed": "upbeat game soundtrack with situational sound effects",
-   "avoid": [
-    "slow 5-second intro",
-    "cluttered text",
-    "irrelevant tangents"
-   ],
-   "why_it_works": "Leverages popular gaming tropes and a high-interest emotional premise (a wedding) within a massive platform (Roblox), driving strong initial click-through and sustained retention.",
-   "id": "SwNu7JJOlNs",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 12268278,
-   "title": "a roblox wedding present 💍",
-   "learned": "2026-12-07"
-  },
-  {
-   "quality": "winning",
-   "hook": {
     "seconds": 2.5,
     "pattern": "Curiosity gap mystery premise",
     "text_style": "bold dynamic text overlay"
@@ -1225,6 +1171,284 @@
    "views": 1154,
    "title": "Raat Ke 2 Baje Jungle Mein Radio Ki Aawaz! 😱 | Block Master Mystery Short #shorts",
    "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "curiosity gap involving a high-value virtual event item",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "wedding setting reveal",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "present delivery context",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "reaction to the gift",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Bright Roblox avatar styling with clear situational context and expressive character movements.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "energetic, narrative-driven delivery tailored to younger audiences",
+   "audio_bed": "upbeat game soundtrack with situational sound effects",
+   "avoid": [
+    "slow 5-second intro",
+    "cluttered text",
+    "irrelevant tangents"
+   ],
+   "why_it_works": "Leverages popular gaming tropes and a high-interest emotional premise (a wedding) within a massive platform (Roblox), driving strong initial click-through and sustained retention.",
+   "id": "SwNu7JJOlNs",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_game",
+   "niche": "gaming",
+   "views": 12268278,
+   "title": "a roblox wedding present 💍",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity gap regarding evolving game threats in Roblox Backrooms",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "surprising mimic behavior in roblox",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "navigating the backrooms environment",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "encountering the evolved mimic",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "High-contrast Roblox Backrooms gameplay with bold emoji-infused overlay and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "energetic, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient horror bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Leverages trending Roblox Backrooms keywords and creates high curiosity via short-form pacing, driving massive view velocity and high engagement.",
+   "id": "MsIJCQIBLUw",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "Story",
+   "views": 11051905,
+   "title": "Mimics are.. EVOLVING! 😳 #roblox #backroomsroblox #backrooms #robloxbackrooms",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "high-energy emoji hook with trending game tag",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "context visual",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "key reveal",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Bright Roblox environment, saturated colors, clear focal avatar, kinetic text overlay.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "High view count and steady view rate indicate audience interest in fast-paced Roblox gameplay; concise hook and kinetic visuals retain attention.",
+   "id": "1CLOW5bFCjA",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "Story",
+   "views": 1065114,
+   "title": "copy ava orang sampe esmosi😝 #roblox #brookhaven",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "curiosity gap using viral trending topic and contrasting platform",
+    "text_style": "emoji-led emotional statement"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "shocked reaction and game comparison",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "side-by-side gameplay footage",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "surprising replica details",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "High-contrast game footage with clear focal subjects and kinetic overlay text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Leverages massive search interest in GTA 6 combined with the novelty of a Roblox recreation, driving high initial CTR and sustained watch time.",
+   "id": "VRdSXqAT95E",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "Story",
+   "views": 359691,
+   "title": "😭 someone remade GTA 6 in Roblox",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "evil clone rescue dilemma",
+    "text_style": "dramatic emoji-heavy hook"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "evil clone confrontation",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "brother reveals the fake",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "saving the real sibling",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
+   },
+   "visual_language": "Bright Roblox aesthetic with exaggerated character expressions and dramatic text overlays.",
+   "animation_moves": [
+    "quick zoom",
+    "character switch",
+    "flash transition"
+   ],
+   "captions": "large colorful bottom-center captions",
+   "voice": "high-energy dramatic narration",
+   "audio_bed": "suspenseful background track with sound effects",
+   "avoid": [
+    "misleading clickbait titles",
+    "slow pacing",
+    "muddy audio"
+   ],
+   "why_it_works": "Leverages popular Roblox tropes, high-stakes sibling drama, and emotional hooks that resonate with younger audiences.",
+   "id": "GphOsjYhfc4",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "Story",
+   "views": 4016713,
+   "title": "my brother saved me from his evil clone😱😌#robloxshorts #roblox",
+   "learned": "2026-12-08"
   }
  ]
 }
