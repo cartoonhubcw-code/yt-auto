@@ -4,264 +4,6 @@
    "quality": "weak_cringe",
    "hook": {
     "seconds": 2.0,
-    "pattern": "title‑driven teaser promising a love story in a game",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline with game logo",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "character intro and gameplay snippet",
-     "motion": "smooth pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "dramatic reveal of the “love” moment",
-     "motion": "highlight with burst effect"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high‑contrast background, clear focal subject, kinetic on‑screen text",
-   "animation_moves": [
-    "slow push‑in",
-    "word‑synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom‑center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5‑second intro"
-   ],
-   "why_it_works": "Metadata shows high view count and modest engagement; the pattern leverages popular game‑related love‑story tropes and rapid pacing that suits shorts, driving clicks despite low content depth.",
-   "id": "3afgluW9W-c",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 19147950,
-   "title": "Jason & Lucia Love Story GTA 6 | Girl Rider #shorts #gaming #youtubeshorts #games",
-   "learned": "2026-12-04"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "In media res life-or-death pursuit with visible stakes and panic",
-    "text_style": "None; purely dynamic motion and urgent character expressions"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2.5,
-     "shown": "A wounded character frantically runs away from an approaching pursuer",
-     "motion": "Fast forward tracking shot with head turns"
-    },
-    {
-     "beat": "setup",
-     "seconds": 4.5,
-     "shown": "The pursued trips and falls down a level, cornered on the ground",
-     "motion": "Tumble animation followed by an over-the-shoulder intimidating approach"
-    },
-    {
-     "beat": "twist",
-     "seconds": 4.0,
-     "shown": "A framed photo catches the character's eye, triggering a memory transition",
-     "motion": "Camera zooms past the subject into a picture frame with a blur wipe"
-    },
-    {
-     "beat": "build",
-     "seconds": 9.0,
-     "shown": "Nostalgic flashback of both characters playing happily as kids",
-     "motion": "Sunny exterior shot with mock combat, falling, and shared laughter"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 7.0,
-     "shown": "Return to present; the aggressor softens, lowers weapon, and extends a helping hand",
-     "motion": "Slow emotional push-in on facial transition from anger to remorse, ending on a gesture of reconciliation"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.7,
-    "cuts_per_minute": 22.2
-   },
-   "visual_language": "Blocky 3D animated sandbox aesthetic contrasting harsh indoor shadows with warm, saturated outdoor lighting for nostalgic contrast. Close-ups emphasize exaggerated facial rigs that pivot smoothly from terror to joyful nostalgia to heartfelt remorse.",
-   "animation_moves": [
-    "dynamic running tracking shot",
-    "ragdoll/trip physics impact",
-    "screen-to-picture frame seamless zoom dissolve",
-    "expressive procedural face morphing",
-    "slow reach-out gesture",
-    "pulsing 2D UI graphic overlay for emotional cue"
-   ],
-   "captions": "None; narrative relies entirely on visual storytelling and character pantomime",
-   "voice": "No spoken dialogue; character vocalizations (groans, gasps, giggles) are synced to musical beats",
-   "audio_bed": "Melodic emotional pop ballad synced to beat drops and shifts in narrative tone from tense to uplifting",
-   "avoid": [
-    "excessive onscreen text that spoils the emotional reveal",
-    "prolonging combat animations without clear narrative stakes"
-   ],
-   "why_it_works": "The instant high-energy chase immediately hooks viewer curiosity before flipping into an emotionally resonant backstory via a smooth photo transition. By contrasting childhood innocence against present-day rivalry, the narrative earns a satisfying and heartwarming resolution within thirty seconds.",
-   "id": "6uUdGhDKH1U",
-   "source": "youtube",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 24388059,
-   "title": "He's not the same bacon 😢💔 (3D Remake) | Roblox Story",
-   "learned": "2026-12-05"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 4,
-    "pattern": "Relatable situational POV caption introducing an embarrassing emotional contradiction with comedic character acting",
-    "text_style": "Top-centered serif text typed out dynamically with color highlight on the keyword"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 4,
-     "shown": "Two miniature figures having a frantic animated argument against a blank background before one breaks into tears",
-     "motion": "Fast exaggerated comedic head shaking and arm flailing"
-    },
-    {
-     "beat": "build",
-     "seconds": 4,
-     "shown": "Zoomed close-up of protagonist flanked by two rising video-game style liquid status meters representing conflicting emotions",
-     "motion": "Liquid levels rise smoothly while character trembles and rapid-wipes streaming tears"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 5,
-     "shown": "X-ray or internal anatomical visualization showing an angry heart and an overflowing brain struggling in vain",
-     "motion": "Pulsing anger symbol on the heart synced with liquid sloshing in the brain outline"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 4.3,
-    "cuts_per_minute": 14
-   },
-   "visual_language": "Simplified blocky 2D character designs with stark white background, emphasizing high-contrast neon accents for emotional meters. Framing shifts sharply from distant full-body interaction to intimate emotional distress close-ups.",
-   "animation_moves": [
-    "Stepped frame shake to simulate trembling rage",
-    "Liquid-fill meter bars rising continuously",
-    "Repeated rapid arm swipe wiping away tears",
-    "Pulsing heartbeat animation with anger veins",
-    "Sudden character redesign/X-ray shift for punchline impact"
-   ],
-   "captions": "Bottom-centered subtitles in sans-serif with subtle drop shadow, mimicking spoken dialogue and inner monologue",
-   "voice": "Hysterical cycling between aggressive yelling and pathetic sobbing without distinct words",
-   "audio_bed": "Rhythmic high-energy hysterical laugh-cry audio meme synced tightly to facial expressions",
-   "avoid": [
-    "Overly complex background clutter that distracts from facial comedy",
-    "Prolonging the setup before revealing the core visual gag"
-   ],
-   "why_it_works": "It taps into an intensely relatable physical sensation (crying when furiously angry) and externalizes it with intuitive game-like UI meters. The comedic audio meme matches the character's jerky, hyperactive animations perfectly to maximize comedic timing.",
-   "id": "sFpUA-NpbZ0",
-   "source": "youtube",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 14155554,
-   "title": "\"I hate it\" | original idea | #roblox #pov #sad #emotional #animation",
-   "learned": "2026-12-05"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "bold declarative claim about absurd topic followed by quick environment cut",
-    "text_style": "conversational exaggeration paired with disbelief"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2.5,
-     "shown": "avatar addressing camera directly while jumping between game settings",
-     "motion": "rapid cuts between distinct room angles"
-    },
-    {
-     "beat": "build",
-     "seconds": 7.0,
-     "shown": "first absurd item introduced with visual transformation gag and punchline character",
-     "motion": "character gesture to sudden cutaway reaction"
-    },
-    {
-     "beat": "setup",
-     "seconds": 3.0,
-     "shown": "host breaking fourth wall with short personal comedic quip",
-     "motion": "snap zoom into dramatic close-up"
-    },
-    {
-     "beat": "build",
-     "seconds": 10.5,
-     "shown": "second item introduced with host struggling to read prop before showing punchline entity",
-     "motion": "inspection of held item followed by reaction jump cut"
-    },
-    {
-     "beat": "build",
-     "seconds": 14.5,
-     "shown": "third item introduced with prop, cutting to satirical confrontation with a themed NPC",
-     "motion": "host walks up to and pushes into NPC face"
-    },
-    {
-     "beat": "build",
-     "seconds": 9.0,
-     "shown": "fourth item introduced leading to an exaggerated community stereotype cutaway",
-     "motion": "character waddle cycle followed by rapid zoom-in on punchline character"
-    },
-    {
-     "beat": "loop",
-     "seconds": 2.3,
-     "shown": "host looks into camera asking rhetorical question returning to opening pose",
-     "motion": "mid-shot hold with slight camera shake"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Stylized 3D blocky machinima rendered in bright, saturated daytime colors across suburban and indoor settings. Framing alternates between direct-to-camera presenter medium shots and rapid punchline cutaway gags.",
-   "animation_moves": [
-    "rhythmic torso sway during monologue",
-    "snap punch-in zoom on punchline delivery",
-    "sudden prop pop-in to anchor topic",
-    "exaggerated comedic ragdoll/tremble",
-    "rapid camera perspective shifts between lines",
-    "gestural hand flails to emphasize speech cadence"
-   ],
-   "captions": "Lower third, modern bold sans-serif font, synchronised word-by-word with color/scale pops on punchline keywords.",
-   "voice": "Breezy conversational delivery with energetic youth-slang inflections, punctuated by deep comedic cutaway voices.",
-   "audio_bed": "Playful, steady background tune beneath clear voiceover, sprinkled with cartoon sound effects and sudden comedic audio stingers.",
-   "avoid": [
-    "static single-location talking head setups",
-    "long explanations without visual punchlines every two seconds",
-    "reading text off screen without expressive vocal acting"
-   ],
-   "why_it_works": "The rapid listicle format paired with short, punchy visual sketches keeps viewer retention extremely high. Using widely understood internet tropes and relatable roasts makes niche facts universally entertaining.",
-   "id": "Umg4t_TiLOs",
-   "source": "youtube",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 12386534,
-   "title": "Some Phobias Are Genuinely INSANE #roblox #robloxstory #robloxanimation",
-   "learned": "2026-12-05"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "Sensational horror shocker hook",
     "text_style": "ALL-CAPS title with screaming emoji"
    },
@@ -698,239 +440,54 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "Asymmetrical conflict / curiosity-driven premise",
-    "text_style": "bold punchy keywords"
+    "pattern": "curiosity gap involving a high-value virtual event item",
+    "text_style": "concise"
    },
    "structure": [
     {
      "beat": "hook",
      "seconds": 2,
-     "shown": "Massive robot army vs single paint can",
-     "motion": "snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 7,
-     "shown": "Dex and Max standing on a narrow rotten bridge",
-     "motion": "pan left to right"
-    },
-    {
-     "beat": "action",
-     "seconds": 13,
-     "shown": "Dex painting a single thick black line across the bridge",
-     "motion": "tracking push-in"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 20,
-     "shown": "Robot optical sensors glitching out on the line",
-     "motion": "quick cuts with dramatic zoom"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Cinematic sci-fi storytelling visual style with stark contrast between monochrome metallic army and vivid painted line.",
-   "animation_moves": [
-    "snap zoom on action",
-    "word-synced pop-in text",
-    "rapid perspective cuts",
-    "slow tracking shot"
-   ],
-   "captions": "large center-screen dynamic kinetic text with high-contrast highlight colors",
-   "voice": "urgent narrative delivery, high-energy storytelling tone",
-   "audio_bed": "driving synth-orchestra blend with dynamic tension rises and impact sound effects",
-   "avoid": [
-    "slow exposition",
-    "delayed core visual hook",
-    "cluttered screen layouts"
-   ],
-   "why_it_works": "Presents an irresistible 'David vs. Goliath' absurd engineering riddle in under two seconds. The high contrast visual hook combined with narrative tension drives exceptional retention and curiosity.",
-   "id": "CSzIwlwF6yI",
-   "source": "youtube_meta",
-   "focus": "gaming_the_last_human_in_the_cit",
-   "niche": "gaming",
-   "views": 28222,
-   "title": "He Stopped 10,000 Robots With One Can of Paint",
-   "learned": "2026-12-07"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "High-concept existential premise and dramatic emotional hook",
-    "text_style": "Dramatic centered text with glowing highlight"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Desolate urban skyline with lone avatar standing in silence",
-     "motion": "Slow push-in with camera shake"
+     "shown": "wedding setting reveal",
+     "motion": "quick zoom"
     },
     {
      "beat": "setup",
      "seconds": 8,
-     "shown": "Character walking through abandoned streets, establishing solitude",
-     "motion": "Tracking shot with foggy cinematic shaders"
-    },
-    {
-     "beat": "inciting_inc",
-     "seconds": 6,
-     "shown": "Visual cue of ringing phone in an empty phone booth",
-     "motion": "Quick camera whip to phone object"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 5,
-     "shown": "Character picking up receiver, cut to black on mysterious whisper",
-     "motion": "Sudden zoom on face then flash to black"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.2,
-    "cuts_per_minute": 27
-   },
-   "visual_language": "Moody Roblox cinematic edit featuring dark urban lighting, atmospheric fog, high-contrast focal points, and kinetic mystery captions.",
-   "animation_moves": [
-    "slow push-in",
-    "glitch transition effect",
-    "quick zoom-in cut",
-    "kinetic word highlight"
-   ],
-   "captions": "large high-contrast centered text with dynamic word-by-word highlight",
-   "voice": "dramatic narrative voiceover with deep atmospheric reverb",
-   "audio_bed": "eerie synth ambient soundscape punctuated by high-tension SFX",
-   "avoid": [
-    "cluttered visual clutter",
-    "overly bright comedic shaders",
-    "slow intro exposition",
-    "unfocused narrative pacing"
-   ],
-   "why_it_works": "Combines a universally intriguing sci-fi hook ('last person on Earth') with high-retention cinematic Roblox edit style and crisp sound design, driving strong view-through rates.",
-   "id": "Z53SnbGN4QY",
-   "source": "youtube_meta",
-   "focus": "gaming_the_last_human_in_the_cit",
-   "niche": "gaming",
-   "views": 4681,
-   "title": "I thought I was the only one left 🥀 #roblox #robloxedit #mystery",
-   "learned": "2026-12-07"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "existential scenario prompt",
-    "text_style": "bold dynamic headline with visual trigger"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "dramatic visual of an empty futuristic city with 'LAST HUMAN ON EARTH' text",
-     "motion": "rapid crash zoom-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "empty world concept with autonomous robots maintaining society",
-     "motion": "cinematic slow push-in"
+     "shown": "present delivery context",
+     "motion": "pan"
     },
     {
      "beat": "payoff",
      "seconds": 12,
-     "shown": "psychological dilemma of freedom vs. loneliness with comment engagement prompt",
-     "motion": "dramatic scale reveal"
+     "shown": "reaction to the gift",
+     "motion": "highlight"
     }
    ],
    "pacing": {
-    "avg_shot_seconds": 2.2,
-    "cuts_per_minute": 27
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
    },
-   "visual_language": "High-concept sci-fi aesthetic with desolate visual imagery and bold, high-contrast text overlays.",
+   "visual_language": "Bright Roblox avatar styling with clear situational context and expressive character movements.",
    "animation_moves": [
-    "crash zoom-in",
     "slow push-in",
-    "kinetic text bounce",
-    "flash transition"
+    "word-synced highlight",
+    "scale reveal"
    ],
-   "captions": "high-impact center kinetic captions with yellow keyword highlighting",
-   "voice": "intriguing, dramatic storytelling voice with suspenseful pauses",
-   "audio_bed": "cinematic ambient synth bed with deep bass impacts and risers",
+   "captions": "large bottom-center highlighted captions",
+   "voice": "energetic, narrative-driven delivery tailored to younger audiences",
+   "audio_bed": "upbeat game soundtrack with situational sound effects",
    "avoid": [
-    "flat static visuals",
-    "monotone delivery",
-    "delayed setup past 3 seconds"
+    "slow 5-second intro",
+    "cluttered text",
+    "irrelevant tangents"
    ],
-   "why_it_works": "Leverages a universal high-curiosity thought experiment that immediately engages imagination and directly prompts comments via a relatable emotional dilemma.",
-   "id": "SHuXel6mA2g",
+   "why_it_works": "Leverages popular gaming tropes and a high-interest emotional premise (a wedding) within a massive platform (Roblox), driving strong initial click-through and sustained retention.",
+   "id": "SwNu7JJOlNs",
    "source": "youtube_meta",
-   "focus": "gaming_the_last_human_in_the_cit",
+   "focus": "gaming_roblox_game",
    "niche": "gaming",
-   "views": 1353,
-   "title": "What If You Were the LAST HUMAN on Earth?! 😨",
-   "learned": "2026-12-07"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Hypothetical apocalypse scenario with exaggerated shock emojis",
-    "text_style": "bold high-contrast clickbait title text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Character waking up alone in empty city",
-     "motion": "rapid shock zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 7,
-     "shown": "Driving through empty city enjoying total freedom",
-     "motion": "fast tracking shot"
-    },
-    {
-     "beat": "conflict",
-     "seconds": 12,
-     "shown": "Blackouts and internet cutting out abruptly",
-     "motion": "glitch effect and flash"
-    },
-    {
-     "beat": "cliffhanger",
-     "seconds": 18,
-     "shown": "Food rotting and dark shadow teaser for Part 2",
-     "motion": "slow fade to black"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Generic 2D animated style with saturated colors, dramatic lighting, and floating emoji graphics.",
-   "animation_moves": [
-    "dramatic camera shake",
-    "pop-in text graphics",
-    "rapid zoom-in on stressed face"
-   ],
-   "captions": "bright yellow centered captions with word-by-word highlights",
-   "voice": "over-dramatized robotic synthetic Hindi narration",
-   "audio_bed": "cliché tense cinematic background track with loud cartoon sound effects",
-   "avoid": [
-    "unnecessary multi-part cliffhangers",
-    "monotone text-to-speech voiceovers",
-    "overused apocalypse hypothetical tropes",
-    "excessive clickbait emojis"
-   ],
-   "why_it_works": "The content suffers from zero engagement due to generic text-to-speech narration, recycled 'what if' animation formulas, and frustrating multi-part cliffhanger baiting.",
-   "id": "cmOwHuNb0iA",
-   "source": "youtube_meta",
-   "focus": "gaming_the_last_human_in_the_cit",
-   "niche": "gaming",
-   "views": 1424,
-   "title": "What If You Were the LAST Human on Earth? 😱 (Part 1) #shorts  #hindianimation #whatif #2danimation",
+   "views": 12268278,
+   "title": "a roblox wedding present 💍",
    "learned": "2026-12-07"
   },
   {
@@ -1176,55 +733,488 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "curiosity gap involving a high-value virtual event item",
-    "text_style": "concise"
+    "pattern": "Asymmetrical conflict / curiosity-driven premise",
+    "text_style": "bold punchy keywords"
    },
    "structure": [
     {
      "beat": "hook",
      "seconds": 2,
-     "shown": "wedding setting reveal",
-     "motion": "quick zoom"
+     "shown": "Massive robot army vs single paint can",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Dex and Max standing on a narrow rotten bridge",
+     "motion": "pan left to right"
+    },
+    {
+     "beat": "action",
+     "seconds": 13,
+     "shown": "Dex painting a single thick black line across the bridge",
+     "motion": "tracking push-in"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 20,
+     "shown": "Robot optical sensors glitching out on the line",
+     "motion": "quick cuts with dramatic zoom"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Cinematic sci-fi storytelling visual style with stark contrast between monochrome metallic army and vivid painted line.",
+   "animation_moves": [
+    "snap zoom on action",
+    "word-synced pop-in text",
+    "rapid perspective cuts",
+    "slow tracking shot"
+   ],
+   "captions": "large center-screen dynamic kinetic text with high-contrast highlight colors",
+   "voice": "urgent narrative delivery, high-energy storytelling tone",
+   "audio_bed": "driving synth-orchestra blend with dynamic tension rises and impact sound effects",
+   "avoid": [
+    "slow exposition",
+    "delayed core visual hook",
+    "cluttered screen layouts"
+   ],
+   "why_it_works": "Presents an irresistible 'David vs. Goliath' absurd engineering riddle in under two seconds. The high contrast visual hook combined with narrative tension drives exceptional retention and curiosity.",
+   "id": "CSzIwlwF6yI",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 28222,
+   "title": "He Stopped 10,000 Robots With One Can of Paint",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-concept existential premise and dramatic emotional hook",
+    "text_style": "Dramatic centered text with glowing highlight"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Desolate urban skyline with lone avatar standing in silence",
+     "motion": "Slow push-in with camera shake"
     },
     {
      "beat": "setup",
      "seconds": 8,
-     "shown": "present delivery context",
-     "motion": "pan"
+     "shown": "Character walking through abandoned streets, establishing solitude",
+     "motion": "Tracking shot with foggy cinematic shaders"
+    },
+    {
+     "beat": "inciting_inc",
+     "seconds": 6,
+     "shown": "Visual cue of ringing phone in an empty phone booth",
+     "motion": "Quick camera whip to phone object"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 5,
+     "shown": "Character picking up receiver, cut to black on mysterious whisper",
+     "motion": "Sudden zoom on face then flash to black"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "Moody Roblox cinematic edit featuring dark urban lighting, atmospheric fog, high-contrast focal points, and kinetic mystery captions.",
+   "animation_moves": [
+    "slow push-in",
+    "glitch transition effect",
+    "quick zoom-in cut",
+    "kinetic word highlight"
+   ],
+   "captions": "large high-contrast centered text with dynamic word-by-word highlight",
+   "voice": "dramatic narrative voiceover with deep atmospheric reverb",
+   "audio_bed": "eerie synth ambient soundscape punctuated by high-tension SFX",
+   "avoid": [
+    "cluttered visual clutter",
+    "overly bright comedic shaders",
+    "slow intro exposition",
+    "unfocused narrative pacing"
+   ],
+   "why_it_works": "Combines a universally intriguing sci-fi hook ('last person on Earth') with high-retention cinematic Roblox edit style and crisp sound design, driving strong view-through rates.",
+   "id": "Z53SnbGN4QY",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 4681,
+   "title": "I thought I was the only one left 🥀 #roblox #robloxedit #mystery",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "existential scenario prompt",
+    "text_style": "bold dynamic headline with visual trigger"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "dramatic visual of an empty futuristic city with 'LAST HUMAN ON EARTH' text",
+     "motion": "rapid crash zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "empty world concept with autonomous robots maintaining society",
+     "motion": "cinematic slow push-in"
     },
     {
      "beat": "payoff",
      "seconds": 12,
-     "shown": "reaction to the gift",
-     "motion": "highlight"
+     "shown": "psychological dilemma of freedom vs. loneliness with comment engagement prompt",
+     "motion": "dramatic scale reveal"
     }
    ],
    "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
    },
-   "visual_language": "Bright Roblox avatar styling with clear situational context and expressive character movements.",
+   "visual_language": "High-concept sci-fi aesthetic with desolate visual imagery and bold, high-contrast text overlays.",
    "animation_moves": [
+    "crash zoom-in",
     "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
+    "kinetic text bounce",
+    "flash transition"
    ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "energetic, narrative-driven delivery tailored to younger audiences",
-   "audio_bed": "upbeat game soundtrack with situational sound effects",
+   "captions": "high-impact center kinetic captions with yellow keyword highlighting",
+   "voice": "intriguing, dramatic storytelling voice with suspenseful pauses",
+   "audio_bed": "cinematic ambient synth bed with deep bass impacts and risers",
    "avoid": [
-    "slow 5-second intro",
-    "cluttered text",
-    "irrelevant tangents"
+    "flat static visuals",
+    "monotone delivery",
+    "delayed setup past 3 seconds"
    ],
-   "why_it_works": "Leverages popular gaming tropes and a high-interest emotional premise (a wedding) within a massive platform (Roblox), driving strong initial click-through and sustained retention.",
-   "id": "SwNu7JJOlNs",
+   "why_it_works": "Leverages a universal high-curiosity thought experiment that immediately engages imagination and directly prompts comments via a relatable emotional dilemma.",
+   "id": "SHuXel6mA2g",
    "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
+   "focus": "gaming_the_last_human_in_the_cit",
    "niche": "gaming",
-   "views": 12268278,
-   "title": "a roblox wedding present 💍",
+   "views": 1353,
+   "title": "What If You Were the LAST HUMAN on Earth?! 😨",
    "learned": "2026-12-07"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Hypothetical apocalypse scenario with exaggerated shock emojis",
+    "text_style": "bold high-contrast clickbait title text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Character waking up alone in empty city",
+     "motion": "rapid shock zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Driving through empty city enjoying total freedom",
+     "motion": "fast tracking shot"
+    },
+    {
+     "beat": "conflict",
+     "seconds": 12,
+     "shown": "Blackouts and internet cutting out abruptly",
+     "motion": "glitch effect and flash"
+    },
+    {
+     "beat": "cliffhanger",
+     "seconds": 18,
+     "shown": "Food rotting and dark shadow teaser for Part 2",
+     "motion": "slow fade to black"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Generic 2D animated style with saturated colors, dramatic lighting, and floating emoji graphics.",
+   "animation_moves": [
+    "dramatic camera shake",
+    "pop-in text graphics",
+    "rapid zoom-in on stressed face"
+   ],
+   "captions": "bright yellow centered captions with word-by-word highlights",
+   "voice": "over-dramatized robotic synthetic Hindi narration",
+   "audio_bed": "cliché tense cinematic background track with loud cartoon sound effects",
+   "avoid": [
+    "unnecessary multi-part cliffhangers",
+    "monotone text-to-speech voiceovers",
+    "overused apocalypse hypothetical tropes",
+    "excessive clickbait emojis"
+   ],
+   "why_it_works": "The content suffers from zero engagement due to generic text-to-speech narration, recycled 'what if' animation formulas, and frustrating multi-part cliffhanger baiting.",
+   "id": "cmOwHuNb0iA",
+   "source": "youtube_meta",
+   "focus": "gaming_the_last_human_in_the_cit",
+   "niche": "gaming",
+   "views": 1424,
+   "title": "What If You Were the LAST Human on Earth? 😱 (Part 1) #shorts  #hindianimation #whatif #2danimation",
+   "learned": "2026-12-07"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Emotional character transformation teaser",
+    "text_style": "bold vibrant headline with sad emojis"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Dramatic split screen or quick visual transformation of classic Bacon hair avatar",
+     "motion": "rapid dynamic camera push-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Flashback to innocent friendship between Noob and classic Bacon",
+     "motion": "smooth tracking shot"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "Tragic reveal of Bacon changing into a rich/toxic player",
+     "motion": "slow dramatic rotation and lighting shift"
+    },
+    {
+     "beat": "resolution",
+     "seconds": 22,
+     "shown": "Noob standing alone with nostalgic memory floating away",
+     "motion": "slow pull-out fade"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "Cinematic 3D Roblox render with stylized emotional lighting, high-contrast character models, and vibrant nostalgic color grading.",
+   "animation_moves": [
+    "dramatic camera push-in",
+    "character pose snap",
+    "depth-of-field focal blur",
+    "kinetic bounce entrance"
+   ],
+   "captions": "large center-screen kinetic captions with yellow and red word highlights",
+   "voice": "dramatic narrative voice tone complemented by expressive character sound effects",
+   "audio_bed": "melancholic audio track blended with classic Roblox sound effects",
+   "avoid": [
+    "slow build-up intros",
+    "cluttered visual environments",
+    "unclear character motivation"
+   ],
+   "why_it_works": "Taps directly into widespread Roblox player nostalgia surrounding iconic default avatars (Bacon/Noob). High-fidelity 3D animation paired with an immediate emotional conflict hooks viewers instantly and drives high completion rates.",
+   "id": "6uUdGhDKH1U",
+   "source": "youtube_meta",
+   "focus": "gaming_story_bcaa58d8",
+   "niche": "gaming",
+   "domain": "",
+   "category": "",
+   "views": 24639395,
+   "title": "He's not the same bacon 😢💔 (3D Remake) | Roblox Story",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity gap leveraging shock value ('insane phobias') combined with popular visual avatar IP",
+    "text_style": "High-contrast dynamic text overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Exaggerated Roblox character reaction paired with bold phobia prompt",
+     "motion": "Snap zoom on avatar face"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Visual enactment of the first bizarre phobia in a Roblox environment",
+     "motion": "Fast pan and dynamic character action"
+    },
+    {
+     "beat": "escalation",
+     "seconds": 16,
+     "shown": "Rapid succession of increasingly ridiculous phobia scenarios",
+     "motion": "Quick cut transitions with screen shake"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 24,
+     "shown": "Final absurd punchline phobia and relatable reaction",
+     "motion": "Slow zoom out to end card visual"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant 3D Roblox animation style with high saturation, expressively posed avatars, and animated graphic pop-ups.",
+   "animation_moves": [
+    "snap zoom on key reactions",
+    "screen shake for comedic emphasis",
+    "pop-in emoji graphic effects",
+    "kinetic text bouncing"
+   ],
+   "captions": "Center-screen word-by-word kinetic captions with yellow/green highlights",
+   "voice": "High-energy expressive voiceover with comedic inflection and tight timing",
+   "audio_bed": "Upbeat cartoonish background music mixed with punchy sound effects (pops, vine booms, whooshes)",
+   "avoid": [
+    "long introductory titles",
+    "static avatar posing without motion",
+    "monotone voiceover",
+    "cluttered low-contrast captions"
+   ],
+   "why_it_works": "Combines universal curiosity about strange real-world topics (phobias) with high-performing gaming IP (Roblox). Rapid pacing and expressive animation keep audience retention extremely high.",
+   "id": "Umg4t_TiLOs",
+   "source": "youtube_meta",
+   "focus": "gaming_story_bcaa58d8",
+   "niche": "gaming",
+   "domain": "",
+   "category": "",
+   "views": 13880705,
+   "title": "Some Phobias Are Genuinely INSANE #roblox #robloxstory #robloxanimation",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-stakes story premise introducing immediate threat",
+    "text_style": "Dramatic, color-highlighted animated text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "Protagonist cornered by Tickle Monster character",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "escalation",
+     "seconds": 8.0,
+     "shown": "Tense situation unfolding in Roblox story environment",
+     "motion": "rapid camera pan"
+    },
+    {
+     "beat": "climax",
+     "seconds": 14.0,
+     "shown": "Sister steps in with heroic intervention",
+     "motion": "flash transition and character scale-up"
+    },
+    {
+     "beat": "resolution",
+     "seconds": 18.0,
+     "shown": "Safe escape and call-to-action overlay",
+     "motion": "smooth push-out"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant Roblox gameplay backdrop with high-contrast text overlays, dramatic lighting filters, and expressive avatars.",
+   "animation_moves": [
+    "quick snap zoom",
+    "word-by-word kinetic text animation",
+    "impact screen shake"
+   ],
+   "captions": "Center-screen bold dynamic captions highlighted word-by-word",
+   "voice": "Energetic, narrative-driven voice with dramatic pitch shifts during intense beats",
+   "audio_bed": "Suspenseful micro-horror synth track paired with sharp sound effect impacts",
+   "avoid": [
+    "monotone narrative voice",
+    "static shots longer than 3 seconds",
+    "delayed story hooks",
+    "unclear character roles"
+   ],
+   "why_it_works": "Leverages a highly addictive Roblox Shorts story format combined with strong emotional/curiosity tropes (sibling hero vs funny/scary monster). Dynamic pacing and word-level captions maximize viewer retention and engagement velocity.",
+   "id": "IipuOTS6AhM",
+   "source": "youtube_meta",
+   "focus": "gaming_story_bcaa58d8",
+   "niche": "gaming",
+   "domain": "",
+   "category": "",
+   "views": 5538960,
+   "title": "His Sister SAVED Him From The TICKLE MONSTER",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Exaggerated scream audio combined with high-contrast shock reveal",
+    "text_style": "ALL-CAPS bold clickbait title style with emoji"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Roblox character panicking at a distorted silhouette",
+     "motion": "rapid camera shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Eerie dark forest environment with fake mom approaching base",
+     "motion": "slow push-in"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Monster identity reveal and chaotic escape sequence",
+     "motion": "fast kinetic chase panning"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Bright Roblox character models against a dark eerie forest background with high-contrast saturated thumbnail visuals and kinetic pop-up text.",
+   "animation_moves": [
+    "dramatic camera zoom-in",
+    "screen shake on scream",
+    "exaggerated ragdoll stretch",
+    "sudden pop-up asset reveal"
+   ],
+   "captions": "bright yellow/red all-caps impact captions with heavy drop shadows",
+   "voice": "high-pitched, over-acted vocal delivery with dramatic screams",
+   "audio_bed": "escalating suspenseful synth cue transitioning into loud cartoon jump-scare effects",
+   "avoid": [
+    "over-hyped clickbait titles",
+    "ear-bleeding audio spikes",
+    "manipulative thumbnail emotional baiting",
+    "low-effort repeated animation loops"
+   ],
+   "why_it_works": "Taps into trending Roblox game modes ('99 Nights in the Forest') and classic kid-directed horror/suspense tropes to instantly grab attention and drive viral retention.",
+   "id": "gVxDrYtYhdo",
+   "source": "youtube_meta",
+   "focus": "gaming_story_bcaa58d8",
+   "niche": "gaming",
+   "domain": "",
+   "category": "",
+   "views": 27580938,
+   "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
+   "learned": "2026-12-08"
   },
   {
    "quality": "winning",
