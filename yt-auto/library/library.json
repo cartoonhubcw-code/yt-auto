@@ -10150,272 +10150,302 @@
    "recipe": {
     "parts": [
      {
-      "t": "line",
+      "t": "poly",
       "pts": [
+       [
+        46.0,
+        16.0
+       ],
+       [
+        72.0,
+        16.0
+       ],
+       [
+        72.0,
+        52.0
+       ],
+       [
+        70.0,
+        66.0
+       ],
+       [
+        63.0,
+        77.0
+       ],
+       [
+        52.0,
+        83.0
+       ],
+       [
+        39.0,
+        84.0
+       ],
+       [
+        27.0,
+        79.0
+       ],
        [
         18.0,
-        72.0
+        69.0
        ],
        [
-        42.0,
-        78.0
-       ]
-      ],
-      "stroke": "#3E2723",
-      "w": 2.5
-     },
-     {
-      "t": "rect",
-      "p": [
-       10.0,
-       62.0,
-       14.0,
-       20.0
-      ],
-      "radius": 3.0,
-      "fill": "#DAA520",
-      "stroke": "#3E2723",
-      "w": 1.5
-     },
-     {
-      "t": "rect",
-      "p": [
-       6.0,
-       64.0,
-       4.0,
-       16.0
-      ],
-      "radius": 1.0,
-      "fill": "#800000",
-      "stroke": "#3E2723",
-      "w": 1.0
-     },
-     {
-      "t": "poly",
-      "pts": [
+        14.0,
+        55.0
+       ],
        [
-        46.0,
+        15.0,
+        42.0
+       ],
+       [
+        22.0,
+        31.0
+       ],
+       [
+        33.0,
         22.0
-       ],
-       [
-        70.0,
-        22.0
-       ],
-       [
-        70.0,
-        56.0
-       ],
-       [
-        46.0,
-        56.0
        ]
       ],
-      "fill": "#800000",
-      "stroke": "#3E2723",
-      "w": 1.5
-     },
-     {
-      "t": "rect",
-      "p": [
-       54.0,
-       16.0,
-       20.0,
-       6.0
-      ],
-      "radius": 1.0,
-      "fill": "#FFD700",
-      "stroke": "#3E2723",
-      "w": 1.5
-     },
-     {
-      "t": "circle",
-      "c": [
-       46.0,
-       56.0
-      ],
-      "r": 31.0,
-      "fill": "#800000",
-      "stroke": "#FFD700",
-      "w": 2.5
-     },
-     {
-      "t": "circle",
-      "c": [
-       46.0,
-       56.0
-      ],
-      "r": 24.0,
-      "fill": "#E65100",
-      "stroke": "#3E2723",
-      "w": 1.5
-     },
-     {
-      "t": "circle",
-      "c": [
-       46.0,
-       56.0
-      ],
-      "r": 18.0,
-      "fill": "#006666",
-      "stroke": "#FFD700",
-      "w": 1.5
-     },
-     {
-      "t": "circle",
-      "c": [
-       46.0,
-       56.0
-      ],
-      "r": 12.0,
-      "fill": "#1A237E",
-      "stroke": "#3E2723",
-      "w": 1.5
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        46.0,
-        56.0
-       ],
-       [
-        42.0,
-        45.0
-       ],
-       [
-        49.0,
-        45.0
-       ]
-      ],
-      "fill": "#FFD700",
-      "stroke": "#3E2723",
-      "w": 1.0
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        46.0,
-        56.0
-       ],
-       [
-        57.0,
-        51.0
-       ],
-       [
-        57.0,
-        58.0
-       ]
-      ],
-      "fill": "#FFD700",
-      "stroke": "#3E2723",
-      "w": 1.0
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        46.0,
-        56.0
-       ],
-       [
-        50.0,
-        67.0
-       ],
-       [
-        43.0,
-        67.0
-       ]
-      ],
-      "fill": "#FFD700",
-      "stroke": "#3E2723",
-      "w": 1.0
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        46.0,
-        56.0
-       ],
-       [
-        35.0,
-        61.0
-       ],
-       [
-        35.0,
-        54.0
-       ]
-      ],
-      "fill": "#FFD700",
-      "stroke": "#3E2723",
-      "w": 1.0
-     },
-     {
-      "t": "circle",
-      "c": [
-       46.0,
-       56.0
-      ],
-      "r": 3.5,
-      "fill": "#E65100",
-      "stroke": "#FFD700",
-      "w": 1.0
+      "fill": "#38BDF8",
+      "stroke": "#0F172A",
+      "w": 3.0
      },
      {
       "t": "line",
       "pts": [
        [
         20.0,
-        42.0
+        50.0
        ],
        [
-        32.0,
-        28.0
+        24.0,
+        35.0
        ],
        [
-        54.0,
-        24.0
+        35.0,
+        25.0
        ]
       ],
-      "stroke": "#FFD700",
+      "stroke": "#BAE6FD",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        66.0,
+        22.0
+       ],
+       [
+        66.0,
+        45.0
+       ]
+      ],
+      "stroke": "#BAE6FD",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       42.0,
+       11.0,
+       34.0,
+       7.0
+      ],
+      "radius": 2.0,
+      "fill": "#7DD3FC",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       48.0,
+       14.5
+      ],
+      "r": 1.2,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       70.0,
+       14.5
+      ],
+      "r": 1.2,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       44.0,
+       55.0
+      ],
+      "r": 23.0,
+      "fill": "#0284C7",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       44.0,
+       55.0
+      ],
+      "r": 18.0,
+      "fill": "#0369A1",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       44.0,
+       55.0
+      ],
+      "r": 14.0,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        55.0
+       ],
+       [
+        42.0,
+        39.0
+       ],
+       [
+        47.0,
+        40.0
+       ]
+      ],
+      "fill": "#F8FAFC",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        55.0
+       ],
+       [
+        56.0,
+        44.0
+       ],
+       [
+        58.0,
+        49.0
+       ]
+      ],
+      "fill": "#F1F5F9",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        55.0
+       ],
+       [
+        57.0,
+        62.0
+       ],
+       [
+        53.0,
+        67.0
+       ]
+      ],
+      "fill": "#E2E8F0",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        55.0
+       ],
+       [
+        46.0,
+        71.0
+       ],
+       [
+        41.0,
+        70.0
+       ]
+      ],
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        55.0
+       ],
+       [
+        31.0,
+        66.0
+       ],
+       [
+        30.0,
+        61.0
+       ]
+      ],
+      "fill": "#E2E8F0",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        55.0
+       ],
+       [
+        31.0,
+        49.0
+       ],
+       [
+        35.0,
+        44.0
+       ]
+      ],
+      "fill": "#F1F5F9",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       44.0,
+       55.0
+      ],
+      "r": 5.0,
+      "fill": "#F59E0B",
+      "stroke": "#0F172A",
       "w": 2.0
      },
      {
       "t": "circle",
       "c": [
-       46.0,
-       27.0
+       42.5,
+       53.5
       ],
-      "r": 2.0,
-      "fill": "#FFD700",
-      "w": 1.2
-     },
-     {
-      "t": "circle",
-      "c": [
-       46.0,
-       85.0
-      ],
-      "r": 2.0,
-      "fill": "#FFD700",
-      "w": 1.2
-     },
-     {
-      "t": "ellipse",
-      "c": [
-       32.0,
-       38.0
-      ],
-      "rx": 5.0,
-      "ry": 2.5,
-      "fill": "#FFF59D",
+      "r": 1.5,
+      "fill": "#FEF08A",
       "w": 1.2
      }
     ]
    },
    "source": "learned",
-   "added": "2026-12-04"
+   "added": "2026-12-08"
   },
   "exhaust_gas": {
    "recipe": {
@@ -11490,153 +11520,6 @@
  },
  "examples": [
   {
-   "idea": "Surrogacy where another mother carries the fetus",
-   "objects": [
-    "fetus",
-    "uterus"
-   ],
-   "motion": "Anatomical cross-section zooms into the uterus displaying a developing fetus.",
-   "video": "c_bqQZF8jWM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Artificial womb technology growing fetus outside human body",
-   "objects": [
-    "artificial_womb",
-    "fetus",
-    "lab"
-   ],
-   "motion": "Camera pans vertically across a glowing bio-pod fluid chamber nourishing a fetus.",
-   "video": "c_bqQZF8jWM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Worker places robot onto loose grain",
-   "objects": [
-    "worker",
-    "robot",
-    "grain"
-   ],
-   "motion": "A worker lowers a screw-driven robot onto grain.",
-   "video": "gB6WPfQ_hcw",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Robot moves across grain surface using screw drives",
-   "objects": [
-    "robot",
-    "grain"
-   ],
-   "motion": "The robot turns its screws to traverse loose grain.",
-   "video": "gB6WPfQ_hcw",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Robot redistributes grain safely inside the storage bin",
-   "objects": [
-    "robot",
-    "grain",
-    "silo"
-   ],
-   "motion": "The robot maneuvers around grain mounds to level them.",
-   "video": "gB6WPfQ_hcw",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Ancient ships used stone weights as anchors.",
-   "objects": [
-    "ship",
-    "rope",
-    "basket",
-    "stone"
-   ],
-   "motion": "A weighted basket drops to the seabed and slides across sand.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Wooden-stock anchors were introduced later.",
-   "objects": [
-    "anchor",
-    "chain"
-   ],
-   "motion": "A wooden anchor drops down and digs into the ocean bed.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "All-steel anchors dig deeply into mud.",
-   "objects": [
-    "anchor",
-    "chain"
-   ],
-   "motion": "A heavy steel anchor settles into mud and rotates to grip.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "Modern ships use dynamic thrusters and sensors.",
-   "objects": [
-    "ship",
-    "propeller"
-   ],
-   "motion": "Undersea thrusters activate, creating bubbles to stabilize the vessel.",
-   "video": "K0GrnKmyQbM",
-   "added": "2026-11-30"
-  },
-  {
-   "idea": "A master glasscutter scores a glass sheet manually.",
-   "objects": [
-    "hand",
-    "glass_cutter",
-    "glass_sheet"
-   ],
-   "motion": "The hand drags the glass cutter firmly across the glass sheet surface.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "The glass sheet suddenly snaps unpredictably along unintended lines.",
-   "objects": [
-    "glass_sheet",
-    "crack"
-   ],
-   "motion": "Jagged cracks branch rapidly across the glass sheet, splitting it into uneven pieces.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "Microscopic internal stress points push against each other inside the glass.",
-   "objects": [
-    "glass_sheet",
-    "arrow"
-   ],
-   "motion": "Opposing arrows glow and pulse outward within the glass sheet to show trapped tension.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "A modern laser focuses precise thermal energy along a complex path.",
-   "objects": [
-    "laser_head",
-    "laser_beam",
-    "glass_sheet"
-   ],
-   "motion": "The laser head glides horizontally while firing a sharp laser beam onto the glass sheet.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "A perfectly smooth complex shape lifts out without any rough cracks.",
-   "objects": [
-    "glass_sheet",
-    "cutout_shape"
-   ],
-   "motion": "The intricate cutout shape elevates smoothly upward from the center of the glass sheet.",
-   "video": "uP0Z-gyNwUQ",
-   "added": "2026-12-01"
-  },
-  {
    "idea": "Why does one kilogram of pure ghee cost three thousand rupees?",
    "objects": [
     "ghee_jar",
@@ -11898,6 +11781,142 @@
    "motion": "Ram drops down in front of the charging wolves in slow motion.",
    "video": "2FeKh3e_rzs",
    "added": "2026-12-04"
+  },
+  {
+   "idea": "Tracking the cub for 24 hours challenge",
+   "objects": [
+    "clock"
+   ],
+   "motion": "A large red number twenty-four and an alarm clock graphic pop into the center of the frame.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Directing viewer attention to the small cub",
+   "objects": [
+    "arrow"
+   ],
+   "motion": "A bold red arrow appears and points directly at the cub running away.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Announcing the start of the adventure",
+   "objects": [
+    "speech_bubble"
+   ],
+   "motion": "A colorful comic speech bubble reading Let's GO pops onto the screen next to an animated character.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Showing a social media update notification",
+   "objects": [
+    "notification"
+   ],
+   "motion": "A rectangular social media follower alert banner pops up at the top left.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Highlighting where the cub is sitting",
+   "objects": [
+    "circle"
+   ],
+   "motion": "A red dashed circle appears around the cub resting on the sofa.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Following the cub moving upstairs to bed",
+   "objects": [
+    "arrow"
+   ],
+   "motion": "A red arrow repeatedly reappears pointing at the cub climbing stairs and lying down.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Why a normal person cannot drive an F1 car",
+   "objects": [
+    "race_car",
+    "person"
+   ],
+   "motion": "A person stands beside a race car looking intimidated.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Insane vehicle speed is not the primary reason",
+   "objects": [
+    "race_car",
+    "speedometer"
+   ],
+   "motion": "A speedometer needle jumps rapidly into the red as a race car streaks past.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Formula One drivers react three times faster than normal people",
+   "objects": [
+    "person",
+    "stopwatch",
+    "ball"
+   ],
+   "motion": "A stopwatch counts milliseconds as a person catches falling balls with lightning reflexes.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Split-second reactions prevent crashes at 300 kilometers per hour",
+   "objects": [
+    "race_car",
+    "steering_wheel"
+   ],
+   "motion": "A steering wheel whips sideways to steer a fast race car clear of walls.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Pressing the brake pedal requires 150 kilograms of force",
+   "objects": [
+    "foot",
+    "brake_pedal",
+    "weight"
+   ],
+   "motion": "A foot pushes down against a brake pedal burdened by a heavy weight.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Sharp turns subject the driver to five to six Gs",
+   "objects": [
+    "race_car",
+    "helmet"
+   ],
+   "motion": "A race car corners sharply while a driver helmet strains against sideways force.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Extreme G-force can easily knock an average person unconscious",
+   "objects": [
+    "person",
+    "helmet"
+   ],
+   "motion": "A person inside a helmet slumps over as dizzy stars orbit their head.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
+  },
+  {
+   "idea": "Liking the video unlocks a spinning tire animation",
+   "objects": [
+    "thumbs_up",
+    "tire"
+   ],
+   "motion": "A thumbs up button is tapped and morphs into a spinning tire producing smoke.",
+   "video": "DanZeMqdiW8",
+   "added": "2026-12-08"
   }
  ],
  "wanted": {
@@ -11918,18 +11937,18 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 70,
-  "stylus_pen": 70,
-  "glass_panel": 70,
-  "transparent_layer": 70,
-  "sponge": 70,
-  "grid_paper": 70,
-  "winter_glove": 70,
+  "glass_layer": 75,
+  "stylus_pen": 75,
+  "glass_panel": 75,
+  "transparent_layer": 75,
+  "sponge": 75,
+  "grid_paper": 75,
+  "winter_glove": 75,
   "hand": 2,
   "glass_cutter": 1,
   "glass_sheet": 1,
   "crack": 1,
-  "arrow": 4,
+  "arrow": 5,
   "laser_head": 1,
   "laser_beam": 1,
   "cutout_shape": 1,
@@ -11939,27 +11958,26 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 56,
+  "fire": 61,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 65,
-  "muscle_car": 65,
-  "turbocharger": 150,
-  "oxygen": 65,
+  "hatchback": 70,
+  "muscle_car": 70,
+  "oxygen": 70,
   "exhaust_gas": 140,
-  "fan": 65,
-  "turbine": 60,
-  "compressor_fan": 60,
-  "air": 60,
-  "suitcase": 60,
-  "turbine_wheel": 90,
-  "compressor_wheel": 45,
-  "air_molecules": 40,
-  "smooth_tyre": 120,
-  "fuel_air_mixture": 60,
-  "exhaust_pipe": 30,
-  "sensor": 25,
-  "wing": 100,
+  "fan": 70,
+  "turbine": 65,
+  "compressor_fan": 65,
+  "air": 65,
+  "suitcase": 65,
+  "turbine_wheel": 100,
+  "compressor_wheel": 50,
+  "air_molecules": 45,
+  "smooth_tyre": 135,
+  "fuel_air_mixture": 70,
+  "exhaust_pipe": 35,
+  "sensor": 30,
+  "wing": 120,
   "plastic_doll": 1,
   "clay_block": 1,
   "sculpting_tool": 1,
@@ -11969,23 +11987,38 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "sage": 15,
-  "forest": 30,
-  "anjana": 30,
+  "sage": 30,
+  "forest": 50,
+  "anjana": 40,
   "diya": 5,
-  "ayodhya": 15,
-  "lotus": 15,
+  "ayodhya": 20,
+  "lotus": 30,
   "kumbhakarna": 1,
   "trumpet": 1,
   "crown": 1,
   "clay_model": 1,
-  "sita": 1,
+  "sita": 6,
   "lakshman": 1,
   "bow": 1,
   "sword": 1,
   "wolf": 1,
   "audience": 1,
-  "arrow_indicator": 1
+  "arrow_indicator": 1,
+  "anjani": 5,
+  "kesari": 5,
+  "hanuman": 15,
+  "speech_bubble": 1,
+  "notification": 1,
+  "circle": 1,
+  "race_car": 1,
+  "stopwatch": 1,
+  "ball": 1,
+  "brake_pedal": 1,
+  "foot": 1,
+  "weight": 1,
+  "helmet": 1,
+  "tire": 1,
+  "thumbs_up": 1
  },
  "attempts": {
   "microscope": 3,
