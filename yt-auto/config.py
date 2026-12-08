@@ -35,7 +35,7 @@ ANIMATED_VISUALS = True                    # free code-drawn animations (fallbac
 BLENDER_3D = True
 BLENDER_BIN = "blender"
 BLENDER_ENGINE = os.getenv("BLENDER_ENGINE", "CYCLES")  # CYCLES = real PBR/HDRI/DOF lighting + denoiser; WORKBENCH = fast fallback
-BLENDER_SAMPLES = int(os.getenv("BLENDER_SAMPLES", "6"))  # Cycles adaptive samples with OpenImageDenoise
+BLENDER_SAMPLES = int(os.getenv("BLENDER_SAMPLES", "4"))  # Cycles adaptive samples with OpenImageDenoise
 BLENDER_TIMEOUT = 1200                    # seconds per Blender batch, then fallback to 2D
 STORY_2D_BG = False                       # False = real 3D perspective sets + instanced crowds + UV sky dome (recommended)
 MAX_3D_SCENES = 999                       # allow all scenes in 3D

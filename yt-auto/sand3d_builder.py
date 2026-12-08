@@ -208,7 +208,8 @@ Return ONLY JSON: {{"code": "python source string"}}"""
             continue
         runner = work / f"_run_{label}.py"
         runner.write_text(
-            f"import sys\nsys.path.insert(0, {str(s3d_src)!r})\n"
+            "import sys\nfor _p in ('/usr/lib/python3/dist-packages', '/usr/local/lib/python3/dist-packages'):\n    if _p not in sys.path:\n        sys.path.append(_p)\n"
+            + f"sys.path.insert(0, {str(s3d_src)!r})\n"
             + code_src
             + f"\ns3d.export(out_grp, {str(out_glb)!r})\n",
             encoding="utf-8",
