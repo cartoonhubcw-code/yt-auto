@@ -1,264 +1,6 @@
 {
  "recipes": [
   {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Sensational horror shocker hook",
-    "text_style": "ALL-CAPS title with screaming emoji"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Dramatic imposter monster reveal in dark Roblox forest",
-     "motion": "rapid zoom with loud sound shock"
-    },
-    {
-     "beat": "setup",
-     "seconds": 10,
-     "shown": "Roblox characters running from entity in 99 nights scenario",
-     "motion": "fast kinetic panning"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 15,
-     "shown": "Exaggerated jumpscare outcome and character reaction",
-     "motion": "shaky cam with red color flash"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Brightly colored high-contrast Roblox 3D animation with intense red lighting, exaggerated character face expressions, and visual chaos.",
-   "animation_moves": [
-    "rapid screen shake",
-    "dramatic push-in zoom",
-    "character mesh stretching",
-    "quick cuts"
-   ],
-   "captions": "large rainbow-colored bottom captions with loud impact font",
-   "voice": "high-pitched, hyperactive reaction voice with frantic scream-talking",
-   "audio_bed": "tense horror bass rumble punctuated by high-frequency jumpscare sound effects",
-   "avoid": [
-    "over-the-top screaming hooks designed for brainrot engagement",
-    "misleading clickbait horror tropes targeting young kids",
-    "cluttered dynamic text overlaying main characters"
-   ],
-   "why_it_works": "Leverages hugely popular Roblox gaming trends ('99 Nights') combined with child-appealing 'skinwalker/imposter mom' horror tropes to capture massive autoplay viewer volume.",
-   "id": "gVxDrYtYhdo",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_game",
-   "niche": "gaming",
-   "views": 26991528,
-   "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
-   "learned": "2026-12-05"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "High-stakes challenge statement with instant gameplay action",
-    "text_style": "kinetic callouts with bold contrast"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Sheru Bhai challenge alert over intense Granny footage",
-     "motion": "rapid zoom-in with screen shake"
-    },
-    {
-     "beat": "setup",
-     "seconds": 7,
-     "shown": "Hiding spot mechanics and rules of the challenge",
-     "motion": "quick whip pan across map"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Close-call escape from Granny while hiding",
-     "motion": "slow-motion highlight on enemy movement"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
-   "animation_moves": [
-    "snap zoom",
-    "screen shake effect",
-    "kinetic word highlight",
-    "pop-in element reveal"
-   ],
-   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
-   "voice": "high-energy, expressive commentary with heightened tension",
-   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
-   "avoid": [
-    "long static intros",
-    "unclear challenge rules",
-    "monotone vocal delivery"
-   ],
-   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
-   "id": "B3CGluxZk08",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_horror_story",
-   "niche": "Gaming",
-   "views": 2123140,
-   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
-   "learned": "2026-12-06"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 1.5,
-    "pattern": "Nostalgic game twist with eerie visual characters",
-    "text_style": "Bold centered animated text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Scarecrows lining up dramatically for Red Rover",
-     "motion": "snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Storyline escalation and character reaction in Roblox world",
-     "motion": "fast camera whip"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Comedic or chaotic resolution of the game",
-     "motion": "freeze frame highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
-   "animation_moves": [
-    "snap camera zoom",
-    "kinetic character squash and stretch",
-    "word-synced visual pop",
-    "dramatic low-angle shot"
-   ],
-   "captions": "bold dynamic word-by-word animated center captions",
-   "voice": "expressive high-energy storytelling narrative",
-   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
-   "avoid": [
-    "slow introductory monologue",
-    "static character framing",
-    "cluttered screen elements",
-    "monotone vocal delivery"
-   ],
-   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
-   "id": "xqbF37gGymQ",
-   "source": "youtube_meta",
-   "focus": "gaming_roblox_horror_story",
-   "niche": "Gaming",
-   "views": 3017003,
-   "title": "The Scarecrows Play RED ROVER.. 🌽",
-   "learned": "2026-12-06"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 3,
-    "pattern": "High-stakes chase in media res into a safe house",
-    "text_style": "Urgent imperative command shouted over roaring monster sounds"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Characters sprinting desperately toward camera followed by a massive predator",
-     "motion": "Fast forward dolly tracking the runners"
-    },
-    {
-     "beat": "setup",
-     "seconds": 6,
-     "shown": "Slamming door shut inside an abandoned cabin, catching breath",
-     "motion": "Rapid group pan and cut to relieved expressions"
-    },
-    {
-     "beat": "build",
-     "seconds": 18,
-     "shown": "Finding an escape vehicle, arguing over seating capacity",
-     "motion": "Hand point to vehicle, group inspection shot"
-    },
-    {
-     "beat": "twist",
-     "seconds": 12,
-     "shown": "A monster suddenly attacks through the window opening",
-     "motion": "Violent screen shake, rapid close-up reaction shots"
-    },
-    {
-     "beat": "build",
-     "seconds": 11,
-     "shown": "Characters frozen in silence watching a pest crawl nearby",
-     "motion": "Slow suspenseful zoom on the threat"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 10,
-     "shown": "Vehicle starts up, partial team escapes while leaving others behind",
-     "motion": "Fast vehicle launch through door out into wilderness"
-    },
-    {
-     "beat": "twist",
-     "seconds": 9,
-     "shown": "A larger beast blocks the path of the speeding vehicle",
-     "motion": "Low-angle reveal followed by sudden swerve chase"
-    },
-    {
-     "beat": "build",
-     "seconds": 10,
-     "shown": "Abandoned allies trapped on top of furniture, surrounded by swarming creatures",
-     "motion": "Downward tilt showing rising swarm"
-    },
-    {
-     "beat": "loop",
-     "seconds": 11,
-     "shown": "Cut to separate search party calling out names on an open landscape",
-     "motion": "Static two-shot cutting to sprint toward the horizon"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.1,
-    "cuts_per_minute": 28
-   },
-   "visual_language": "Stylized 3D mobile game machinima aesthetic with vibrant saturated fantasy character skins. Atmospheric horror lighting contrasting dark interior cabins with moody, foggy forest exteriors.",
-   "animation_moves": [
-    "In media res tracking run",
-    "Split-screen reaction shot",
-    "Violent camera shake on monster impact",
-    "Sudden whip pan to point of interest",
-    "Slow suspense push-in during stealth beat",
-    "Low-angle monster intimidation framing"
-   ],
-   "captions": "Central dynamic burned-in channel watermarks with occasional stylized dialogue prompts.",
-   "voice": "Hyper-dramatic Indonesian voice acting, cycling rapidly between screaming panic, whispered stealth, and urgent decision-making.",
-   "audio_bed": "Continuous cinematic horror suspense strings layered with visceral creature roars, revving engines, and footsteps.",
-   "avoid": [
-    "Abruptly splitting the narrative to an unrelated scene without resolving the cliffhanger",
-    "Overly heavy screen watermarks that obscure action"
-   ],
-   "why_it_works": "It maintains breathless micro-tension by stacking consecutive survival obstacles, alternating between fast chases and silent stealth moments. The episodic cliffhangers compel viewers to seek the next installment to see if the split team survives.",
-   "id": "sysh02VXjoM",
-   "source": "youtube",
-   "focus": "gaming_roblox_mysterious_story",
-   "niche": "Gaming",
-   "views": 3502004,
-   "title": "Part 9 - Liburan ke pantai #boboiboy #indonesia #freefire #shorts #roblox",
-   "learned": "2026-12-06"
-  },
-  {
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
@@ -434,6 +176,117 @@
    "niche": "Gaming",
    "views": 1434161,
    "title": "Rahasmayi Chudi Bechne Wali Aurat..😨 Horror Story #shorts #mystery #trending",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "High-stakes challenge statement with instant gameplay action",
+    "text_style": "kinetic callouts with bold contrast"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Sheru Bhai challenge alert over intense Granny footage",
+     "motion": "rapid zoom-in with screen shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 7,
+     "shown": "Hiding spot mechanics and rules of the challenge",
+     "motion": "quick whip pan across map"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Close-call escape from Granny while hiding",
+     "motion": "slow-motion highlight on enemy movement"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "High-contrast horror gaming graphics with clear character highlights, vibrant text overlays, and expressive facecam reaction frame.",
+   "animation_moves": [
+    "snap zoom",
+    "screen shake effect",
+    "kinetic word highlight",
+    "pop-in element reveal"
+   ],
+   "captions": "high-visibility centered pop-up captions with color-coded emphasis for characters",
+   "voice": "high-energy, expressive commentary with heightened tension",
+   "audio_bed": "suspenseful horror gaming soundtrack layered with fast comedic SFX triggers",
+   "avoid": [
+    "long static intros",
+    "unclear challenge rules",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Combines a well-known trending gaming IP ('Granny') with a personal challenge narrative frame, keeping viewers engaged through fast-paced cuts and high-stakes survival tension.",
+   "id": "B3CGluxZk08",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 2123140,
+   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
+   "learned": "2026-12-06"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 1.5,
+    "pattern": "Nostalgic game twist with eerie visual characters",
+    "text_style": "Bold centered animated text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Scarecrows lining up dramatically for Red Rover",
+     "motion": "snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Storyline escalation and character reaction in Roblox world",
+     "motion": "fast camera whip"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Comedic or chaotic resolution of the game",
+     "motion": "freeze frame highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant 3D Roblox animation with high-contrast stylized characters and dynamic scene lighting.",
+   "animation_moves": [
+    "snap camera zoom",
+    "kinetic character squash and stretch",
+    "word-synced visual pop",
+    "dramatic low-angle shot"
+   ],
+   "captions": "bold dynamic word-by-word animated center captions",
+   "voice": "expressive high-energy storytelling narrative",
+   "audio_bed": "playful suspenseful soundtrack with punchy cartoon sound effects",
+   "avoid": [
+    "slow introductory monologue",
+    "static character framing",
+    "cluttered screen elements",
+    "monotone vocal delivery"
+   ],
+   "why_it_works": "Leverages recognizable Roblox aesthetic paired with a twisted classic game premise ('Red Rover') to immediately grab young audience attention, driven by rapid pacing and strong storytime framing.",
+   "id": "xqbF37gGymQ",
+   "source": "youtube_meta",
+   "focus": "gaming_roblox_horror_story",
+   "niche": "Gaming",
+   "views": 3017003,
+   "title": "The Scarecrows Play RED ROVER.. 🌽",
    "learned": "2026-12-06"
   },
   {
@@ -1214,6 +1067,120 @@
    "category": "",
    "views": 27580938,
    "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Relatable social isolation and FOMO contrast",
+    "text_style": "large dynamic bold captions"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Solitary Roblox avatar sitting alone with party lights flashing nearby",
+     "motion": "rapid zoom-in on main character"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Montage of other town avatars dancing and partying wildly",
+     "motion": "whip pan between vibrant dancing groups"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Humorous or unexpected twist on staying in alone",
+     "motion": "scale pop-in with punchline reaction"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant Roblox animated aesthetics with high-contrast party lighting effects and kinetic word-by-word text.",
+   "animation_moves": [
+    "quick push-in",
+    "whip pan transition",
+    "kinetic pop-in text",
+    "dramatic screen shake"
+   ],
+   "captions": "large center-screen word-by-word highlighted captions",
+   "voice": "energetic, fast-paced story narrator with expressive pitch shifts",
+   "audio_bed": "muffled party music contrasting with punchy comic sound effects",
+   "avoid": [
+    "slow intro exposition",
+    "cluttered visual UI elements",
+    "monotone audio delivery"
+   ],
+   "why_it_works": "Taps directly into universal relatable social scenarios (FOMO/loner tropes) within high-velocity Roblox storytelling format, maintaining strong retention via rapid visual beats and clear narrative contrast.",
+   "id": "Fzzc6e_lMic",
+   "source": "youtube_meta",
+   "focus": "gaming_story_bcaa58d8",
+   "niche": "Gaming",
+   "domain": "",
+   "category": "",
+   "views": 4224215,
+   "title": "In this town everybody goes out partying except me 🪩",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity gap / High-stakes mystery",
+    "text_style": "Dramatic single-sentence hook featuring a mysterious item causing city-wide chaos"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Panicked Roblox city environment with the giant/mysterious doll front and center",
+     "motion": "Snap zoom with punchy sound effect"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Characters interacting with or discovering the doll's unexpected mechanics",
+     "motion": "Fast tracking shots and dynamic character poses"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Escalating chaotic aftermath across the town with humorous reactions",
+     "motion": "Rapid multi-angle cuts and dramatic pop-ups"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant 3D Roblox render style with high-contrast character models, expressive facial animations, and kinetic screen text.",
+   "animation_moves": [
+    "rapid snap-zoom",
+    "kinetic word-by-word text animation",
+    "dramatic scale transition",
+    "pop-in visual reaction overlays"
+   ],
+   "captions": "Bold, multi-colored bottom-center pop-up captions with active word highlighting",
+   "voice": "High-energy, expressive Indonesian narration with sudden pitch drops and dramatic emphasis",
+   "audio_bed": "Upbeat suspenseful music track overlaid with frequent cartoonish sound effects (boings, gasps, crash SFX)",
+   "avoid": [
+    "Monotonous slow-paced explanations",
+    "Static 3D character poses without camera motion",
+    "Unclear or unstyled caption text"
+   ],
+   "why_it_works": "Combines a powerful curiosity-driven title with high-velocity 3D Roblox animation. The visual chaos escalates quickly within the first two seconds, holding viewer retention through comedic timing and rapid visual payoffs.",
+   "id": "2ucjYr4ANNM",
+   "source": "youtube_meta",
+   "focus": "gaming_story_bcaa58d8",
+   "niche": "Gaming",
+   "domain": "",
+   "category": "",
+   "views": 8835932,
+   "title": "Boneka ini bener bener bikin satu kota heboh⁉️ #shorts #roblox #robloxshorts",
    "learned": "2026-12-08"
   },
   {
