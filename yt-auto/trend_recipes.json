@@ -1,0 +1,248 @@
+{
+ "recipes": [
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity gap story hook featuring a mysterious artifact",
+    "text_style": "Bold high-contrast title overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Close-up of vintage radio with glowing dial",
+     "motion": "Fast push-in zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Storytelling context about grandfather's radio",
+     "motion": "Slow side pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Visual representation of the future prediction reveal",
+     "motion": "Dramatic punch zoom with light leak effect"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "Atmospheric, moody vintage aesthetic paired with clean, high-contrast text and kinetic focal lighting.",
+   "animation_moves": [
+    "slow push-in",
+    "punch zoom on reveal",
+    "word-by-word text pop"
+   ],
+   "captions": "Large center-bottom dynamic highlighted text",
+   "voice": "Suspenseful, narrative storytelling voice with steady pacing",
+   "audio_bed": "Subtle mystery ambient bed with radio static SFX accents",
+   "avoid": [
+    "drawn-out intros",
+    "monotone narration",
+    "cluttered visual elements"
+   ],
+   "why_it_works": "Taps into strong narrative intrigue around a mysterious object (a radio predicting the future) paired with personal nostalgia, delivering high viewer retention through tight pacing and suspense.",
+   "id": "RKTBeBDGHWw",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 172895,
+   "title": "Geleceği Bilen Radyo 📻",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "Curiosity gap story hook featuring high-stakes timeline ('17 YEARS')",
+    "text_style": "Bold dynamic dynamic kinetic text with high-contrast emphasis"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Dramatic title visual of cassette tape and '17-Year Mystery' text overlay",
+     "motion": "rapid punch-in zoom"
+    },
+    {
+     "beat": "context",
+     "seconds": 12,
+     "shown": "Timeline graphics showing 1984 radio recording and 2007 viral forum post",
+     "motion": "horizontal scroll with pop-up elements"
+    },
+    {
+     "beat": "climax",
+     "seconds": 28,
+     "shown": "Photo of Michael Haedrich / FEX reveal alongside the solved track name",
+     "motion": "flash reveal with glowing border animation"
+    },
+    {
+     "beat": "resolution",
+     "seconds": 40,
+     "shown": "Audio waveform playing the confirmed track with final summary text",
+     "motion": "gentle waveform pulse"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.1,
+    "cuts_per_minute": 28
+   },
+   "visual_language": "Documentary-lite style with retro synth aesthetics, cassette motifs, archival screenshots, and high-contrast word highlights.",
+   "animation_moves": [
+    "rapid zoom punch-in",
+    "kinetic text pop-ins",
+    "timeline sliding transition",
+    "waveform pulsing visualizer"
+   ],
+   "captions": "large center-screen kinetic captions with active word highlighting",
+   "voice": "engaging narrative tone with crisp inflection and rapid pacing",
+   "audio_bed": "mysterious synthwave snippet fading into a low-tension documentary bed",
+   "avoid": [
+    "slow multi-second intro",
+    "wall-of-text slides",
+    "misleading audio clips"
+   ],
+   "why_it_works": "Taps into a famous viral internet lore event (Lostwave / Most Mysterious Song on the Internet), using an intense curiosity gap ('He Had No Idea') paired with concise, fast-paced timeline storytelling.",
+   "id": "7eCau5iNPm4",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 29421,
+   "title": "The Internet Hunted His Song for 17 YEARS. He Had No Idea 💀 #Lostwave #Music #shorts",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Direct utility promise showing high-demand working music IDs",
+    "text_style": "bold high-contrast Russian text overlay with music emojis"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Avatar holding glowing radio with text prompt 'Working MM2 Codes'",
+     "motion": "snap zoom to screen center"
+    },
+    {
+     "beat": "setup",
+     "seconds": 4,
+     "shown": "In-game radio menu opening",
+     "motion": "quick slide transition"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Sequential display of song titles alongside large numerical ID codes",
+     "motion": "pop-in text on audio beat"
+    },
+    {
+     "beat": "outro",
+     "seconds": 2,
+     "shown": "Call to save the video for later gaming sessions",
+     "motion": "pulse animation on save icon"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant Roblox MM2 footage dimmed slightly to make clean white/yellow numerical code overlays stand out for easy reading.",
+   "animation_moves": [
+    "text pop-in",
+    "code highlight flash",
+    "quick screen shake on drop"
+   ],
+   "captions": "oversized centered numbers for easy copying and screenshotting",
+   "voice": "upbeat energetic tone introducing the song list quickly",
+   "audio_bed": "snippets of popular trending songs matching the displayed codes",
+   "avoid": [
+    "expired or fake ID codes",
+    "slow unboxing/intro sequences",
+    "tiny illegible code fonts"
+   ],
+   "why_it_works": "Delivers immediate high-utility gaming value (working MM2 radio codes) in a rapid, screenshot-friendly format that drives high saves and replays.",
+   "id": "3pYTdJKoPVs",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 19691,
+   "title": "Коды на радио в мм2/ммв!🎧🎵 #код #roblox #мм2 #радио #музыка #коды",
+   "learned": "2026-12-08"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Overdramatic horror cliché cliffhanger",
+    "text_style": "Sensationalized Hindi text with shock emojis"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Block avatar in dark foggy forest with giant glowing red text",
+     "motion": "rapid shaky zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "Avatar approaching a static vintage radio model in dense woods",
+     "motion": "slow pan"
+    },
+    {
+     "beat": "tension",
+     "seconds": 10,
+     "shown": "Radio speaker vibrating with dramatic warning text 'Peeche mat mudna!'",
+     "motion": "flash cut and visual pulse"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "Avatar turning around to reveal missing path, cut off abruptly",
+     "motion": "sudden zoom out to black"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Low-effort Minecraft/Block-style animation with dark foggy environment, saturated glowing text, and emergency emojis.",
+   "animation_moves": [
+    "rapid shaky zoom",
+    "flash cut",
+    "text vibration effect"
+   ],
+   "captions": "Aggressive center-screen Hindi captions with yellow and red text highlighting",
+   "voice": "Over-the-top dramatic Hindi AI voiceover with heavy reverb",
+   "audio_bed": "Generic loud horror stingers and sudden wind sound effects",
+   "avoid": [
+    "Overused 2 AM horror tropes",
+    "Unfinished cliffhangers that frustrate viewers",
+    "Low-effort AI voice overs with excessive sound effects",
+    "Clickbait titles that underdeliver on payoff"
+   ],
+   "why_it_works": "Struggles with a low engagement rate (2.5%) and weak view velocity (15.5 v/h) because reliance on generic block-horror clichés and abrupt cliffhangers fails to hold viewer interest past the initial clickbait hook.",
+   "id": "euCBSePm_0o",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 1160,
+   "title": "Raat Ke 2 Baje Jungle Mein Radio Ki Aawaz! 😱 | Block Master Mystery Short #shorts",
+   "learned": "2026-12-08"
+  }
+ ]
+}
