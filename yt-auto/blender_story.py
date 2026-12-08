@@ -23,6 +23,8 @@ REQ_ENGINE = str(spec.get("engine", "WORKBENCH")).upper()
 SAMPLES = int(spec.get("samples", 6))
 TRANSPARENT_BG = bool(spec.get("transparent_bg", False))
 ASSETS_DIR = spec.get("assets_dir") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets_glb")
+DOMAIN_SET = spec.get("domain_set") or {}
+DOMAIN_STYLE = str(DOMAIN_SET.get("visual_style") or "stylized_cartoon").lower()
 
 
 def lin(v):
@@ -104,6 +106,8 @@ def make_tex_mat(name, img_path, fallback_rgba=(1, 1, 1, 1), emit=0.0, extension
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = im
         tex.extension = extension
+        if DOMAIN_STYLE == "pixel_voxel":
+            tex.interpolation = "Closest"
         nt.nodes.active = tex
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
         bsdf.inputs["Roughness"].default_value = rough
@@ -268,17 +272,19 @@ class CharacterRig:
         self.info = info
         sc = float(info.get("scale", 1.0))
         rstyle = str(info.get("rig_style") or "stylized").lower()
+        style_mode = str(info.get("style_mode") or DOMAIN_STYLE or "stylized_cartoon").lower()
         btype = str(info.get("body_type") or "standard").lower()
         hstyle = str(info.get("hair_style") or "short").lower()
         acc = str(info.get("accessory") or "none").lower()
 
-        is_voxel = (rstyle == "blocky_voxel")
+        is_voxel = (rstyle == "blocky_voxel" or style_mode in ("pixel_voxel", "stud_plastic"))
+        is_pixel = (style_mode == "pixel_voxel")
         tw = 0.88 if btype == "plump" else (0.52 if btype == "thin" else (0.80 if btype == "heroic" else 0.68))
         td = 0.54 if btype == "plump" else (0.30 if btype == "thin" else 0.36)
-        arm_w = 0.30 if btype in ("plump", "heroic") else (0.21 if btype == "thin" else 0.27)
-        leg_h = 0.84 if btype == "thin" else 0.76
+        arm_w = 0.30 if btype in ("plump", "heroic") else (0.21 if btype == "thin" else 0.26)
+        leg_h = 0.84 if btype == "thin" else 0.78
         head_sc = 1.14 if btype == "kid" else 1.0
-        b_rad = 0.03 * sc if is_voxel else 0.08 * sc
+        b_rad = 0.0 if is_pixel else (0.025 * sc if is_voxel else 0.075 * sc)
 
         skin = hex_rgba(info.get("skin"), (255, 204, 153))
         hair = hex_rgba(info.get("hair"), (55, 38, 28))
@@ -304,10 +310,20 @@ class CharacterRig:
         if btype == "plump" and not is_voxel:
             self.torso = add_sphere(f"{cid}_torso", (0, -0.02 * sc, 0.22 * sc), 0.42 * sc, m_shirt, parent=self.body, scale=(1.12, 1.05, 0.96), segs=22, rings=14)
         else:
-            self.torso = add_box(f"{cid}_torso", (0, 0, 0.22 * sc), (tw * sc, td * sc, 0.72 * sc), m_shirt, parent=self.body, bevel=(0.03 if is_voxel else 0.055) * sc)
+            self.torso = add_box(f"{cid}_torso", (0, 0, 0.22 * sc), (tw * sc, td * sc, 0.72 * sc), m_shirt, parent=self.body, bevel=(0.0 if is_pixel else (0.025 if is_voxel else 0.055)) * sc)
         apply_box_uv(self.torso, scale=1.0)
         add_cyl(f"{cid}_collar", (0, 0, 0.56 * sc), 0.20 * sc, 0.12 * sc, m_collar, parent=self.body)
-        if "cape" in acc:
+        # Belt & buckle detail (curved waist belt on plump rigs, crisp box belt on standard/voxel rigs)
+        m_belt = make_mat(f"{cid}_belt", rgba((34, 32, 36)), rough=0.65)
+        m_buck = make_mat(f"{cid}_buckle", rgba((224, 186, 68)), rough=0.3, metal=0.6)
+        if btype == "plump" and not is_voxel:
+            blt = add_cyl(f"{cid}_belt", (0, -0.02 * sc, -0.08 * sc), 0.39 * sc, 0.085 * sc, m_belt, parent=self.body)
+            blt.scale = (1.12, 1.02, 1.0)
+            add_box(f"{cid}_buckle", (0, -0.415 * sc, -0.08 * sc), (0.14 * sc, 0.04 * sc, 0.095 * sc), m_buck, parent=self.body, bevel=0.005 * sc)
+        else:
+            add_box(f"{cid}_belt", (0, 0, -0.11 * sc), ((tw * 1.03) * sc, (td * 1.05) * sc, 0.09 * sc), m_belt, parent=self.body, bevel=0.01 * sc)
+            add_box(f"{cid}_buckle", (0, -(td * 0.54) * sc, -0.11 * sc), (0.14 * sc, 0.04 * sc, 0.095 * sc), m_buck, parent=self.body, bevel=0.005 * sc)
+        if "cape" in acc or style_mode == "heroic_epic":
             m_cape = make_mat(f"{cid}_cape", rgba((198, 42, 42)), rough=0.7)
             add_box(f"{cid}_cape", (0, (td * 0.55 + 0.06) * sc, 0.05 * sc), (tw * 0.95 * sc, 0.06 * sc, 1.05 * sc), m_cape, parent=self.body, bevel=0.015 * sc)
 
@@ -346,14 +362,21 @@ class CharacterRig:
         self.head_piv = add_empty(f"{cid}_head_piv", (0, 0, 0.60 * sc), parent=self.body)
         add_cyl(f"{cid}_neck", (0, 0, 0.04 * sc), 0.13 * sc, 0.18 * sc, m_skin, parent=self.head_piv)
         hs = sc * head_sc
-        self.head = add_box(f"{cid}_head", (0, 0, 0.27 * hs), (0.48 * hs, 0.46 * hs, 0.48 * hs), m_skin, parent=self.head_piv, bevel=(0.04 if is_voxel else 0.13) * hs, smooth=True)
+        self.head = add_box(f"{cid}_head", (0, 0, 0.27 * hs), (0.48 * hs, 0.46 * hs, 0.48 * hs), m_skin, parent=self.head_piv, bevel=(0.0 if is_pixel else (0.03 if is_voxel else 0.13)) * hs, smooth=(not is_voxel))
         if not is_voxel:
             b = self.head.modifiers.get("bevel")
             if b:
-                b.segments = 2
+                b.segments = 4
             bpy.context.view_layer.objects.active = self.head
             bpy.ops.object.modifier_apply(modifier="bevel")
         wrap_cyl_uv(self.head)
+
+        # Sculpted 3D nose + ears on non-voxel stylized/cartoon/heroic characters for depth
+        m_skin_sh = make_mat(f"{cid}_skin_nose", (max(0.0, skin[0] * 0.88), max(0.0, skin[1] * 0.82), max(0.0, skin[2] * 0.80), 1.0), rough=0.58)
+        if not is_voxel:
+            add_sphere(f"{cid}_nose", (0, -0.242 * hs, 0.255 * hs), 0.045 * hs, m_skin_sh, parent=self.head_piv, scale=(0.95, 1.15, 0.9), segs=12, rings=8)
+            add_sphere(f"{cid}_earL", (-0.242 * hs, 0.0, 0.27 * hs), 0.052 * hs, m_skin_sh, parent=self.head_piv, scale=(0.55, 0.85, 1.1), segs=10, rings=6)
+            add_sphere(f"{cid}_earR", (0.242 * hs, 0.0, 0.27 * hs), 0.052 * hs, m_skin_sh, parent=self.head_piv, scale=(0.55, 0.85, 1.1), segs=10, rings=6)
 
         ftex = info.get("face_textures") or {}
         self.head_shells = {}
@@ -422,25 +445,50 @@ class CharacterRig:
             m_acc = make_mat(f"{cid}_helmet", rgba((210, 62, 52)), rough=0.35, metal=0.3)
             add_sphere(f"{cid}_helmet", (0, 0.0, 0.44 * hs), 0.33 * hs, m_acc, parent=self.head_piv, scale=(1.0, 1.05, 0.9))
 
-        # Arms, hands, legs & grounded shoes adapted by body_type & rig_style
+        # 2-segment articulated arms (upper + elbow forearm) and legs (thigh + knee shin)
         round_l = not is_voxel
         arm_off = (tw * (0.44 if not is_voxel else 0.5) + arm_w * 0.42 + 0.01) * sc
-        self.arm_L = _pivot_box(f"{cid}_armL", self.body, (-arm_off, 0, 0.50 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.64 * sc), m_sleeve, bevel=b_rad * 0.5, round_limb=round_l)
-        self.arm_R = _pivot_box(f"{cid}_armR", self.body, (arm_off, 0, 0.50 * sc), (0, 0, -0.32 * sc), (arm_w * sc, arm_w * sc, 0.64 * sc), m_sleeve, bevel=b_rad * 0.5, round_limb=round_l)
+        self.arm_L = _pivot_box(f"{cid}_armL", self.body, (-arm_off, 0, 0.50 * sc), (0, 0, -0.17 * sc), (arm_w * sc, arm_w * sc, 0.34 * sc), m_sleeve, bevel=b_rad * 0.4, round_limb=round_l)
+        self.arm_R = _pivot_box(f"{cid}_armR", self.body, (arm_off, 0, 0.50 * sc), (0, 0, -0.17 * sc), (arm_w * sc, arm_w * sc, 0.34 * sc), m_sleeve, bevel=b_rad * 0.4, round_limb=round_l)
+        self.forearm_L = _pivot_box(f"{cid}_foreL", self.arm_L, (0, 0, -0.33 * sc), (0, 0, -0.16 * sc), (arm_w * 0.92 * sc, arm_w * 0.92 * sc, 0.32 * sc), m_sleeve, bevel=b_rad * 0.35, round_limb=round_l)
+        self.forearm_R = _pivot_box(f"{cid}_foreR", self.arm_R, (0, 0, -0.33 * sc), (0, 0, -0.16 * sc), (arm_w * 0.92 * sc, arm_w * 0.92 * sc, 0.32 * sc), m_sleeve, bevel=b_rad * 0.35, round_limb=round_l)
         if round_l:
-            add_sphere(f"{cid}_handL", (0, 0, -0.64 * sc), arm_w * 0.44 * sc, m_skin, parent=self.arm_L, segs=12, rings=8)
-            add_sphere(f"{cid}_handR", (0, 0, -0.64 * sc), arm_w * 0.44 * sc, m_skin, parent=self.arm_R, segs=12, rings=8)
+            add_sphere(f"{cid}_handL", (0, 0, -0.34 * sc), arm_w * 0.42 * sc, m_skin, parent=self.forearm_L, segs=12, rings=8)
+            add_sphere(f"{cid}_handR", (0, 0, -0.34 * sc), arm_w * 0.42 * sc, m_skin, parent=self.forearm_R, segs=12, rings=8)
         else:
-            add_box(f"{cid}_handL", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_L, bevel=0.03 * sc)
-            add_box(f"{cid}_handR", (0, 0, -0.62 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.16 * sc), m_skin, parent=self.arm_R, bevel=0.03 * sc)
+            add_box(f"{cid}_handL", (0, 0, -0.33 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.14 * sc), m_skin, parent=self.forearm_L, bevel=(0.0 if is_pixel else 0.02 * sc))
+            add_box(f"{cid}_handR", (0, 0, -0.33 * sc), (arm_w * 0.85 * sc, arm_w * 0.85 * sc, 0.14 * sc), m_skin, parent=self.forearm_R, bevel=(0.0 if is_pixel else 0.02 * sc))
+
+        # Domain-specific hand-held prop attached to right hand
+        hp_kind = str(info.get("hand_prop") or "none").lower()
+        if hp_kind == "pickaxe":
+            m_wd = make_mat("hp_wood", rgba((124, 82, 42)), rough=0.75)
+            m_dm = make_mat("hp_diamond", rgba((68, 222, 232)), rough=0.25, metal=0.4)
+            add_box(f"{cid}_hshaft", (0, -0.22 * sc, -0.34 * sc), (0.06 * sc, 0.58 * sc, 0.06 * sc), m_wd, parent=self.forearm_R, bevel=0.0)
+            add_box(f"{cid}_hhead", (0, -0.48 * sc, -0.34 * sc), (0.44 * sc, 0.09 * sc, 0.08 * sc), m_dm, parent=self.forearm_R, bevel=0.0)
+        elif hp_kind in ("sword_staff", "wand"):
+            m_gd = make_mat("hp_gold", rgba((238, 196, 64)), rough=0.28, metal=0.6)
+            m_gem = make_mat("hp_gem", rgba((72, 218, 248)), rough=0.2, emit=0.9)
+            add_cyl(f"{cid}_hwep", (0, -0.28 * sc, -0.34 * sc), 0.035 * sc, 0.72 * sc, m_gd, parent=self.forearm_R, rot=(math.radians(90), 0, 0))
+            add_sphere(f"{cid}_hgem", (0, -0.66 * sc, -0.34 * sc), 0.08 * sc, m_gem, parent=self.forearm_R, segs=10, rings=6)
+        elif hp_kind == "lantern":
+            m_lt = make_mat("hp_lantern", rgba((255, 210, 96)), rough=0.2, emit=1.5)
+            add_box(f"{cid}_hlant", (0, -0.06 * sc, -0.48 * sc), (0.16 * sc, 0.16 * sc, 0.22 * sc), m_lt, parent=self.forearm_R, bevel=0.01 * sc)
+        elif hp_kind == "wrench":
+            m_st = make_mat("hp_steel", rgba((178, 186, 196)), rough=0.35, metal=0.6)
+            add_box(f"{cid}_hwr", (0, -0.22 * sc, -0.34 * sc), (0.07 * sc, 0.46 * sc, 0.05 * sc), m_st, parent=self.forearm_R, bevel=0.01 * sc)
+
         leg_x = 0.20 if btype == "plump" else 0.16
-        self.leg_L = _pivot_box(f"{cid}_legL", self.body, (-leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4, round_limb=round_l)
-        self.leg_R = _pivot_box(f"{cid}_legR", self.body, (leg_x * sc, 0, -0.14 * sc), (0, 0, -0.38 * sc), (0.31 * sc, 0.32 * sc, leg_h * sc), self.m_pants, bevel=b_rad * 0.4, round_limb=round_l)
-        self.leg_meshes = [ch for piv in (self.leg_L, self.leg_R) for ch in piv.children if ch.type == "MESH"]
-        add_box(f"{cid}_shoeL", (0, -0.05 * sc, -(leg_h * 0.92) * sc), (0.32 * sc, 0.40 * sc, 0.14 * sc), m_shoe, parent=self.leg_L, bevel=0.03 * sc)
-        add_box(f"{cid}_shoeR", (0, -0.05 * sc, -(leg_h * 0.92) * sc), (0.32 * sc, 0.40 * sc, 0.14 * sc), m_shoe, parent=self.leg_R, bevel=0.03 * sc)
+        half_leg = leg_h * 0.5
+        self.leg_L = _pivot_box(f"{cid}_legL", self.body, (-leg_x * sc, 0, -0.14 * sc), (0, 0, -half_leg * 0.5 * sc), (0.30 * sc, 0.31 * sc, half_leg * sc), self.m_pants, bevel=b_rad * 0.35, round_limb=round_l)
+        self.leg_R = _pivot_box(f"{cid}_legR", self.body, (leg_x * sc, 0, -0.14 * sc), (0, 0, -half_leg * 0.5 * sc), (0.30 * sc, 0.31 * sc, half_leg * sc), self.m_pants, bevel=b_rad * 0.35, round_limb=round_l)
+        self.shin_L = _pivot_box(f"{cid}_shinL", self.leg_L, (0, 0, -half_leg * sc), (0, 0, -half_leg * 0.5 * sc), (0.27 * sc, 0.28 * sc, half_leg * sc), self.m_pants, bevel=b_rad * 0.3, round_limb=round_l)
+        self.shin_R = _pivot_box(f"{cid}_shinR", self.leg_R, (0, 0, -half_leg * sc), (0, 0, -half_leg * 0.5 * sc), (0.27 * sc, 0.28 * sc, half_leg * sc), self.m_pants, bevel=b_rad * 0.3, round_limb=round_l)
+        self.leg_meshes = [ch for piv in (self.leg_L, self.leg_R, self.shin_L, self.shin_R) for ch in piv.children if ch.type == "MESH"]
+        add_box(f"{cid}_shoeL", (0, -0.05 * sc, -(half_leg * 0.92) * sc), (0.31 * sc, 0.40 * sc, 0.14 * sc), m_shoe, parent=self.shin_L, bevel=(0.0 if is_pixel else 0.03 * sc))
+        add_box(f"{cid}_shoeR", (0, -0.05 * sc, -(half_leg * 0.92) * sc), (0.31 * sc, 0.40 * sc, 0.14 * sc), m_shoe, parent=self.shin_R, bevel=(0.0 if is_pixel else 0.03 * sc))
         self.sc = sc
-        self.all_objs = [self.root, self.body, self.torso, self.head_piv, self.head, self.arm_L, self.arm_R, self.leg_L, self.leg_R]
+        self.all_objs = [self.root, self.body, self.torso, self.head_piv, self.head, self.arm_L, self.arm_R, self.forearm_L, self.forearm_R, self.leg_L, self.leg_R, self.shin_L, self.shin_R]
         self.all_objs.extend(self.badge_planes.values())
         self.all_objs.extend(self.note_planes.values())
         self.all_objs.extend(self.head_shells.values())
@@ -498,86 +546,124 @@ class CharacterRig:
         for lm in self.leg_meshes:
             lm.data.materials[0] = leg_mat
 
-        bz = 1.0 * sc
+        bz = (1.0 + 0.015 * math.sin(t_sec * math.pi * 1.4)) * sc
         bx_rot = 0.0
         bz_rot = 0.0
+        b_scale = (1.0, 1.0, 1.0)
         aL = aR = lL = lR = (0.0, 0.0, 0.0)
+        faL = faR = shL = shR = (0.0, 0.0, 0.0)
         h_rot = (0.0, 0.0, 0.0)
 
         if pose in ("walk", "run"):
-            hz = 2.5 if pose == "run" else 1.5
-            amp = 0.90 if pose == "run" else 0.55
+            hz = 2.6 if pose == "run" else 1.55
+            amp = 0.88 if pose == "run" else 0.52
             sw = math.sin(t_sec * math.pi * 2 * hz) * amp
             bz += abs(math.cos(t_sec * math.pi * 2 * hz)) * (0.14 if pose == "run" else 0.06) * sc
-            bx_rot = 0.20 if pose == "run" else 0.07
-            bz_rot = sw * 0.14
-            aL = (sw, 0, math.radians(-8))
-            aR = (-sw, 0, math.radians(8))
+            bx_rot = 0.22 if pose == "run" else 0.08
+            bz_rot = sw * 0.16
+            aL = (sw * 0.85, 0, math.radians(-8))
+            aR = (-sw * 0.85, 0, math.radians(8))
+            faL = (math.radians(-26 - 24 * max(0.0, -sw)), 0, 0)
+            faR = (math.radians(-26 - 24 * max(0.0, sw)), 0, 0)
             lL = (-sw, 0, 0); lR = (sw, 0, 0)
+            shL = (math.radians(max(6.0, 52.0 * max(0.0, sw))), 0, 0)
+            shR = (math.radians(max(6.0, 52.0 * max(0.0, -sw))), 0, 0)
             h_rot = (-bx_rot * 0.55, math.radians(5 * math.sin(t_sec * math.pi * hz)), -bz_rot * 0.5)
         elif pose == "jump":
-            arc = math.sin(min(1.0, phase * 1.4) * math.pi)
-            bz += arc * 0.95 * sc
-            aL = (math.radians(-145), 0, math.radians(-15))
-            aR = (math.radians(-145), 0, math.radians(15))
-            lL = (math.radians(25), 0, 0); lR = (math.radians(-20), 0, 0)
+            if phase < 0.14:
+                sq = phase / 0.14
+                bz -= 0.12 * sq * sc
+                b_scale = (1.0 + 0.08 * sq, 1.0 + 0.08 * sq, 1.0 - 0.14 * sq)
+                lL = (math.radians(-35 * sq), 0, 0); lR = (math.radians(-35 * sq), 0, 0)
+                shL = (math.radians(65 * sq), 0, 0); shR = (math.radians(65 * sq), 0, 0)
+            elif phase > 0.86:
+                sq = (1.0 - phase) / 0.14
+                bz -= 0.10 * sq * sc
+                b_scale = (1.0 + 0.09 * sq, 1.0 + 0.09 * sq, 1.0 - 0.12 * sq)
+                lL = (math.radians(-28 * sq), 0, 0); lR = (math.radians(-28 * sq), 0, 0)
+                shL = (math.radians(52 * sq), 0, 0); shR = (math.radians(52 * sq), 0, 0)
+            else:
+                arc = math.sin(((phase - 0.14) / 0.72) * math.pi)
+                bz += arc * 0.98 * sc
+                b_scale = (1.0 - 0.08 * arc, 1.0 - 0.08 * arc, 1.0 + 0.11 * arc)
+                aL = (math.radians(-140), 0, math.radians(-15))
+                aR = (math.radians(-140), 0, math.radians(15))
+                faL = (math.radians(-20), 0, 0); faR = (math.radians(-20), 0, 0)
+                lL = (math.radians(24), 0, 0); lR = (math.radians(-22), 0, 0)
+                shL = (math.radians(38), 0, 0); shR = (math.radians(48), 0, 0)
         elif pose == "sit":
-            bz = 0.52 * sc
+            bz = 0.56 * sc
             lL = (math.radians(-85), 0, 0); lR = (math.radians(-85), 0, 0)
-            aL = (math.radians(-15), 0, 0); aR = (math.radians(-15), 0, 0)
+            shL = (math.radians(82), 0, 0); shR = (math.radians(82), 0, 0)
+            aL = (math.radians(-18), 0, 0); aR = (math.radians(-18), 0, 0)
+            faL = (math.radians(-30), 0, 0); faR = (math.radians(-30), 0, 0)
         elif pose == "fall":
             t = min(1.0, phase * 1.6)
             bx_rot = math.radians(48 * t)
             bz = (1.0 - 0.45 * t) * sc
+            b_scale = (1.0 + 0.06 * t, 1.0 + 0.06 * t, 1.0 - 0.08 * t)
             aL = (math.radians(-50 * t), 0, math.radians(-22))
             aR = (math.radians(-50 * t), 0, math.radians(22))
             lL = (math.radians(-42 * t), 0, 0); lR = (math.radians(-24 * t), 0, 0)
+            shL = (math.radians(36 * t), 0, 0); shR = (math.radians(28 * t), 0, 0)
         elif pose == "climb":
             sw = math.sin(t_sec * math.pi * 3.0)
             bz += (0.25 + 0.55 * phase) * sc
             bx_rot = math.radians(12)
             bz_rot = sw * 0.08
-            aL = (math.radians(-135 + 32 * sw), 0, 0)
-            aR = (math.radians(-135 - 32 * sw), 0, 0)
-            lL = (math.radians(-35 - 28 * sw), 0, 0)
-            lR = (math.radians(-35 + 28 * sw), 0, 0)
+            aL = (math.radians(-115 + 30 * sw), 0, 0)
+            aR = (math.radians(-115 - 30 * sw), 0, 0)
+            faL = (math.radians(-45), 0, 0); faR = (math.radians(-45), 0, 0)
+            lL = (math.radians(-42 - 26 * sw), 0, 0)
+            lR = (math.radians(-42 + 26 * sw), 0, 0)
+            shL = (math.radians(58), 0, 0); shR = (math.radians(58), 0, 0)
             h_rot = (math.radians(-16), 0, 0)
         elif pose == "sneak":
             sw = math.sin(t_sec * math.pi * 2.2) * 0.36
             bz = 0.86 * sc + abs(math.cos(t_sec * math.pi * 2.2)) * 0.04 * sc
             bx_rot = math.radians(24)
             bz_rot = sw * 0.16
-            aL = (math.radians(-28) + sw, 0, math.radians(-10))
-            aR = (math.radians(-28) - sw, 0, math.radians(10))
-            lL = (math.radians(-20) - sw, 0, 0); lR = (math.radians(-20) + sw, 0, 0)
+            aL = (math.radians(-22) + sw, 0, math.radians(-10))
+            aR = (math.radians(-22) - sw, 0, math.radians(10))
+            faL = (math.radians(-38), 0, 0); faR = (math.radians(-38), 0, 0)
+            lL = (math.radians(-34) - sw, 0, 0); lR = (math.radians(-34) + sw, 0, 0)
+            shL = (math.radians(48), 0, 0); shR = (math.radians(48), 0, 0)
             h_rot = (math.radians(-16), math.radians(10 * math.sin(t_sec * 2.0)), -bz_rot * 0.5)
         elif pose == "look_scope":
-            aL = (math.radians(-92), 0, math.radians(18))
-            aR = (math.radians(-92), 0, math.radians(-18))
+            aL = (math.radians(-58), 0, math.radians(18))
+            aR = (math.radians(-58), 0, math.radians(-18))
+            faL = (math.radians(-56), 0, 0); faR = (math.radians(-56), 0, 0)
             h_rot = (math.radians(8), math.radians(8 * math.sin(t_sec * 1.4)), 0)
         elif pose == "pull_lever":
             pull = math.sin(min(1.0, phase * 1.3) * math.pi * 0.5)
             bx_rot = math.radians(-22 * pull)
-            aL = (math.radians(-78 + 30 * pull), 0, math.radians(12))
-            aR = (math.radians(-78 + 30 * pull), 0, math.radians(-12))
+            aL = (math.radians(-52 + 28 * pull), 0, math.radians(12))
+            aR = (math.radians(-52 + 28 * pull), 0, math.radians(-12))
+            faL = (math.radians(-32), 0, 0); faR = (math.radians(-32), 0, 0)
         elif pose == "hold_note":
-            aL = (math.radians(-68), 0, math.radians(16))
-            aR = (math.radians(-68), 0, math.radians(-16))
+            aL = (math.radians(-42), 0, math.radians(16))
+            aR = (math.radians(-42), 0, math.radians(-16))
+            faL = (math.radians(-48), 0, 0); faR = (math.radians(-48), 0, 0)
             h_rot = (math.radians(14), 0, 0)
         elif pose == "ride_bike":
             sw = math.sin(t_sec * math.pi * 4.5) * 0.35
-            bz = 0.78 * sc + abs(sw) * 0.04 * sc
+            bz = 0.80 * sc + abs(sw) * 0.04 * sc
             bx_rot = math.radians(16)
-            aL = (math.radians(-72), 0, math.radians(-10))
-            aR = (math.radians(-72), 0, math.radians(10))
-            lL = (math.radians(-48) + sw, 0, 0)
-            lR = (math.radians(-48) - sw, 0, 0)
+            aL = (math.radians(-48), 0, math.radians(-10))
+            aR = (math.radians(-48), 0, math.radians(10))
+            faL = (math.radians(-32), 0, 0); faR = (math.radians(-32), 0, 0)
+            lL = (math.radians(-58) + sw, 0, 0)
+            lR = (math.radians(-58) - sw, 0, 0)
+            shL = (math.radians(74) - sw * 0.6, 0, 0)
+            shR = (math.radians(74) + sw * 0.6, 0, 0)
             h_rot = (math.radians(-10), math.radians(6 * math.sin(t_sec * 3.0)), 0)
         elif pose == "cheer":
             hop = abs(math.sin(t_sec * math.pi * 3.2)) * 0.25 * sc
             bz += hop
-            aL = (math.radians(-155), 0, math.radians(-18))
-            aR = (math.radians(-155), 0, math.radians(18))
+            b_scale = (0.96, 0.96, 1.06) if hop > 0.1 else (1.04, 1.04, 0.95)
+            aL = (math.radians(-135), 0, math.radians(-18))
+            aR = (math.radians(-135), 0, math.radians(18))
+            faL = (math.radians(-22), 0, 0); faR = (math.radians(-22), 0, 0)
             h_rot = (math.radians(-8), 0, 0)
         elif pose == "handstand":
             bx_rot = math.radians(180)
@@ -587,30 +673,40 @@ class CharacterRig:
             aR = (math.radians(-170) - sw, 0, 0)
         elif pose == "wave":
             wv = math.sin(t_sec * math.pi * 4.5) * 0.45
-            aR = (math.radians(-145), 0, math.radians(25) + wv)
+            aR = (math.radians(-115), 0, math.radians(20))
+            faR = (math.radians(-35), 0, wv)
             h_rot = (0, math.radians(6 * math.sin(t_sec * math.pi * 3.0)), 0)
         elif pose == "point":
-            aR = (math.radians(-85), 0, math.radians(8))
+            aR = (math.radians(-78), 0, math.radians(8))
+            faR = (math.radians(-12), 0, 0)
             h_rot = (math.radians(-6), 0, 0)
         elif pose == "idle_talk":
             bob = math.sin(t_sec * math.pi * 2.5) * 0.03 * sc
             bz += bob
             bz_rot = math.radians(4 * math.sin(t_sec * math.pi * 1.6))
-            aL = (math.radians(-14 + 14 * math.sin(t_sec * math.pi * 2.5)), 0, math.radians(-6))
-            aR = (math.radians(-22 - 16 * math.sin(t_sec * math.pi * 2.5)), 0, math.radians(6))
+            aL = (math.radians(-10 + 10 * math.sin(t_sec * math.pi * 2.5)), 0, math.radians(-6))
+            aR = (math.radians(-18 - 12 * math.sin(t_sec * math.pi * 2.5)), 0, math.radians(6))
+            faL = (math.radians(-24 - 14 * math.sin(t_sec * math.pi * 2.5)), 0, 0)
+            faR = (math.radians(-34 + 16 * math.sin(t_sec * math.pi * 2.5)), 0, 0)
             h_rot = (math.radians(5 * math.sin(t_sec * math.pi * 2.0)), math.radians(7 * math.sin(t_sec * math.pi * 1.2)), 0)
 
         self.body.location = (0, 0, bz)
         self.body.rotation_euler = (bx_rot, 0, bz_rot)
+        self.body.scale = b_scale
         self.arm_L.rotation_euler = aL
         self.arm_R.rotation_euler = aR
+        self.forearm_L.rotation_euler = faL
+        self.forearm_R.rotation_euler = faR
         self.leg_L.rotation_euler = lL
         self.leg_R.rotation_euler = lR
+        self.shin_L.rotation_euler = shL
+        self.shin_R.rotation_euler = shR
         self.head_piv.rotation_euler = h_rot
 
-        for obj in (self.root, self.body, self.arm_L, self.arm_R, self.leg_L, self.leg_R, self.head_piv):
+        for obj in (self.root, self.body, self.arm_L, self.arm_R, self.forearm_L, self.forearm_R, self.leg_L, self.leg_R, self.shin_L, self.shin_R, self.head_piv):
             obj.keyframe_insert("location", frame=frame)
             obj.keyframe_insert("rotation_euler", frame=frame)
+        self.body.keyframe_insert("scale", frame=frame)
 
 
 # ---------------------------------------------------------------- 3D environments & props
@@ -716,7 +812,7 @@ def _sync_glb_materials(mesh_data, filename: str):
 def _load_glb_parts(filename: str):
     if filename in _GLB_CACHE:
         return _GLB_CACHE[filename]
-    fpath = os.path.join(ASSETS_DIR, filename) if ASSETS_DIR else ""
+    fpath = filename if os.path.isabs(filename) else (os.path.join(ASSETS_DIR, filename) if ASSETS_DIR else "")
     if not fpath or not os.path.exists(fpath):
         print(f"[blender_story] GLB missing: {fpath}")
         _GLB_CACHE[filename] = []
@@ -748,8 +844,10 @@ def _load_glb_parts(filename: str):
     norm_xform = Matrix.Scale(1.0 / raw_h, 4) @ Matrix.Translation((-cx, -cy, -min_z))
 
     parts = []
+    is_external = os.path.isabs(filename)
     for o in meshes:
-        _sync_glb_materials(o.data, filename)
+        if not is_external:
+            _sync_glb_materials(o.data, filename)
         o.data.use_fake_user = True
         parts.append((o.data, norm_xform @ o.matrix_world))
     for o in new_objs:
@@ -780,8 +878,108 @@ def _place_glb(filename: str, parent, loc, height: float = 4.0, rot_z: float = 0
 
 def _add_sky_clouds(root):
     m_cld = make_mat("sky_cloud_soft", rgba((246, 250, 255)), rough=0.85)
-    for cx, cy, cz, sc in ((-9.5, 22.0, 8.8, 1.3), (2.2, 25.0, 10.2, 1.5), (10.5, 21.0, 8.5, 1.2)):
-        add_sphere(f"cld_{int(cx)}", (cx, cy, cz), sc, m_cld, parent=root, scale=(1.9, 0.8, 0.65), segs=12, rings=8)
+    is_blocky = (DOMAIN_SET.get("sky_style") == "blocky_voxel" or DOMAIN_STYLE == "pixel_voxel")
+    for idx, (cx, cy, cz, sc) in enumerate(((-9.5, 22.0, 8.8, 1.3), (2.2, 25.0, 10.2, 1.5), (10.5, 21.0, 8.5, 1.2))):
+        if is_blocky:
+            add_box(f"cld_{idx}", (cx, cy, cz), (3.8 * sc, 2.2 * sc, 0.7 * sc), m_cld, parent=root, bevel=0)
+            add_box(f"cldb_{idx}", (cx + 0.6 * sc, cy, cz + 0.45 * sc), (2.0 * sc, 1.6 * sc, 0.6 * sc), m_cld, parent=root, bevel=0)
+        else:
+            add_sphere(f"cld_{idx}", (cx, cy, cz), sc, m_cld, parent=root, scale=(1.9, 0.8, 0.65), segs=12, rings=8)
+
+
+def _build_domain_piece(root, piece: dict, idx: int):
+    kind = str(piece.get("kind") or "market_stall").lower()
+    x = float(piece.get("x", 4.0))
+    y = float(piece.get("y", 7.0))
+    sc = max(0.6, min(1.8, float(piece.get("scale", 1.0))))
+    rz = math.radians(float(piece.get("rot_z", 0.0)))
+    col_hex = piece.get("color") or "#d99b52"
+    piv = add_empty(f"dpiece_{idx}_{kind}", (x, y, 0.0), parent=root)
+    piv.rotation_euler = (0.0, 0.0, rz)
+    piv.scale = (sc, sc, sc)
+
+    m_col = make_mat(f"dp_col_{idx}_{col_hex}", hex_rgba(col_hex), rough=0.68)
+    m_wood = _env_tex_mat("pixel_wood" if DOMAIN_STYLE == "pixel_voxel" else "wood_planks", rgba((132, 88, 52)), rough=0.78)
+    m_stone = _env_tex_mat("pixel_stone" if DOMAIN_STYLE == "pixel_voxel" else "concrete_bunker", rgba((142, 146, 152)), rough=0.82)
+    m_dark = make_mat(f"dp_dark_{idx}", rgba((42, 46, 56)), rough=0.7)
+    m_gold = make_mat(f"dp_gold_{idx}", rgba((238, 192, 62)), rough=0.35, metal=0.5)
+    m_glow = make_mat(f"dp_glow_{idx}_{col_hex}", hex_rgba(col_hex, (70, 220, 255)), rough=0.2, emit=1.2)
+    m_sign = _env_tex_mat("sign_board", rgba((238, 224, 188)), rough=0.55, emit=0.22)
+
+    if kind == "voxel_house":
+        b1 = add_box(f"vh_w_{idx}", (0, 0, 1.5), (3.8, 3.4, 3.0), m_wood, parent=piv, bevel=0)
+        apply_box_uv(b1, scale=1.5)
+        add_box(f"vh_r1_{idx}", (0, 0, 3.25), (4.3, 3.9, 0.55), m_stone, parent=piv, bevel=0)
+        add_box(f"vh_r2_{idx}", (0, 0, 3.75), (3.1, 2.8, 0.50), m_stone, parent=piv, bevel=0)
+        add_box(f"vh_dr_{idx}", (0, -1.72, 0.95), (1.0, 0.12, 1.9), m_dark, parent=piv, bevel=0)
+        add_box(f"vh_wn_{idx}", (1.1, -1.72, 1.8), (0.85, 0.12, 0.85), make_mat("vw_lit", rgba((248, 224, 140)), emit=0.8), parent=piv, bevel=0)
+    elif kind == "voxel_tree":
+        m_leaf = _env_tex_mat("pixel_leaves", hex_rgba(col_hex, (62, 142, 56)), rough=0.82)
+        tr = add_box(f"vt_tr_{idx}", (0, 0, 1.3), (0.65, 0.65, 2.6), m_wood, parent=piv, bevel=0)
+        apply_box_uv(tr, scale=1.0)
+        for cz, cw in ((2.7, 2.7), (3.45, 2.1), (4.05, 1.25)):
+            lf = add_box(f"vt_lf_{idx}_{int(cz*10)}", (0, 0, cz), (cw, cw, 0.85), m_leaf, parent=piv, bevel=0)
+            apply_box_uv(lf, scale=1.2)
+    elif kind == "obby_platform":
+        m_stud = _env_tex_mat("stud_plastic", hex_rgba(col_hex, (44, 184, 232)), rough=0.38)
+        for st, (ox, oy, oz) in enumerate(((0, 0, 0.55), (-1.2, 0.9, 1.35), (1.1, 1.7, 2.15))):
+            pl = add_box(f"ob_{idx}_{st}", (ox, oy, oz), (1.6, 1.4, 0.45), m_stud, parent=piv, bevel=0.02)
+            apply_box_uv(pl, scale=1.0)
+    elif kind == "neon_portal":
+        add_box(f"np_L_{idx}", (-1.45, 0, 1.85), (0.45, 0.55, 3.7), m_dark, parent=piv, bevel=0.04)
+        add_box(f"np_R_{idx}", (1.45, 0, 1.85), (0.45, 0.55, 3.7), m_dark, parent=piv, bevel=0.04)
+        add_box(f"np_T_{idx}", (0, 0, 3.65), (3.4, 0.65, 0.5), m_dark, parent=piv, bevel=0.04)
+        add_box(f"np_C_{idx}", (0, 0, 1.85), (2.4, 0.14, 3.1), m_glow, parent=piv, bevel=0)
+    elif kind == "bank_vault":
+        add_box(f"bv_w_{idx}", (0, 0, 2.2), (6.2, 2.4, 4.4), m_stone, parent=piv, bevel=0.05)
+        add_cyl(f"bv_d_{idx}", (0, -1.25, 1.75), 1.45, 0.28, m_dark, parent=piv, rot=(math.radians(90), 0, 0))
+        add_cyl(f"bv_k_{idx}", (0, -1.42, 1.75), 0.42, 0.16, m_gold, parent=piv, rot=(math.radians(90), 0, 0))
+        add_plane(f"bv_sg_{idx}", (0, -1.24, 3.7), (2.6, 0.9), (math.radians(90), 0, 0), m_sign, parent=piv)
+    elif kind == "market_stall":
+        m_wall = _env_tex_mat("terracotta_plaster", hex_rgba(col_hex, (232, 148, 72)), rough=0.78)
+        m_awn = make_mat(f"awn_{idx}", rgba((224, 62, 54)), rough=0.65)
+        b_cnt = add_box(f"ms_cnt_{idx}", (0, -0.35, 0.52), (3.0, 1.1, 1.04), m_wood, parent=piv, bevel=0.03)
+        apply_box_uv(b_cnt, scale=1.2)
+        b_bk = add_box(f"ms_bk_{idx}", (0, 0.85, 1.5), (3.1, 0.5, 3.0), m_wall, parent=piv, bevel=0.04)
+        apply_box_uv(b_bk, scale=1.2)
+        for px in (-1.38, 1.38):
+            add_cyl(f"ms_p_{idx}_{int(px*10)}", (px, -0.78, 1.4), 0.08, 2.8, m_wood, parent=piv)
+        rf = add_box(f"ms_rf_{idx}", (0, -0.05, 2.88), (3.3, 2.1, 0.25), m_awn, parent=piv, bevel=0.04)
+        rf.rotation_euler = (math.radians(14), 0, 0)
+        add_plane(f"ms_sg_{idx}", (0, -0.92, 2.45), (2.2, 0.8), (math.radians(90), 0, 0), m_sign, parent=piv)
+    elif kind == "dome_building":
+        m_wall = _env_tex_mat("terracotta_plaster", hex_rgba(col_hex, (238, 194, 120)), rough=0.76)
+        bd = add_box(f"db_b_{idx}", (0, 0, 1.9), (4.4, 3.8, 3.8), m_wall, parent=piv, bevel=0.06)
+        apply_box_uv(bd, scale=1.4)
+        add_sphere(f"db_dm_{idx}", (0, 0, 3.85), 1.65, m_col, parent=piv, scale=(1.1, 1.0, 0.78), segs=18, rings=10)
+        add_box(f"db_dr_{idx}", (0, -1.92, 1.05), (1.15, 0.14, 2.1), m_dark, parent=piv, bevel=0.04)
+    elif kind == "palace_arch":
+        for px in (-2.4, 2.4):
+            add_cyl(f"pa_p_{idx}_{int(px*10)}", (px, 0, 2.1), 0.42, 4.2, m_col, parent=piv)
+        add_box(f"pa_bm_{idx}", (0, 0, 4.35), (6.0, 1.1, 0.7), m_col, parent=piv, bevel=0.05)
+        add_sphere(f"pa_cr_{idx}", (0, 0, 5.25), 1.15, m_gold, parent=piv, scale=(1.2, 0.7, 0.85), segs=16, rings=10)
+    elif kind in ("sakura_tree", "palm_tree"):
+        tr_col = rgba((98, 66, 46))
+        m_tr = make_mat(f"tr_w_{idx}", tr_col, rough=0.85)
+        add_cyl(f"tr_c_{idx}", (0, 0, 1.45), 0.24, 2.9, m_tr, parent=piv)
+        lf_rgba = rgba((244, 152, 186)) if kind == "sakura_tree" else rgba((64, 156, 58))
+        m_lf = make_mat(f"tr_lf_{idx}_{kind}", lf_rgba, rough=0.72)
+        for ox, oy, oz, rad in ((-0.7, 0.0, 3.0, 1.05), (0.75, 0.2, 3.1, 1.0), (0.0, -0.3, 3.55, 1.15)):
+            add_sphere(f"lf_{idx}_{int(ox*10)}", (ox, oy, oz), rad, m_lf, parent=piv, scale=(1.15, 1.05, 0.78), segs=14, rings=8)
+    elif kind == "cyber_tower":
+        m_nd = _env_tex_mat("neon_grid", rgba((28, 36, 56)), rough=0.45)
+        tw = add_box(f"ct_b_{idx}", (0, 0, 4.8), (3.4, 3.4, 9.6), m_nd, parent=piv, bevel=0.05)
+        apply_box_uv(tw, scale=1.8)
+        add_box(f"ct_rg_{idx}", (0, 0, 8.6), (3.7, 3.7, 0.25), m_glow, parent=piv, bevel=0)
+        add_cyl(f"ct_sp_{idx}", (0, 0, 10.8), 0.12, 2.6, m_glow, parent=piv)
+    elif kind in ("torch_pillar", "redstone_lamp"):
+        add_box(f"tp_b_{idx}", (0, 0, 1.1), (0.72, 0.72, 2.2), m_stone, parent=piv, bevel=0.02 if DOMAIN_STYLE != "pixel_voxel" else 0)
+        add_box(f"tp_g_{idx}", (0, 0, 2.45), (0.62, 0.62, 0.55), m_glow, parent=piv, bevel=0)
+    else:  # wooden_fence
+        for fx in (-1.2, 0.0, 1.2):
+            add_box(f"wf_p_{idx}_{int(fx*10)}", (fx, 0, 0.65), (0.22, 0.22, 1.3), m_wood, parent=piv, bevel=0)
+        add_box(f"wf_r1_{idx}", (0, 0, 0.45), (2.7, 0.14, 0.16), m_wood, parent=piv, bevel=0)
+        add_box(f"wf_r2_{idx}", (0, 0, 0.95), (2.7, 0.14, 0.16), m_wood, parent=piv, bevel=0)
 
 
 def _env_tex_mat(key: str, fallback_rgba, rough=0.82, emit=0.0):
@@ -899,31 +1097,44 @@ def build_env(name):
         if not _place_glb("trees_tall.glb", root, (6.8, 5.8, 0), height=4.0):
             _make_tree(root, (6.8, 5.5, 0), 1.2)
         _add_sky_clouds(root)
-    else:  # suburban_street / city canyon with textured tall buildings
-        m_road = _env_tex_mat("asphalt_city", rgba((64, 68, 76)), rough=0.92)
+    else:  # suburban_street / domain-driven primary outdoor set
+        road_tex_k = str(DOMAIN_SET.get("road_texture") or ("cobble_street" if DOMAIN_STYLE in ("stylized_cartoon", "heroic_epic") else "asphalt_city"))
+        ground_tex_k = str(DOMAIN_SET.get("ground_texture") or ("pixel_grass" if DOMAIN_STYLE == "pixel_voxel" else "concrete_bunker"))
+        wall_tex_k = str(DOMAIN_SET.get("wall_texture") or ("terracotta_plaster" if DOMAIN_STYLE == "stylized_cartoon" else "building_grid"))
+        m_road = _env_tex_mat(road_tex_k, rgba((68, 72, 80)), rough=0.90)
         m_line = make_mat("road_line", rgba((225, 188, 60)), rough=0.6)
-        m_walk = _env_tex_mat("concrete_bunker", rgba((166, 162, 152)), rough=0.88)
-        m_lawn = make_mat("lawn", rgba((68, 128, 54)), rough=0.9)
-        m_tower = _env_tex_mat("building_grid", rgba((124, 128, 134)), rough=0.82)
-        add_box("lawn", (0, 2, -0.25), (48, 48, 0.5), m_lawn, parent=root, bevel=0)
+        m_walk = _env_tex_mat(ground_tex_k, rgba((166, 162, 152)), rough=0.88)
+        m_lawn = _env_tex_mat(ground_tex_k, rgba((74, 134, 58)), rough=0.90) if DOMAIN_STYLE == "pixel_voxel" else make_mat("lawn", rgba((68, 128, 54)), rough=0.9)
+        m_tower = _env_tex_mat(wall_tex_k, rgba((124, 128, 134)), rough=0.82)
+        gl = add_box("lawn", (0, 2, -0.25), (48, 48, 0.5), m_lawn, parent=root, bevel=0)
+        apply_box_uv(gl, scale=12.0)
         rd = add_box("road", (0, 2.0, 0.01), (8.4, 44.0, 0.04), m_road, parent=root, bevel=0)
-        apply_box_uv(rd, scale=3.5)
+        apply_box_uv(rd, scale=4.0)
         swL = add_box("sidewalkL", (-5.4, 2.0, 0.03), (2.4, 44.0, 0.08), m_walk, parent=root, bevel=0)
         swR = add_box("sidewalkR", (5.4, 2.0, 0.03), (2.4, 44.0, 0.08), m_walk, parent=root, bevel=0)
-        apply_box_uv(swL, scale=2.5); apply_box_uv(swR, scale=2.5)
-        for dy in range(-4, 24, 4):
-            add_box(f"dash_{dy}", (0, dy, 0.035), (0.18, 1.8, 0.02), m_line, parent=root, bevel=0)
-        for lx in (-4.3, 4.3):
-            _place_glb("road_lamps.glb", root, (lx, 5.2, 0), height=3.6)
-        # Flanking textured skyscraper canyon walls (leaving center sky aisle clear!)
-        for bx, by, bh in ((-6.8, 7.5, 11.5), (6.8, 8.0, 12.5), (-7.2, 14.5, 15.0), (7.2, 15.0, 14.0), (-5.2, 19.5, 10.5), (5.2, 20.0, 11.0)):
-            tw_b = add_box(f"tower_{int(bx)}_{int(by)}", (bx, by, bh * 0.5), (4.6, 5.2, bh), m_tower, parent=root, bevel=0.06)
-            apply_box_uv(tw_b, scale=1.6)
-        for bx, by, bh, mod in ((-4.2, 11.2, 4.8, "building_a.glb"), (4.2, 11.6, 5.2, "building_b.glb")):
-            _place_glb(mod, root, (bx, by, 0), height=bh)
-        _place_glb("trees.glb", root, (-3.6, 8.2, 0), height=3.2)
-        _place_glb("trees_tall.glb", root, (3.6, 8.6, 0), height=3.6)
+        apply_box_uv(swL, scale=3.5); apply_box_uv(swR, scale=3.5)
+        if DOMAIN_STYLE in ("realistic_pbr", "stud_plastic", "sci_fi_neon") and not DOMAIN_SET.get("set_pieces"):
+            for dy in range(-4, 24, 4):
+                add_box(f"dash_{dy}", (0, dy, 0.035), (0.18, 1.8, 0.02), m_line, parent=root, bevel=0)
+            for lx in (-4.3, 4.3):
+                _place_glb("road_lamps.glb", root, (lx, 5.2, 0), height=3.6)
+            for bx, by, bh in ((-6.8, 7.5, 11.5), (6.8, 8.0, 12.5), (-7.2, 14.5, 15.0), (7.2, 15.0, 14.0)):
+                tw_b = add_box(f"tower_{int(bx)}_{int(by)}", (bx, by, bh * 0.5), (4.6, 5.2, bh), m_tower, parent=root, bevel=0.06)
+                apply_box_uv(tw_b, scale=1.6)
         _add_sky_clouds(root)
+
+    # Inject Gemini's domain-authentic architectural set pieces + Poly Haven CC0 glTF props
+    for idx_p, piece in enumerate((DOMAIN_SET.get("set_pieces") or [])[:7]):
+        try:
+            _build_domain_piece(root, piece, idx_p)
+        except Exception as e:  # noqa: BLE001
+            print(f"[blender_story] piece skipped: {e}")
+    for idx_ph, ph_info in enumerate((DOMAIN_SET.get("polyhaven_models") or [])[:2]):
+        ph_path = (ph_info or {}).get("path")
+        if ph_path and os.path.exists(ph_path):
+            px = -2.9 if idx_ph % 2 == 0 else 3.0
+            py = 5.4 + idx_ph * 2.2
+            _place_glb(ph_path, root, (px, py, 0.0), height=1.8, rot_z=math.radians(20 if idx_ph % 2 == 0 else -20))
 
     _ENV_ROOTS[name] = root
     return root
@@ -1209,13 +1420,20 @@ def setup_lighting(mood="daylight", sky_key="", atmosphere="clear"):
                 _SKY_PLANES[mname] = pl
             _SKY_PLANES[mname].hide_render = (mname != active_sky)
 
-        # Glowing 3D sun / moon disc in sky (matte diffuse so Workbench never puts a plastic highlight on the sun)
+        # Glowing 3D sun / moon disc in sky (cubic for pixel_voxel, smooth sphere otherwise)
         cel_mat = make_mat(f"celestial_{mood}", cel_col, rough=1.0, emit=1.15)
         if _CELESTIAL_OBJ is None:
-            _CELESTIAL_OBJ = add_sphere("sky_celestial", (4.5, 32.0, cel_z), 1.55, cel_mat, scale=(1.0, 0.25, 1.0), segs=16, rings=10)
+            if DOMAIN_SET.get("sky_style") == "blocky_voxel" or DOMAIN_STYLE == "pixel_voxel":
+                _CELESTIAL_OBJ = add_box("sky_celestial", (4.5, 32.0, cel_z), (2.8, 0.4, 2.8), cel_mat, bevel=0)
+            else:
+                _CELESTIAL_OBJ = add_sphere("sky_celestial", (4.5, 32.0, cel_z), 1.55, cel_mat, scale=(1.0, 0.25, 1.0), segs=16, rings=10)
         else:
             _CELESTIAL_OBJ.location = (4.5, 32.0, cel_z)
             _CELESTIAL_OBJ.data.materials[0] = cel_mat
+
+    ldir = (-0.52, -0.58, 0.62) if mood == "sunset" else ((0.35, -0.45, 0.82) if mood == "daylight" else (-0.25, -0.50, 0.80))
+    if REQ_ENGINE == "WORKBENCH" and hasattr(scene.display, "light_direction"):
+        scene.display.light_direction = ldir
 
     if "sun" not in bpy.data.objects:
         sun = bpy.data.lights.new("sun", "SUN")
@@ -1259,9 +1477,13 @@ def configure_renderer(engine_mode):
         scene.render.engine = "BLENDER_WORKBENCH"
         scene.display.shading.light = "STUDIO"
         scene.display.shading.color_type = "TEXTURE"
-        scene.display.shading.show_shadows = False
+        scene.display.shading.show_shadows = True
+        scene.display.shading.shadow_intensity = 0.45
         scene.display.shading.show_specular_highlight = True
-        scene.display.shading.show_cavity = False
+        scene.display.shading.show_cavity = True
+        scene.display.shading.cavity_type = "BOTH"
+        scene.display.shading.cavity_ridge_factor = 0.85
+        scene.display.shading.cavity_valley_factor = 1.15
         if not TRANSPARENT_BG:
             scene.display.shading.background_type = "WORLD"
     else:
@@ -1417,8 +1639,11 @@ def render_one_scene(sc):
                     focus_yaw = yaw
 
             off, tz = _cam_offsets(cam_type, tp, focus_yaw)
-            cam_tgt.location = (focus_pos[0], focus_pos[1], tz)
-            cam.location = (focus_pos[0] + off.x, focus_pos[1] + off.y, off.z)
+            t_sec_cam = (fr - 1) / FPS
+            hx = 0.024 * math.sin(t_sec_cam * 2.1)
+            hz = 0.018 * math.cos(t_sec_cam * 1.6)
+            cam_tgt.location = (focus_pos[0] + hx * 0.4, focus_pos[1], tz + hz * 0.4)
+            cam.location = (focus_pos[0] + off.x + hx, focus_pos[1] + off.y, off.z + hz)
             cam_tgt.keyframe_insert("location", frame=fr)
             cam.keyframe_insert("location", frame=fr)
 
@@ -1427,7 +1652,7 @@ def render_one_scene(sc):
         for ch in chars:
             rg = rigs.get(ch.get("id"))
             if rg:
-                anim_objs.extend([o for o in (rg.root, rg.body, rg.arm_L, rg.arm_R, rg.leg_L, rg.leg_R, rg.head_piv,
+                anim_objs.extend([o for o in (rg.root, rg.body, rg.arm_L, rg.arm_R, rg.forearm_L, rg.forearm_R, rg.leg_L, rg.leg_R, rg.shin_L, rg.shin_R, rg.head_piv,
                                   rg.brow_L, rg.brow_R, rg.mouth_closed, rg.mouth_open) if o is not None] + list(rg.eye_objs) + list(rg.head_shells.values()))
         for o in anim_objs:
             try:

@@ -4,6 +4,7 @@ and 3D environments (story_3d), with 2D storyboard fallback when needed.
 import re
 
 import config
+import domain_scene
 import llm
 import scene_engine
 import trend_learner
@@ -390,6 +391,13 @@ def direct_3d(script: dict, portrait: bool) -> dict:
     script["rig_style"] = str(story_p.get("rig_style") or next(iter(cast.values())).get("rig_style") or "stylized")
     script["music_style"] = str(story_p.get("music_style") or md.get("music_style") or "mystery_suspense")
     script["world_look"] = wl
+    prof = script.get("_profile") or getattr(config, "ACTIVE_PROFILE", None) or {}
+    if not script.get("domain_set"):
+        dom_set = domain_scene.design_domain_set(prof, story_p, vbp, title=script.get("title", ""))
+        script["domain_set"] = dom_set
+    else:
+        dom_set = script["domain_set"]
+    print(f"[director:domain] style={dom_set.get('visual_style')} sign={dom_set.get('sign_text')} hand={dom_set.get('hand_prop')} pieces={len(dom_set.get('set_pieces') or [])} polyhaven={len(dom_set.get('polyhaven_models') or [])}")
 
     visual_ctx = trend_learner.visual_prompt_block(vbp) if vbp else ""
     story_ctx = ""

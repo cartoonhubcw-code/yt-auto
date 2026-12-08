@@ -379,12 +379,15 @@ def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
     for s in segs:
         cmd += ["-i", s.name]
-    voice, mus, sfx = aux
+    voice, mus, sfx = aux[:3]
+    amb = aux[3] if len(aux) > 3 else None
     cmd += ["-i", voice.name]
     if mus:
         cmd += ["-i", mus.name]
     if sfx:
         cmd += ["-i", sfx.name]
+    if amb:
+        cmd += ["-i", amb.name]
 
     f = []
     if mode == "xfade" and n > 1 and T > 0:
@@ -402,20 +405,28 @@ def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
     f.append("[vx]ass=captions.ass[v]")
 
     vi = n
+    next_idx = vi + 1
     f.append(f"[{vi}:a]aresample=44100,aformat=channel_layouts=stereo[vo]")
     mix_in = []
     if mus:
-        mi = vi + 1
+        mi = next_idx
+        next_idx += 1
         f.append("[vo]asplit=2[vo1][vo2]")
-        f.append(f"[{mi}:a]volume={config.MUSIC_VOLUME},aresample=44100,aformat=channel_layouts=stereo[mu]")
-        f.append("[mu][vo2]sidechaincompress=threshold=0.02:ratio=9:attack=10:release=350:makeup=1[duck]")
+        f.append(f"[{mi}:a]volume={config.MUSIC_VOLUME},highpass=f=85,aresample=44100,aformat=channel_layouts=stereo[mu]")
+        f.append("[mu][vo2]sidechaincompress=threshold=0.032:ratio=4.5:attack=15:release=550:makeup=1[duck]")
         mix_in = ["[vo1]", "[duck]"]
     else:
         mix_in = ["[vo]"]
     if sfx:
-        si = vi + (2 if mus else 1)
+        si = next_idx
+        next_idx += 1
         f.append(f"[{si}:a]volume={config.SFX_VOLUME},aresample=44100,aformat=channel_layouts=stereo[sx]")
         mix_in.append("[sx]")
+    if amb:
+        ai = next_idx
+        next_idx += 1
+        f.append(f"[{ai}:a]volume=0.22,aresample=44100,aformat=channel_layouts=stereo[ab]")
+        mix_in.append("[ab]")
     f.append("".join(mix_in) + f"amix=inputs={len(mix_in)}:duration=first:normalize=0,"
              "loudnorm=I=-16:TP=-1.5:LRA=11[a]")
     cmd += ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
@@ -485,9 +496,10 @@ def assemble(script, audios, work: Path, fmt: dict):
     voice = _voice_track(audios, Ls, work)
     trans = _pick_transitions(n, script["title"], fmt)
 
-    # sound effects on the cuts, music under everything
-    mus = sfx = None
+    # sound effects on cuts + storyboard poses/props/emotions, music + world ambience under everything
+    mus = sfx = amb = None
     seed = zlib.crc32(script["title"].encode("utf-8"))
+    dom_style = str((script.get("domain_set") or {}).get("visual_style") or "")
     if music and config.MUSIC:
         try:
             m_style = script.get("music_style") or (script.get("_story") or {}).get("music_style") or "mystery_suspense"
@@ -506,6 +518,7 @@ def assemble(script, audios, work: Path, fmt: dict):
                 story_arc=(use_3d_story or getattr(config, "VISUAL_STYLE", "") == "story_3d"),
                 music_style=m_style,
                 scene_cues=scene_cues or None,
+                domain_style=dom_style,
             )
         except Exception as e:  # noqa: BLE001
             print(f"[music] skipped: {e}")
@@ -518,22 +531,67 @@ def assemble(script, audios, work: Path, fmt: dict):
                 acc += acts[i] - T
             ev += [(t - 0.02, k) for t, k in cuts_abs]
             cur_t = 0.0
+            env_spans = []
             for i, s in enumerate(scenes):
-                if (s.get("story_3d") or {}).get("overlay") == "mist":
+                sc_len = Ls[i] if i < len(Ls) else 4.0
+                st3 = s.get("story_3d") or {}
+                env_spans.append((cur_t, cur_t + sc_len, st3.get("env") or "suburban_street", st3.get("mood") or "daylight"))
+                if st3.get("overlay") == "mist":
                     ev.append((cur_t + 0.15, "hiss"))
-                cur_t += Ls[i]
-            sfx = music.make_sfx(total, ev, work / "sfx.wav")
+                if st3.get("note_text") or st3.get("overlay") == "note":
+                    ev.append((cur_t + 0.18, "pop"))
+                if st3.get("music_cue") == "climax":
+                    if cur_t >= 0.75:
+                        ev.append((cur_t - 0.72, "riser"))
+                    ev.append((cur_t + 0.04, "stinger"))
+                if st3.get("crowd") in ("few", "horde") and i % 2 == 0:
+                    ev.append((cur_t + 0.25, "cheer" if st3.get("crowd_style") in ("villagers", "fans") else "hiss"))
+                shots = st3.get("shots") or []
+                for k_sh, sh in enumerate(shots):
+                    sh_t = cur_t + sc_len * (k_sh / max(1, len(shots)))
+                    for ch in (sh.get("chars") or [])[:2]:
+                        px = float((ch.get("pos") or [0.0, 0.0])[0]) / 2.2
+                        pose = str(ch.get("pose") or "")
+                        emo = str(ch.get("emotion") or "")
+                        if pose == "jump":
+                            ev.append((sh_t + 0.05, "boing", px))
+                            ev.append((sh_t + 0.55, "thud", px))
+                        elif pose == "fall":
+                            ev.append((sh_t + 0.04, "whoosh_r", px))
+                            ev.append((sh_t + 0.42, "thud", px))
+                        elif pose in ("walk", "run", "sneak"):
+                            ev.append((sh_t + 0.10, "footstep", px))
+                            ev.append((sh_t + 0.48, "footstep", px))
+                        elif pose == "ride_bike":
+                            ev.append((sh_t + 0.12, "bell", px))
+                        elif pose == "pull_lever":
+                            ev.append((sh_t + 0.22, "clunk", px))
+                        elif pose == "cheer" or emo == "happy":
+                            if k_sh > 0 or pose == "cheer":
+                                ev.append((sh_t + 0.12, "sparkle", px))
+                        elif emo == "shocked" and st3.get("music_cue") != "climax":
+                            ev.append((sh_t + 0.08, "hit", px))
+                cur_t += sc_len
+            sfx_ov = {}
+            try:
+                import audio_sources
+                sfx_ov = audio_sources.resolve_sfx_clips({str(e[1]) for e in ev}, work)
+            except Exception:  # noqa: BLE001
+                sfx_ov = {}
+            sfx = music.make_sfx(total, ev, work / "sfx.wav", sfx_overrides=sfx_ov)
+            if env_spans and hasattr(music, "make_ambience"):
+                amb = music.make_ambience(total + 1.0, env_spans, work / "ambience.wav")
         except Exception as e:  # noqa: BLE001
             print(f"[sfx] skipped: {e}")
 
     try:
         if pre_3d and T == 0.0:
-            _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "concat")
+            _final(segs, acts, Ls, T, trans, (voice, mus, sfx, amb), total, fmt, work, "concat")
         else:
-            _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "xfade")
+            _final(segs, acts, Ls, T, trans, (voice, mus, sfx, amb), total, fmt, work, "xfade")
     except RuntimeError as e:
         print(f"[edit] transitions failed, plain cuts instead: {str(e)[:600]}")
-        _final(segs, acts, Ls, T, trans, (voice, mus, sfx), total, fmt, work, "concat")
+        _final(segs, acts, Ls, T, trans, (voice, mus, sfx, amb), total, fmt, work, "concat")
     return work / "final.mp4", sorted(set(credits))
 
 

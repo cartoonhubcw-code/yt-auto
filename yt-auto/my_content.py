@@ -304,6 +304,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
         sk = _skeleton(item, scenes)
         sk["_story"] = story_pack
         sk["_visual_blueprint"] = vbp
+        sk["_profile"] = prof
         if is_story_mode:
             sk["tags"] = list(prof.get("tags") or [])[:8]
             sk["_fact"] = {"skipped": True, "reason": "Story mode (imaginary narrative)", "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": []}
@@ -372,6 +373,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
         if is_story_mode:
             script["_story"] = story_pack
             script["_visual_blueprint"] = vbp
+            script["_profile"] = prof
             script["_fact"] = {
                 "skipped": True,
                 "reason": "Story mode (imaginary narrative)",
@@ -390,6 +392,7 @@ def to_script(item, kind, prof=None, dry=False, discovery_block="", extra_querie
     verified, trad, unverified, bad = report(checks)
     script["_story"] = story_pack
     script["_visual_blueprint"] = vbp
+    script["_profile"] = prof
     script["_fact"] = {
         "skipped": False,
         "supported": len(verified),

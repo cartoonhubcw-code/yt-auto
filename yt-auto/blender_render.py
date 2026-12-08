@@ -20,8 +20,8 @@ import config
 import textures_3d
 
 HERE = Path(__file__).parent
-RENDER_FPS = 15
-BATCH_SCENES = 3
+RENDER_FPS = 18
+BATCH_SCENES = 2
 TEMPLATES = {"3d_cut": "cut", "3d_stack": "stack", "3d_gears": "gears"}
 FALLBACK_2D = {"3d_cut": "blocks", "3d_stack": "flow", "3d_gears": "cycle"}
 
@@ -295,6 +295,8 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
     faces_dir.mkdir(parents=True, exist_ok=True)
     badges_dir.mkdir(parents=True, exist_ok=True)
 
+    dom_set = script.get("domain_set") or {}
+    style_mode = str(dom_set.get("visual_style") or "stylized_cartoon")
     cast_raw = script.get("cast") or {}
     # Collect used emotions per char and used badges
     used_emos = {cid: {"neutral", "determined"} for cid in cast_raw}
@@ -318,17 +320,17 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         hstyle = cinfo.get("hair_style", "short")
         for emo in sorted(used_emos.get(cid, {"neutral"})):
             fp = faces_dir / f"{cid}_{emo}.png"
-            textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, emo, fp, mouth_open=False, face_features=feats)
+            textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, emo, fp, mouth_open=False, face_features=feats, style_mode=style_mode)
             ftex[emo] = str(fp)
             fp_talk = faces_dir / f"{cid}_{emo}_talk.png"
-            textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, emo, fp_talk, mouth_open=True, face_features=feats)
+            textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, emo, fp_talk, mouth_open=True, face_features=feats, style_mode=style_mode)
             ftex[f"{emo}_talk"] = str(fp_talk)
         fp_blk = faces_dir / f"{cid}_blink.png"
-        textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, "neutral", fp_blk, blink=True, face_features=feats)
+        textures_3d.draw_wrapped_head_png(skin_h, hair_h, hstyle, "neutral", fp_blk, blink=True, face_features=feats, style_mode=style_mode)
         ftex["blink"] = str(fp_blk)
         sh_path = faces_dir / f"{cid}_shirt.png"
-        textures_3d.draw_outfit_png(cinfo.get("shirt", "#3b82c4"), cinfo.get("pants", "#2c3e50"), cinfo.get("role", ""), sh_path)
-        cast_spec[cid] = dict(cinfo, face_textures=ftex, shirt_texture=str(sh_path))
+        textures_3d.draw_outfit_png(cinfo.get("shirt", "#3b82c4"), cinfo.get("pants", "#2c3e50"), cinfo.get("role", ""), sh_path, style_mode=style_mode)
+        cast_spec[cid] = dict(cinfo, face_textures=ftex, shirt_texture=str(sh_path), style_mode=style_mode, hand_prop=(dom_set.get("hand_prop", "none") if cid == "hero" else "none"))
 
     # Procedural environment & crowd textures (zero external dependencies)
     tex_dir = work / "_env_tex"
@@ -337,13 +339,22 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
     w_hex = first_pal.get("wall", "#8f8d85")
     g_hex = first_pal.get("ground", "#4b4e54")
     a_hex = first_pal.get("accent", "#d4b464")
-    sign_txt = "HOME" if any(k in (script.get("title", "") + str(script.get("_story", ""))).lower() for k in ("bunker", "home", "survivor", "last human", "zombie")) else (script.get("title", "SCENE").split()[0][:8] or "TOWN")
+    default_sign = "HOME" if any(k in (script.get("title", "") + str(script.get("_story", ""))).lower() for k in ("bunker", "home", "survivor", "last human", "zombie")) else (script.get("title", "SCENE").split()[0][:7] or "TOWN")
+    sign_txt = str(dom_set.get("sign_text") or default_sign)
     env_textures = {
         "building_grid": str(textures_3d.draw_env_texture_png("building_grid", w_hex, a_hex, g_hex, tex_dir / "building_grid.png")),
         "corrugated_metal": str(textures_3d.draw_env_texture_png("corrugated_metal", w_hex, a_hex, g_hex, tex_dir / "corrugated_metal.png")),
         "concrete_bunker": str(textures_3d.draw_env_texture_png("concrete_bunker", w_hex, a_hex, g_hex, tex_dir / "concrete_bunker.png")),
         "wood_planks": str(textures_3d.draw_env_texture_png("wood_planks", w_hex, a_hex, g_hex, tex_dir / "wood_planks.png")),
         "asphalt_city": str(textures_3d.draw_env_texture_png("asphalt_city", w_hex, a_hex, g_hex, tex_dir / "asphalt_city.png")),
+        "pixel_grass": str(textures_3d.draw_env_texture_png("pixel_grass", w_hex, a_hex, g_hex, tex_dir / "pixel_grass.png")),
+        "pixel_stone": str(textures_3d.draw_env_texture_png("pixel_stone", w_hex, a_hex, g_hex, tex_dir / "pixel_stone.png")),
+        "pixel_wood": str(textures_3d.draw_env_texture_png("pixel_wood", w_hex, a_hex, g_hex, tex_dir / "pixel_wood.png")),
+        "pixel_leaves": str(textures_3d.draw_env_texture_png("pixel_leaves", w_hex, a_hex, g_hex, tex_dir / "pixel_leaves.png")),
+        "stud_plastic": str(textures_3d.draw_env_texture_png("stud_plastic", w_hex, a_hex, g_hex, tex_dir / "stud_plastic.png")),
+        "terracotta_plaster": str(textures_3d.draw_env_texture_png("terracotta_plaster", w_hex, a_hex, g_hex, tex_dir / "terracotta_plaster.png")),
+        "cobble_street": str(textures_3d.draw_env_texture_png("cobble_street", w_hex, a_hex, g_hex, tex_dir / "cobble_street.png")),
+        "neon_grid": str(textures_3d.draw_env_texture_png("neon_grid", w_hex, a_hex, g_hex, tex_dir / "neon_grid.png")),
         "sign_board": str(textures_3d.draw_env_texture_png("sign_board", w_hex, a_hex, g_hex, tex_dir / "sign_board.png", sign_text=sign_txt)),
         "zombie_face": str(textures_3d.draw_wrapped_head_png("#849686", "#3d423e", "short", "angry", tex_dir / "zombie_face.png", face_features=["zombie"])),
         "zombie_shirt": str(textures_3d.draw_outfit_png("#525c54", "#3b3e42", "zombie torn", tex_dir / "zombie_shirt.png")),
@@ -383,8 +394,8 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         badge_textures[btxt] = str(bp)
 
     W, H = fmt["width"], fmt["height"]
-    # Render at 480p in Blender for fast CPU speed, then Lanczos upscale cleanly to 1080p in FFmpeg
-    target_short_side = 480
+    # Render at 540p @ 18fps in Blender Workbench (Shadows + Cavity), then 2x Lanczos upscale cleanly to 1080p
+    target_short_side = 540
     scale_k = min(1.0, target_short_side / min(W, H))
     rx = max(360, int(round(W * scale_k)) // 2 * 2)
     ry = max(360, int(round(H * scale_k)) // 2 * 2)
@@ -442,6 +453,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         "samples": int(getattr(config, "BLENDER_SAMPLES", 6)),
         "transparent_bg": use_2d_bg,
         "cast": cast_spec,
+        "domain_set": dom_set,
         "assets_dir": str(HERE / "assets_glb"),
         "env_textures": env_textures,
         "sky_textures": sky_textures,

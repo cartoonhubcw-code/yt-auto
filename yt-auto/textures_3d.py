@@ -123,12 +123,14 @@ def draw_wrapped_head_png(
     mouth_open: bool = False,
     blink: bool = False,
     face_features=(),
+    style_mode: str = "cartoon",
 ) -> Path:
-    """Draw a cylindrical-UV head map (u=0.50 is dead-front) with bold hand-inked expression & hair."""
+    """Draw a cylindrical-UV head map (u=0.50 is dead-front) with bold hand-inked or pixel-voxel expression & hair."""
     out_path = Path(out_path)
     W, H = 512, 256
     feats = {str(f).lower() for f in (face_features or ())}
     is_zombie = "zombie" in feats
+    is_pixel = str(style_mode or "").lower() == "pixel_voxel"
     skin = _hex_rgb("#889a8b" if is_zombie else skin_hex, (245, 200, 165))
     hair = _hex_rgb(hair_hex, (42, 30, 22))
     blk = (18, 18, 22, 255)
@@ -165,18 +167,27 @@ def draw_wrapped_head_png(
     # Subtle ambient shading top/bottom & cheeks on skin
     rect([0, 0, W, int(H * 0.14)], fill=(*hair, 255) if hst != "bald" else (*_tint(skin, 0.94), 255))
     rect([0, int(H * 0.84), W, H], fill=(*shd, 255))
+    if is_pixel:
+        rng_px = random.Random(hash((skin_hex, hair_hex, emotion)) & 0xFFFF)
+        for gx in range(0, W, 16):
+            for gy in range(0, H, 16):
+                if rng_px.random() < 0.28:
+                    rect([gx, gy, gx + 15, gy + 15], fill=(*_tint(skin, rng_px.uniform(0.92, 1.06)), 255))
 
     # Hair coverage across sides/back (front face is x = 186..326 -> u = 0.36..0.64)
     if hst != "bald":
-        # Back & sides (0..180 and 332..512)
         rect([0, 0, 178, int(H * 0.82)], fill=(*hair, 255))
         rect([334, 0, W, int(H * 0.82)], fill=(*hair, 255))
-        # Soft hairline / bangs at top front
         rect([176, 0, 336, int(H * 0.28)], fill=(*hair, 255))
     else:
-        # Clean side tufts behind ears
-        rect([148, int(H * 0.34), 178, int(H * 0.62)], fill=(*hair, 255))
-        rect([334, int(H * 0.34), 364, int(H * 0.62)], fill=(*hair, 255))
+        rect([108, int(H * 0.34), 150, int(H * 0.62)], fill=(*hair, 255))
+        rect([362, int(H * 0.34), 404, int(H * 0.62)], fill=(*hair, 255))
+
+    # Soft cheek shading & nose hint (adds cartoon/3D warmth on front face)
+    if not is_zombie and not is_pixel:
+        blush = (_clamp(skin[0] * 1.05 + 14), _clamp(skin[1] * 0.86), _clamp(skin[2] * 0.84), 255)
+        ell([192, int(H * 0.56), 216, int(H * 0.64)], fill=blush)
+        ell([296, int(H * 0.56), 320, int(H * 0.64)], fill=blush)
 
     # Forehead tilak / cheek scar
     if "tilak" in feats:
@@ -185,9 +196,19 @@ def draw_wrapped_head_png(
     if "scar" in feats:
         ln((286, int(H * 0.48)), (306, int(H * 0.60)), (158, 64, 58, 255), 3)
 
-    # Eyes centered around x=230 & x=282 (inside front zone x=186..326)
+    # Eyes centered around x=232 & x=280 (inside front zone x=186..326)
     lx, rx, ey = 232, 280, int(H * 0.45)
-    if is_zombie:
+    if is_pixel and not is_zombie:
+        if blink:
+            for cx in (lx, rx):
+                rect([cx - 14, ey, cx + 14, ey + 6], fill=blk)
+        else:
+            iris = _hex_rgb("#2e6bc4")
+            for cx in (lx, rx):
+                rect([cx - 16, ey - 8, cx + 16, ey + 8], fill=wht)
+                rect([cx - 8, ey - 8, cx + 8, ey + 8], fill=(*iris, 255))
+                rect([cx - 3, ey - 3, cx + 4, ey + 4], fill=blk)
+    elif is_zombie:
         # Dark sunken rings + creepy glowing pale sclera
         for cx in (lx, rx):
             ell([cx - 21, ey - 19, cx + 21, ey + 21], fill=(56, 62, 58, 255))
@@ -273,16 +294,40 @@ def draw_wrapped_head_png(
     return out_path
 
 
-def draw_outfit_png(shirt_hex: str, pants_hex: str, role: str = "", out_path: Path | str = "outfit.png") -> Path:
-    """Draw a detailed stitched hoodie/jacket/shawl texture tile matching R6 stylized rigs."""
+def draw_outfit_png(shirt_hex: str, pants_hex: str, role: str = "", out_path: Path | str = "outfit.png", style_mode: str = "cartoon") -> Path:
+    """Draw a detailed stitched hoodie/jacket/shawl or pixel-voxel/stud-plastic shirt tile."""
     out_path = Path(out_path)
     S = 256
     shirt = _hex_rgb(shirt_hex, (46, 132, 210))
     sh_dark = _tint(shirt, 0.72)
     sh_light = _tint(shirt, 1.18, 12)
     low = (role or "").lower()
+    st_mode = str(style_mode or "cartoon").lower()
     is_quilt = any(k in low for k in ("grandma", "elder", "shawl", "traditional", "royal", "wise"))
     is_zombie = "zombie" in low or "torn" in low
+
+    if st_mode == "pixel_voxel" and not is_zombie:
+        c = _TinyCanvas(S, S, (*shirt, 255))
+        rng = random.Random(hash((shirt_hex, role)) & 0xFFFF)
+        step = 16
+        for gy in range(0, S, step):
+            for gx in range(0, S, step):
+                f = rng.uniform(0.88, 1.12)
+                c.rect(gx, gy, gx + step - 1, gy + step - 1, fill=(*_tint(shirt, f), 255))
+        # Crisp pixel-art collar/chest emblem/belt
+        c.rect(S // 2 - 32, 0, S // 2 + 32, 32, fill=(*_tint(shirt, 0.55), 255))
+        c.rect(0, S - 32, S - 1, S - 1, fill=(38, 36, 40, 255))
+        c.rect(S // 2 - 16, S - 32, S // 2 + 16, S - 1, fill=(216, 178, 62, 255))
+        c.save(out_path)
+        return out_path
+    if st_mode == "stud_plastic" and not is_zombie:
+        c = _TinyCanvas(S, S, (*shirt, 255))
+        c.rect(0, 0, S - 1, S - 1, outline=(*sh_dark, 255), width=8)
+        c.rect(S // 2 - 18, 0, S // 2 + 18, S - 1, fill=(*sh_light, 255), outline=(*sh_dark, 255), width=3)
+        c.rect(0, S - 28, S - 1, S - 1, fill=(38, 42, 48, 255))
+        c.rect(S // 2 - 14, S - 26, S // 2 + 14, S - 2, fill=(224, 186, 68, 255))
+        c.save(out_path)
+        return out_path
 
     if HAS_PIL:
         im = Image.new("RGBA", (S, S), (*shirt, 255))
@@ -370,6 +415,80 @@ def draw_env_texture_png(kind: str, wall_hex: str = "#8f8d85", accent_hex: str =
             tone = _tint(base, rng.uniform(0.82, 1.14))
             c.rect(0, y, S - 1, y + 29, fill=(*tone, 255), outline=(42, 26, 14, 255), width=2)
         c.save(out_path)
+    elif kind == "pixel_grass":
+        base = _hex_rgb("#5ea842")
+        c = _TinyCanvas(S, S, (*base, 255))
+        step = 16
+        for gy in range(0, S, step):
+            for gx in range(0, S, step):
+                col = _tint(base, rng.uniform(0.80, 1.18))
+                c.rect(gx, gy, gx + step - 1, gy + step - 1, fill=(*col, 255))
+        c.save(out_path)
+    elif kind == "pixel_stone":
+        base = wcol
+        c = _TinyCanvas(S, S, (*base, 255))
+        step = 16
+        for gy in range(0, S, step):
+            for gx in range(0, S, step):
+                shade = 0.72 if (gy // step) % 4 == 0 and (gx // step) % 2 == 0 else rng.uniform(0.84, 1.12)
+                c.rect(gx, gy, gx + step - 1, gy + step - 1, fill=(*_tint(base, shade), 255))
+        c.save(out_path)
+    elif kind == "pixel_wood":
+        base = _hex_rgb("#a87846")
+        c = _TinyCanvas(S, S, (*base, 255))
+        for gy in range(0, S, 32):
+            for gx in range(0, S, 16):
+                c.rect(gx, gy, gx + 15, gy + 28, fill=(*_tint(base, rng.uniform(0.86, 1.14)), 255))
+            c.rect(0, gy + 29, S - 1, gy + 31, fill=(*_tint(base, 0.58), 255))
+        c.save(out_path)
+    elif kind == "pixel_leaves":
+        base = _hex_rgb("#3e8834")
+        c = _TinyCanvas(S, S, (*base, 255))
+        for gy in range(0, S, 16):
+            for gx in range(0, S, 16):
+                f = 0.58 if rng.random() < 0.25 else rng.uniform(0.88, 1.22)
+                c.rect(gx, gy, gx + 15, gy + 15, fill=(*_tint(base, f), 255))
+        c.save(out_path)
+    elif kind == "stud_plastic":
+        base = wcol
+        c = _TinyCanvas(S, S, (*base, 255))
+        step = 32
+        for gy in range(0, S, step):
+            for gx in range(0, S, step):
+                c.rect(gx, gy, gx + step - 1, gy + step - 1, fill=(*base, 255), outline=(*_tint(base, 0.88), 255), width=1)
+                c.ellipse([gx + 6, gy + 6, gx + step - 7, gy + step - 7], fill=(*_tint(base, 1.14, 10), 255), outline=(*_tint(base, 0.72), 255), width=2)
+        c.save(out_path)
+    elif kind == "terracotta_plaster":
+        base = _tint(wcol, 1.05, 8)
+        c = _TinyCanvas(S, S, (*base, 255))
+        for _ in range(32):
+            x, y = rng.randint(0, S - 36), rng.randint(0, S - 24)
+            c.rect(x, y, x + rng.randint(14, 44), y + rng.randint(10, 28), fill=(*_tint(base, rng.uniform(0.92, 1.08)), 255))
+        # Arched cartoon trim / cornice stripe
+        c.rect(0, 0, S - 1, 18, fill=(*_tint(acol, 1.0), 255))
+        c.rect(0, 19, S - 1, 24, fill=(*_tint(base, 0.65), 255))
+        for wx in (44, 152):
+            c.rect(wx, 68, wx + 60, 172, fill=(44, 58, 82, 255), outline=(242, 232, 206, 255), width=5)
+            c.rect(wx + 27, 68, wx + 33, 172, fill=(242, 232, 206, 255))
+            c.rect(wx, 116, wx + 60, 122, fill=(242, 232, 206, 255))
+        c.save(out_path)
+    elif kind == "cobble_street":
+        base = gcol
+        c = _TinyCanvas(S, S, (*_tint(base, 0.72), 255))
+        for r_i, gy in enumerate(range(0, S, 32)):
+            off = 16 if r_i % 2 else 0
+            for gx in range(-16 + off, S, 32):
+                col = _tint(base, rng.uniform(0.86, 1.16))
+                c.rect(gx + 3, gy + 3, gx + 29, gy + 29, fill=(*col, 255), outline=(*_tint(base, 0.55), 255), width=2)
+        c.save(out_path)
+    elif kind == "neon_grid":
+        base = (20, 26, 40, 255)
+        neon = (*acol, 255)
+        c = _TinyCanvas(S, S, base)
+        for p in range(0, S, 32):
+            c.rect(p, 0, p + 2, S - 1, fill=neon)
+            c.rect(0, p, S - 1, p + 2, fill=neon)
+        c.save(out_path)
     elif kind == "sign_board":
         bg = (212, 198, 168, 255)
         if HAS_PIL:
@@ -391,22 +510,30 @@ def draw_env_texture_png(kind: str, wall_hex: str = "#8f8d85", accent_hex: str =
             c = _TinyCanvas(256, 128, bg)
             c.rect(6, 6, 249, 121, outline=(58, 52, 46, 255), width=6)
             _FONT5 = {
-                "H": ["10001", "10001", "11111", "10001", "10001"], "O": ["01110", "10001", "10001", "10001", "01110"],
-                "M": ["10001", "11011", "10101", "10001", "10001"], "E": ["11111", "10000", "11110", "10000", "11111"],
-                "A": ["01110", "10001", "11111", "10001", "10001"], "T": ["11111", "00100", "00100", "00100", "00100"],
-                "S": ["01111", "10000", "01110", "00001", "11110"], "N": ["10001", "11001", "10101", "10011", "10001"],
-                "C": ["01111", "10000", "10000", "10000", "01111"], "Z": ["11111", "00010", "00100", "01000", "11111"],
+                "A": ["01110", "10001", "11111", "10001", "10001"], "B": ["11110", "10001", "11110", "10001", "11110"],
+                "C": ["01111", "10000", "10000", "10000", "01111"], "D": ["11110", "10001", "10001", "10001", "11110"],
+                "E": ["11111", "10000", "11110", "10000", "11111"], "F": ["11111", "10000", "11110", "10000", "10000"],
+                "G": ["01111", "10000", "10111", "10001", "01111"], "H": ["10001", "10001", "11111", "10001", "10001"],
+                "I": ["11111", "00100", "00100", "00100", "11111"], "J": ["00111", "00010", "00010", "10010", "01100"],
+                "K": ["10001", "10010", "11100", "10010", "10001"], "L": ["10000", "10000", "10000", "10000", "11111"],
+                "M": ["10001", "11011", "10101", "10001", "10001"], "N": ["10001", "11001", "10101", "10011", "10001"],
+                "O": ["01110", "10001", "10001", "10001", "01110"], "P": ["11110", "10001", "11110", "10000", "10000"],
+                "Q": ["01110", "10001", "10101", "10010", "01101"], "R": ["11110", "10001", "11110", "10010", "10001"],
+                "S": ["01111", "10000", "01110", "00001", "11110"], "T": ["11111", "00100", "00100", "00100", "00100"],
+                "U": ["10001", "10001", "10001", "10001", "01110"], "V": ["10001", "10001", "10001", "01010", "00100"],
+                "W": ["10001", "10001", "10101", "11011", "10001"], "X": ["10001", "01010", "00100", "01010", "10001"],
+                "Y": ["10001", "01010", "00100", "00100", "00100"], "Z": ["11111", "00010", "00100", "01000", "11111"],
             }
-            word = (sign_text or "HOME")[:6].upper()
-            xcur = max(20, 128 - (len(word) * 32) // 2)
+            word = (sign_text or "HOME")[:8].upper()
+            xcur = max(14, 128 - (len(word) * 27) // 2)
             for ch in word:
                 pat = _FONT5.get(ch)
                 if pat:
                     for r_i, row_s in enumerate(pat):
                         for c_i, bit in enumerate(row_s):
                             if bit == "1":
-                                c.rect(xcur + c_i * 5, 44 + r_i * 8, xcur + c_i * 5 + 4, 44 + r_i * 8 + 7, fill=(52, 46, 38, 255))
-                xcur += 32
+                                c.rect(xcur + c_i * 4, 44 + r_i * 8, xcur + c_i * 4 + 3, 44 + r_i * 8 + 7, fill=(52, 46, 38, 255))
+                xcur += 27
             c.save(out_path)
     else:  # asphalt / cracked ground
         base = gcol

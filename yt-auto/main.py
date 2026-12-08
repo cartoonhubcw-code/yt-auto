@@ -427,6 +427,7 @@ def main():
                 sc = script_gen.write_short_script(topic, profile=prof, material_block=mat_block, recipe_block=rec_block, discovery_block=d_block, story_block=sb)
             sc["_story"] = sp
             sc["_visual_blueprint"] = vbp
+            sc["_profile"] = prof
             if is_story_mode:
                 sc["_fact"] = {"skipped": True, "reason": "Story mode (imaginary narrative)", "supported": 0, "tradition": [], "unsure": [], "contradicted": [], "source_pages": res_info["pages"], "sources": res_info["sources"], "checks": []}
                 print("[fact check] skipped (Story mode - imaginary narrative)")
