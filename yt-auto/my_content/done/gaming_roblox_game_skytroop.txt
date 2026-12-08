@@ -1,9 +1,0 @@
-niche: gaming
-main_topic: roblox game
-sub_topic: skytroop
-category: story
-video_type: short
-mode: notes
-plan_only: false
----
-

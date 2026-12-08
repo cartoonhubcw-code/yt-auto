@@ -1,9 +1,0 @@
-niche: gaming
-main_topic: roblox game
-sub_topic: the horror house
-category: story
-video_type: short
-mode: notes
-plan_only: false
----
-
