@@ -1,0 +1,10 @@
+niche: Gaming
+domain: Minecraft
+main_topic: The last zombie
+sub_topic: 
+category: story
+video_type: short
+mode: notes
+plan_only: false
+---
+
