@@ -11520,63 +11520,6 @@
  },
  "examples": [
   {
-   "idea": "Why does one kilogram of pure ghee cost three thousand rupees?",
-   "objects": [
-    "ghee_jar",
-    "price_tag"
-   ],
-   "motion": "The price tag pops up beside a central glowing ghee jar.",
-   "video": "kONrdNllOG8",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "Making just one kilogram requires twenty five liters of milk.",
-   "objects": [
-    "milk_can"
-   ],
-   "motion": "Multiple milk cans slide in from the left to stack up.",
-   "video": "kONrdNllOG8",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "It uses milk from free-grazing indigenous A2 breed cows.",
-   "objects": [
-    "cow"
-   ],
-   "motion": "A flat cow graphic pans smoothly across the screen.",
-   "video": "kONrdNllOG8",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "The milk is turned into curd and traditional hand-churned butter.",
-   "objects": [
-    "curd_pot",
-    "wooden_churner"
-   ],
-   "motion": "The wooden churner rotates back and forth inside the pot.",
-   "video": "kONrdNllOG8",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "Butter is slowly simmered on a low fire to yield ghee.",
-   "objects": [
-    "fire",
-    "butter_block"
-   ],
-   "motion": "Fire graphics flicker underneath a melting block of butter.",
-   "video": "kONrdNllOG8",
-   "added": "2026-12-01"
-  },
-  {
-   "idea": "The final result is nutrient-rich aromatic pure golden ghee.",
-   "objects": [
-    "ghee_spoon"
-   ],
-   "motion": "A golden spoon lifts upward dripping shiny liquid ghee.",
-   "video": "kONrdNllOG8",
-   "added": "2026-12-01"
-  },
-  {
    "idea": "Introducing the plastic doll base used for the Kumbhkaran craft.",
    "objects": [
     "plastic_doll"
@@ -11917,6 +11860,68 @@
    "motion": "A thumbs up button is tapped and morphs into a spinning tire producing smoke.",
    "video": "DanZeMqdiW8",
    "added": "2026-12-08"
+  },
+  {
+   "idea": "Starting the 24-hour mission tracking Chhota Sheru from dawn.",
+   "objects": [
+    "binoculars",
+    "puppy",
+    "clock"
+   ],
+   "motion": "Binoculars slide in from the left over the puppy while zooming in slightly.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-09"
+  },
+  {
+   "idea": "Chhota Sheru grabs a quick morning breakfast bowl.",
+   "objects": [
+    "puppy",
+    "food_bowl"
+   ],
+   "motion": "The food bowl drops from above as the puppy bounces forward playfully.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-09"
+  },
+  {
+   "idea": "Chhota Sheru hops onto a fast motorcycle speeding away.",
+   "objects": [
+    "puppy",
+    "motorcycle"
+   ],
+   "motion": "The motorcycle zooms across the screen from left to right with shaking motion.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-09"
+  },
+  {
+   "idea": "Police car suddenly gives chase through the city streets.",
+   "objects": [
+    "police_car",
+    "motorcycle"
+   ],
+   "motion": "The police car rushes in from behind with flashing lights pulsing rapidly.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-09"
+  },
+  {
+   "idea": "Escaping into a hidden sports car to evade capture.",
+   "objects": [
+    "sports_car",
+    "puppy"
+   ],
+   "motion": "The sports car drifts into the center frame and quickly accelerates forward.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-09"
+  },
+  {
+   "idea": "Twenty-four hours finish as Chhota Sheru returns to sleep.",
+   "objects": [
+    "doghouse",
+    "puppy",
+    "clock"
+   ],
+   "motion": "The clock hands spin rapidly as the puppy fades gently into the doghouse.",
+   "video": "uXlZho3Y8Zw",
+   "added": "2026-12-09"
   }
  ],
  "wanted": {
@@ -11937,13 +11942,13 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "glass_layer": 75,
-  "stylus_pen": 75,
-  "glass_panel": 75,
-  "transparent_layer": 75,
-  "sponge": 75,
-  "grid_paper": 75,
-  "winter_glove": 75,
+  "glass_layer": 80,
+  "stylus_pen": 80,
+  "glass_panel": 80,
+  "transparent_layer": 80,
+  "sponge": 80,
+  "grid_paper": 80,
+  "winter_glove": 80,
   "hand": 2,
   "glass_cutter": 1,
   "glass_sheet": 1,
@@ -11958,26 +11963,26 @@
   "cow": 1,
   "curd_pot": 1,
   "wooden_churner": 1,
-  "fire": 61,
+  "fire": 66,
   "butter_block": 1,
   "ghee_spoon": 1,
-  "hatchback": 70,
-  "muscle_car": 70,
-  "oxygen": 70,
+  "hatchback": 75,
+  "muscle_car": 75,
+  "oxygen": 75,
   "exhaust_gas": 140,
-  "fan": 70,
-  "turbine": 65,
-  "compressor_fan": 65,
-  "air": 65,
-  "suitcase": 65,
-  "turbine_wheel": 100,
-  "compressor_wheel": 50,
-  "air_molecules": 45,
-  "smooth_tyre": 135,
-  "fuel_air_mixture": 70,
-  "exhaust_pipe": 35,
-  "sensor": 30,
-  "wing": 120,
+  "fan": 75,
+  "turbine": 70,
+  "compressor_fan": 70,
+  "air": 70,
+  "suitcase": 70,
+  "turbine_wheel": 110,
+  "compressor_wheel": 55,
+  "air_molecules": 50,
+  "smooth_tyre": 150,
+  "fuel_air_mixture": 80,
+  "exhaust_pipe": 40,
+  "sensor": 35,
+  "wing": 140,
   "plastic_doll": 1,
   "clay_block": 1,
   "sculpting_tool": 1,
@@ -11987,26 +11992,26 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "sage": 30,
-  "forest": 50,
-  "anjana": 40,
+  "sage": 45,
+  "forest": 70,
+  "anjana": 50,
   "diya": 5,
-  "ayodhya": 20,
-  "lotus": 30,
+  "ayodhya": 25,
+  "lotus": 45,
   "kumbhakarna": 1,
   "trumpet": 1,
   "crown": 1,
   "clay_model": 1,
-  "sita": 6,
+  "sita": 11,
   "lakshman": 1,
   "bow": 1,
   "sword": 1,
   "wolf": 1,
   "audience": 1,
   "arrow_indicator": 1,
-  "anjani": 5,
-  "kesari": 5,
-  "hanuman": 15,
+  "anjani": 10,
+  "kesari": 10,
+  "hanuman": 30,
   "speech_bubble": 1,
   "notification": 1,
   "circle": 1,
@@ -12018,7 +12023,14 @@
   "weight": 1,
   "helmet": 1,
   "tire": 1,
-  "thumbs_up": 1
+  "thumbs_up": 1,
+  "puppy": 1,
+  "binoculars": 1,
+  "food_bowl": 1,
+  "motorcycle": 1,
+  "police_car": 1,
+  "sports_car": 1,
+  "doghouse": 1
  },
  "attempts": {
   "microscope": 3,
