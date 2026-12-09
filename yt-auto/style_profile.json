@@ -329,6 +329,66 @@
     "caption_y": null,
     "music_volume": 0.4
    }
+  },
+  "trend_gaming_story_roblox_699115e8_MsIJCQIBLUw": {
+   "format": "vertical",
+   "source": "gemini",
+   "style": {
+    "shot_len": 3.8,
+    "hook_shot_len": 2.2,
+    "zoom": 0.07,
+    "transition": 0.15,
+    "studio": true,
+    "caption_highlight": true,
+    "caption_y": 0.7
+   },
+   "visual_types": [
+    "roblox gameplay",
+    "horror commentary",
+    "ui popups"
+   ],
+   "visual_blueprint": {
+    "dimension": "3d_world",
+    "character_blueprint": {
+     "rig_style": "blocky_voxel",
+     "face_style": "inked_cartoon",
+     "body_proportions": "standard",
+     "outfit_detail": "green branded hoodie, dark trousers, and matching sneakers",
+     "accessories": [
+      "hat"
+     ],
+     "acting_energy": "slapstick_energetic"
+    },
+    "world_blueprint": {
+     "env_archetype": "indoor_room",
+     "architecture_detail": "monoyellow wallpaper, drop-ceiling fluorescent panels, and beige carpet corridors",
+     "lighting_mood": "night",
+     "atmosphere": "clear",
+     "palette": {
+      "sky_top": "#1a1a1a",
+      "sky_horizon": "#4a4632",
+      "ground": "#9c8e54",
+      "wall": "#d1be77",
+      "accent": "#00ff44"
+     },
+     "key_props": [
+      "sign",
+      "crate"
+     ],
+     "crowd_style": "none"
+    },
+    "music_direction": {
+     "music_style": "mystery_suspense",
+     "tempo_feel": "tense_sparse"
+    },
+    "notes": "Over-the-shoulder third-person camera tracks the blocky avatar through dim, repetitive liminal hallways. Harsh fluorescent lighting and stark yellow walls create an eerie contrast against the bright green avatar."
+   },
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "Story",
+   "notes": "Over-the-shoulder third-person camera tracks the blocky avatar through dim, repetitive liminal hallways. Harsh fluorescent lighting and stark yellow walls create an eerie contrast against the bright green avatar.",
+   "mode": "gaming_story_roblox_699115e8",
+   "learned": "2026-12-09"
   }
  }
 }
