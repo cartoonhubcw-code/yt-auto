@@ -115,11 +115,31 @@ jobs:
           PY
 
       - name: Install system packages
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng xvfb libgl1 libegl1 libxi6 libxrender1
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng xvfb libgl1 libegl1 libxi6 libxrender1 libxkbcommon0 libsm6
+
+      - name: Cache official Blender 5.0.1 (includes OpenImageDenoise + NumPy)
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: /opt/blender
+          key: blender-5.0.1-linux-x64
 
       - name: Install Blender (free, for the 3D scenes)
         continue-on-error: true
-        run: sudo apt-get install -y --no-install-recommends blender
+        run: |
+          if [ ! -x /opt/blender/blender ]; then
+            sudo mkdir -p /opt/blender
+            curl -fsSL https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz -o /tmp/blender.tar.xz && \
+            sudo tar -xJf /tmp/blender.tar.xz --strip-components=1 -C /opt/blender && \
+            rm -f /tmp/blender.tar.xz
+          fi
+          if [ -x /opt/blender/blender ]; then
+            sudo ln -sf /opt/blender/blender /usr/local/bin/blender
+          else
+            sudo apt-get install -y --no-install-recommends blender python3-numpy
+          fi
+          blender --version
+          blender -b --factory-startup --python-expr "import numpy; print('Blender NumPy OK:', numpy.__version__)" || true
 
       - name: Install Python packages
         run: |
