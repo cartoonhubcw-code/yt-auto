@@ -1,0 +1,10 @@
+niche: Gaming
+domain: Minecraft
+main_topic: The unwanted player
+sub_topic: The player in the house
+category: story
+video_type: short
+mode: notes
+plan_only: false
+---
+

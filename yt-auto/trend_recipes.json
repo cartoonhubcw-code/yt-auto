@@ -287,246 +287,6 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 2.0,
-    "pattern": "generic hook style inferred from title",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "context visual",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "key reveal",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "Inferred from metadata and engagement signals.",
-   "id": "lAsxHgx9PFU",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "Story",
-   "views": 1298,
-   "title": "he asked me 1 question to prove i'm a clone..",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "exaggerated excitement about “best” Minecraft copies",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "context visual",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "key reveal",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "Metadata shows high view count for short, upbeat shorts; pattern leverages quick hook, visual list of games, and rapid payoff.",
-   "id": "SXCtzRdpNww",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "Story",
-   "views": 22360,
-   "title": "BEST MINECRAFT COPY GAMES 😍 ON MOBILE!",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "High-curiosity lore mystery question",
-    "text_style": "bold high-contrast kinetic text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Rat King silhouette with mysterious teaser text",
-     "motion": "rapid zoom-in with impact sound"
-    },
-    {
-     "beat": "setup",
-     "seconds": 10,
-     "shown": "Lakehill Hospital Ground Zero timeline map and patient logs",
-     "motion": "slow pan across archival documents"
-    },
-    {
-     "beat": "escalation",
-     "seconds": 18,
-     "shown": "Evolution sequence showing trapped infected fusing over decades",
-     "motion": "cross-dissolve between mutation stages"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 25,
-     "shown": "Full boss reveal in trauma center context with final lore takeaway",
-     "motion": "high-contrast highlight pop"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.2,
-    "cuts_per_minute": 27
-   },
-   "visual_language": "Atmospheric dark gaming aesthetic with high-contrast text overlays and crisp gameplay excerpts.",
-   "animation_moves": [
-    "cinematic push-in",
-    "word-by-word text highlight",
-    "map pan",
-    "split-screen comparison"
-   ],
-   "captions": "dynamic bold center-bottom subtitles with key phrase highlights",
-   "voice": "deep, authoritative lore-narrator voice with suspenseful pacing",
-   "audio_bed": "dark atmospheric drone layer punctuated by subtle horror sound effects",
-   "avoid": [
-    "slow channel intro splash",
-    "irrelevant gameplay filler",
-    "monotone narration",
-    "vague lore claims without context"
-   ],
-   "why_it_works": "Targets high-intent gaming lore searches by framing an iconic boss origin as a quick, visually compelling narrative mystery.",
-   "id": "11X15Lx0F-s",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "Story",
-   "views": 1230941,
-   "title": "The Origin of The Rat King in The Last of Us Part II",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "High-stakes countdown tension paired with thematic finale intrigue",
-    "text_style": "bold dynamic kinetic text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Ticking clock at 11:57 PM with high-contrast text overlay",
-     "motion": "snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Fast-paced gift wrapping motion amidst zombie horde visuals in Evergreen Plaza",
-     "motion": "whip pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 15,
-     "shown": "Climactic final gift placement resolving the immediate zombie threat",
-     "motion": "scale reveal with light flash"
-    },
-    {
-     "beat": "cta",
-     "seconds": 5,
-     "shown": "Season 2 prompt with interactive end screen graphics",
-     "motion": "subtle pulse"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.5,
-    "cuts_per_minute": 40
-   },
-   "visual_language": "Stylized 2D/3D holiday-horror animation with high-contrast Christmas lighting, dark thematic shadows, and kinetic typography.",
-   "animation_moves": [
-    "snap zoom-in",
-    "whip pan transition",
-    "word-by-word kinetic text pop",
-    "frame shake on climax"
-   ],
-   "captions": "large center-bottom kinetic captions with word-level highlight colors",
-   "voice": "urgent, dramatic narration with high energy and sharp beats",
-   "audio_bed": "intense ticking clock sound effect layered over dark festive synth score",
-   "avoid": [
-    "slow intro build-up",
-    "unclear text overlay contrast",
-    "monotone narrative delivery",
-    "unresolved plot tension without engagement call-to-action"
-   ],
-   "why_it_works": "Leverages narrative urgency ('Three minutes to midnight'), genre mashup appeal (Christmas vs. Zombies), and explicit finale engagement prompts ('Should there be a Season 2?') to drive viewer retention and comment section interaction.",
-   "id": "nEVWbQCQgrk",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "Story",
-   "views": 1569,
-   "title": "Midnight. One Gift Left. 🎄 Part 5 (Final) #animation #christmas #story #zombie#final#santa",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
     "seconds": 3.0,
     "pattern": "Second-person high-stakes survival scenario",
     "text_style": "Dramatic story-driven text overlay"
@@ -640,6 +400,231 @@
    "category": "Story",
    "views": 280325,
    "title": "Latest Zombie Stories in Sakura | Sakura School Simulator #sakuraschoolsimulator #shorts #shortsfeed",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity challenge prompt with popular song sync",
+    "text_style": "Bold headline text with emoji prompt"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "3-Player Mushroom House challenge title card over base plot",
+     "motion": "Quick snap zoom to players"
+    },
+    {
+     "beat": "setup",
+     "seconds": 12,
+     "shown": "Fast co-op timelapse of players constructing the mushroom house layers",
+     "motion": "Rhythmic beat-synced jump cuts"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 6,
+     "shown": "Fully decorated 3-player mushroom house reveal",
+     "motion": "Smooth orbital pan around final build"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.5,
+    "cuts_per_minute": 40
+   },
+   "visual_language": "Vibrant shaders, clean UI-free gameplay visuals, high-contrast block textures.",
+   "animation_moves": [
+    "beat-synced jump cuts",
+    "pop-in text overlay",
+    "smooth cinematic camera orbit"
+   ],
+   "captions": "Bold top-center title overlay",
+   "voice": "Music-driven pacing with game sound effects",
+   "audio_bed": "Upbeat remix of 'All I Want for Christmas Is You' synced to building blocks landing",
+   "avoid": [
+    "slow intro voiceovers",
+    "cluttered screen UI",
+    "unsynchronized audio beats"
+   ],
+   "why_it_works": "Leverages recognizable gaming themes and iconic trending audio to create a highly rewatchable, fast-paced build showcase.",
+   "id": "NpRigpyQhsU",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 2538423,
+   "title": "Minecraft 3-Player Mushroom House....🤔 (All I Want for Christmas Is You) #minecraft #shorts",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Immediate problem-solution visual challenge",
+    "text_style": "bold, high-contrast overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Vulnerable village layout under threat",
+     "motion": "quick zoom to perimeter"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Step-by-step wall placement and trap setup",
+     "motion": "fast timelapse with pop-in annotations"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Fully defended village successfully repelling attacks",
+     "motion": "dynamic tracking camera"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant gameplay visuals with high-contrast UI highlights and directional arrows.",
+   "animation_moves": [
+    "fast zoom-in",
+    "pop-in icons",
+    "red highlights",
+    "speed ramps"
+   ],
+   "captions": "animated center captions with dynamic color accents",
+   "voice": "fast-paced, direct, and authoritative narrative tone",
+   "audio_bed": "upbeat building background music with impactful placement SFX",
+   "avoid": [
+    "long channel intros",
+    "slow explanations",
+    "cluttered screen overlays"
+   ],
+   "why_it_works": "Fulfills a clear visual promise immediately, utilizing ultra-fast pacing and actionable step-by-step visual demonstration to drive high retention.",
+   "id": "Mr1sGsB3pCM",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 8429075,
+   "title": "How To Protect A Village 🏰",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Absurdist narrative setup combined with character-driven premise",
+    "text_style": "bold text overlay stating hypothetical scenario"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Iron Golem standing idly with scenario title text",
+     "motion": "quick snap zoom to character face"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Timelapse of customized thematic house construction",
+     "motion": "orbiting camera with rapid block-placement cuts"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 5,
+     "shown": "Completed cozy home reveal with iron golem inside",
+     "motion": "cinematic smooth pan reveal"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.5,
+    "cuts_per_minute": 40
+   },
+   "visual_language": "Bright Minecraft gameplay visuals, high saturation, clear focus on narrative building transformation with high-contrast text.",
+   "animation_moves": [
+    "snap zoom",
+    "smooth orbital pan",
+    "rapid time-lapse block pop-ins"
+   ],
+   "captions": "large top-centered meme-style bold text overlay",
+   "voice": "optional playful narration or expressively timed sound effects",
+   "audio_bed": "upbeat/cozy trending instrumental track with snappy block-placement SFX",
+   "avoid": [
+    "long static intros",
+    "unclear visual hierarchy",
+    "tag clutter on-screen"
+   ],
+   "why_it_works": "Leverages iconic Minecraft mobs in a creative visual narrative format that encourages high completion rates through satisfying, fast-paced build transformations.",
+   "id": "r_H1mUsZaMo",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 2399539,
+   "title": "When retired iron golem need a house.. #minecraft #usa",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "speed and impossible feat claim with mind-blown emojis",
+    "text_style": "bold and provocative"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "time-lapse start with explosive text",
+     "motion": "rapid zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 10,
+     "shown": "fast-paced building process",
+     "motion": "speed ramp"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 10,
+     "shown": "final object reveal",
+     "motion": "snap zoom"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.5,
+    "cuts_per_minute": 40
+   },
+   "visual_language": "Brightly lit workbench, hyper-fast time-lapse, exaggerated 3D title graphics.",
+   "animation_moves": [
+    "fast whip pan",
+    "timer count up",
+    "bounce scale"
+   ],
+   "captions": "centered blinking kinetic typography",
+   "voice": "energetic fast voiceover with sound effects",
+   "audio_bed": "trending upbeat fast electronic music with heavy swooshes",
+   "avoid": [
+    "overpromising beyond realistic timeframes",
+    "blurry footage",
+    "excessive emojis"
+   ],
+   "why_it_works": "Leverages extreme speed curiosity, high view velocity, and immediate gratification loops typical of viral short-form content.",
+   "id": "1C8fo2wA-yU",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 11622122,
+   "title": "He Built This In Just 1 Minute 🤯🤯 #shorts",
    "learned": "2026-12-09"
   }
  ]
