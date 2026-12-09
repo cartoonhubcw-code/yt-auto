@@ -247,6 +247,118 @@
   {
    "quality": "winning",
    "hook": {
+    "seconds": 2.0,
+    "pattern": "generic hook style inferred from title",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "context visual",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "key reveal",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Inferred from metadata and engagement signals.",
+   "id": "lAsxHgx9PFU",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 1298,
+   "title": "he asked me 1 question to prove i'm a clone..",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "exaggerated excitement about “best” Minecraft copies",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "bold headline",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "context visual",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "key reveal",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast background with clear focal subject and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with hook emphasis",
+   "audio_bed": "subtle ambient bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Metadata shows high view count for short, upbeat shorts; pattern leverages quick hook, visual list of games, and rapid payoff.",
+   "id": "SXCtzRdpNww",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 22360,
+   "title": "BEST MINECRAFT COPY GAMES 😍 ON MOBILE!",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "winning",
+   "hook": {
     "seconds": 2.5,
     "pattern": "startling claim pointing out a disguised threat in-game with visual callout",
     "text_style": "bold statement revealing that what appears friendly/normal is actually a lethal decoy"
