@@ -1,0 +1,142 @@
+"""Render the videos on a free Kaggle GPU (T4/P100) instead of the GitHub CPU.
+
+Flow (all free): bundle this folder + the directed scripts into a PRIVATE Kaggle dataset -> push a GPU notebook
+that renders them with Blender Cycles -> wait -> download the finished mp4 files. Nothing secret is sent to Kaggle
+(only code + the video scripts). Any failure raises, and main.py then builds locally exactly as before.
+
+Needs two GitHub secrets: KAGGLE_USERNAME and KAGGLE_KEY (Kaggle -> Settings -> API -> Create New Token).
+"""
+import json
+import os
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+DATASET_SLUG = "yt-auto-job"
+KERNEL_SLUG = "yt-auto-render"
+WAIT_MIN = int(os.getenv("KAGGLE_WAIT_MIN", "60"))      # give up waiting for the GPU notebook after this long
+_SKIP_DIRS = {"work", "__pycache__", ".git"}
+_SKIP_EXT = {".mp4", ".mp3", ".wav", ".pyc"}
+
+
+def enabled() -> bool:
+    return bool(os.getenv("KAGGLE_USERNAME", "").strip() and os.getenv("KAGGLE_KEY", "").strip()
+                and os.getenv("USE_KAGGLE", "1") != "0" and shutil.which("kaggle"))
+
+
+def _cli(*args, check=True, timeout=900):
+    r = subprocess.run(["kaggle", *args], capture_output=True, text=True, timeout=timeout)
+    out = ((r.stdout or "") + "\n" + (r.stderr or "")).strip()
+    if check and r.returncode != 0:
+        raise RuntimeError(f"kaggle {' '.join(args[:2])} failed (rc={r.returncode}): {out[-500:]}")
+    return out
+
+
+def _bundle(path: Path):
+    def keep(ti):
+        parts = Path(ti.name).parts
+        if any(p in _SKIP_DIRS for p in parts) or Path(ti.name).suffix.lower() in _SKIP_EXT or Path(ti.name).name.startswith("dry_run"):
+            return None
+        return ti
+    with tarfile.open(path, "w:gz") as tf:
+        tf.add(ROOT, arcname="yt-auto", filter=keep)
+
+
+def _wait_dataset(ref: str, deadline: float):
+    while time.time() < deadline:
+        out = _cli("datasets", "status", ref, check=False).lower()
+        print(f"[kaggle] dataset status: {out.strip()[:80]}", flush=True)
+        if "ready" in out:
+            return
+        time.sleep(15)
+    raise RuntimeError("Kaggle dataset never became ready")
+
+
+def _status(ref: str) -> str:
+    out = _cli("kernels", "status", ref, check=False).upper()
+    for word in ("COMPLETE", "ERROR", "CANCEL", "RUNNING", "QUEUED"):
+        if word in out:
+            return word
+    return "UNKNOWN"
+
+
+def run(jobs: dict, work: Path, dry: bool = False) -> dict:
+    """jobs = {kind: {"script": dict, "profile": dict}}. Returns {kind: (final_mp4, credits, thumb_or_None)}
+    for every kind that rendered; kinds that failed are simply missing (the caller builds those locally)."""
+    user = os.environ["KAGGLE_USERNAME"].strip()
+    run_id = uuid.uuid4().hex[:10]
+    t0 = time.time()
+    deadline = t0 + WAIT_MIN * 60
+    d_ref, k_ref = f"{user}/{DATASET_SLUG}", f"{user}/{KERNEL_SLUG}"
+    tmp = Path(tempfile.mkdtemp(prefix="kaggle_job_"))
+    try:
+        ds, kd, outdir = tmp / "dataset", tmp / "kernel", tmp / "out"
+        ds.mkdir(); kd.mkdir(); outdir.mkdir()
+        _bundle(ds / "bundle.tar.gz")
+        env = {k: os.environ[k] for k in ("VISUAL_STYLE_OVERRIDE", "LANGUAGE_OVERRIDE", "BRIEF_CATEGORY", "BRIEF_TYPE",
+                                          "BLENDER_SAMPLES", "BLENDER_ENGINE") if os.environ.get(k)}
+        (ds / "job.json").write_text(json.dumps({"run_id": run_id, "dry": bool(dry), "env": env, "kinds": jobs},
+                                                ensure_ascii=False, default=str), encoding="utf-8")
+        meta = {"title": DATASET_SLUG, "id": d_ref, "licenses": [{"name": "CC0-1.0"}], "isPrivate": True}
+        (ds / "dataset-metadata.json").write_text(json.dumps(meta), encoding="utf-8")
+        print(f"[kaggle] uploading job {run_id} ({(ds / 'bundle.tar.gz').stat().st_size / 1e6:.0f} MB)...", flush=True)
+        try:
+            _cli("datasets", "version", "-p", str(ds), "-m", f"run {run_id}")
+        except RuntimeError as e:
+            print(f"[kaggle] no dataset to update yet ({str(e)[:120]}) - creating it", flush=True)
+            _cli("datasets", "create", "-p", str(ds))
+        _wait_dataset(d_ref, deadline)
+
+        shutil.copy(ROOT / "kaggle_entry.py", kd / "kaggle_entry.py")
+        (kd / "kernel-metadata.json").write_text(json.dumps({
+            "id": k_ref, "title": KERNEL_SLUG, "code_file": "kaggle_entry.py", "language": "python",
+            "kernel_type": "script", "is_private": "true", "enable_gpu": "true", "enable_internet": "true",
+            "dataset_sources": [d_ref], "competition_sources": [], "kernel_sources": [],
+        }), encoding="utf-8")
+        print(_cli("kernels", "push", "-p", str(kd))[-300:], flush=True)
+
+        result = None
+        while time.time() < deadline:
+            time.sleep(int(os.getenv("KAGGLE_POLL_S", "60")))
+            st = _status(k_ref)
+            print(f"[kaggle] notebook {st} ({(time.time() - t0) / 60:.0f} min)", flush=True)
+            if st in ("COMPLETE", "ERROR", "CANCEL"):
+                shutil.rmtree(outdir, ignore_errors=True)
+                outdir.mkdir()
+                _cli("kernels", "output", k_ref, "-p", str(outdir), check=False)
+                rj = outdir / "result.json"
+                if rj.exists():
+                    cand = json.loads(rj.read_text(encoding="utf-8"))
+                    if cand.get("run_id") == run_id:      # not an older notebook version's leftovers
+                        result = cand
+                        break
+                if st != "COMPLETE":
+                    raise RuntimeError(f"Kaggle notebook ended with {st} and left no result")
+        if not result:
+            raise RuntimeError(f"Kaggle notebook did not finish within {WAIT_MIN} min")
+        print(f"[kaggle] done: {result.get('gpu', '?')} | {result.get('seconds', '?')}s | errors={result.get('errors')}", flush=True)
+
+        outs = {}
+        for kind, info in (result.get("kinds") or {}).items():
+            src = outdir / info["final"]
+            if not src.exists():
+                continue
+            wk = Path(work) / kind
+            wk.mkdir(parents=True, exist_ok=True)
+            final = wk / "final.mp4"
+            shutil.copy(src, final)
+            thumb = None
+            if info.get("thumb") and (outdir / info["thumb"]).exists():
+                thumb = wk / "thumb.jpg"
+                shutil.copy(outdir / info["thumb"], thumb)
+            outs[kind] = (final, info.get("credits") or [], thumb)
+        if not outs:
+            raise RuntimeError(f"Kaggle notebook produced no videos: {result.get('errors')}")
+        return outs
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

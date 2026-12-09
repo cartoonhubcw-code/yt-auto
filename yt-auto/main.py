@@ -24,6 +24,7 @@ import llm
 import my_content
 import niche
 import notify
+import kaggle_remote
 import research
 import script_gen
 import story_source
@@ -158,13 +159,13 @@ def prosody(kind, i, n):
     return f"{b + dr:+d}%", pitch
 
 
-def build(kind, script, dry):
+def build(kind, script, dry, directed=False):
     fmt = config.LONG_FORMAT if kind == "long" else config.SHORT_FORMAT
     work = WORK / kind
     work.mkdir(parents=True)
-    if TEST_MODE and not dry and TEST_SCENES > 0 and kind == "long":
+    if TEST_MODE and not dry and TEST_SCENES > 0 and kind == "long" and not directed:
         script["scenes"] = script["scenes"][:TEST_SCENES]
-    if not dry and (getattr(config, "STORY_VISUALS", True) or getattr(config, "VISUAL_STYLE", "") == "story_3d"):
+    if not dry and not directed and (getattr(config, "STORY_VISUALS", True) or getattr(config, "VISUAL_STYLE", "") == "story_3d"):
         script = director.direct(script, fmt["height"] > fmt["width"])
     n = len(script["scenes"])
     audios = []
@@ -185,6 +186,43 @@ def build(kind, script, dry):
     thumb = video.make_thumbnail(final, script["title"], work / "thumb.jpg", fmt, script) if kind == "long" else None
     print(f"[{kind}] {final} ({video.duration(final):.0f} sec)")
     return final, credits, thumb
+
+
+def build_all(long_script, short_script, dry):
+    """Build the videos. With KAGGLE_USERNAME/KAGGLE_KEY set, the heavy 3D render runs on a free Kaggle GPU;
+    anything that fails there (or is missing) is built locally exactly as before."""
+    scripts = {"long": long_script, "short": short_script}
+    outs = {"long": None, "short": None}
+    directed = set()
+    if (not dry or os.getenv("KAGGLE_FORCE")) and kaggle_remote.enabled():
+        try:
+            jobs = {}
+            for kind, sc in scripts.items():
+                if not sc:
+                    continue
+                prof = _PROFILES[kind]
+                niche.apply_to_config(prof)
+                fmt = config.LONG_FORMAT if kind == "long" else config.SHORT_FORMAT
+                if TEST_MODE and TEST_SCENES > 0 and kind == "long":
+                    sc["scenes"] = sc["scenes"][:TEST_SCENES]
+                if not dry:
+                    scripts[kind] = sc = director.direct(sc, fmt["height"] > fmt["width"])
+                directed.add(kind)
+                jobs[kind] = {"script": sc, "profile": prof}
+            outs.update(kaggle_remote.run(jobs, WORK, dry=dry))
+        except Exception:  # noqa: BLE001
+            err = traceback.format_exc()
+            print("[kaggle] remote render failed - building locally instead\n" + err[-1500:])
+            _NOTES.append("Kaggle GPU render failed, built on GitHub CPU instead:\n" + err[-300:])
+    todo = [k for k, sc in scripts.items() if sc and not outs[k]]
+    if todo:
+        for kind in todo:
+            niche.apply_to_config(_PROFILES[kind])
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            fs = {k: ex.submit(build, k, scripts[k], dry, k in directed) for k in todo}
+            for k, f in fs.items():
+                outs[k] = f.result()
+    return outs["long"], outs["short"]
 
 
 def targets(kind):
@@ -472,11 +510,7 @@ def main():
         print("[main] nothing passed to render")
         return
 
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        f_l = ex.submit(build, "long", long_script, dry) if long_script else None
-        f_s = ex.submit(build, "short", short_script, dry) if short_script else None
-        long_out = f_l.result() if f_l else None
-        short_out = f_s.result() if f_s else None
+    long_out, short_out = build_all(long_script, short_script, dry)
 
     if dry:
         if long_out:
