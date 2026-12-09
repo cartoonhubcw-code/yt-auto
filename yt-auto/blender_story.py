@@ -166,12 +166,17 @@ def wrap_cyl_uv(obj):
     z0, z1 = min(zs), max(zs)
     dz = max(0.01, z1 - z0)
     for poly in me.polygons:
+        us = []
         for li in poly.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
             ang = math.atan2(co.x, -co.y)
             u = 0.5 + ang / (2.0 * math.pi)
-            v = (co.z - z0) / dz
-            uv_layer[li].uv = (u, max(0.02, min(0.98, v)))
+            v = max(0.02, min(0.98, (co.z - z0) / dz))
+            us.append((li, u, v))
+        if us and (max(u for _, u, _ in us) - min(u for _, u, _ in us)) > 0.5:
+            us = [(li, (0.04 if u > 0.5 else u), v) for li, u, v in us]
+        for li, u, v in us:
+            uv_layer[li].uv = (max(0.01, min(0.99, u)), v)
 
 
 def apply_box_uv(obj, scale=0.45):
@@ -582,7 +587,7 @@ class CharacterRig:
             else:
                 o.hide_render = not vis
 
-    def apply_pose(self, frame, pos, yaw_deg, pose, emotion, badge_txt, phase, t_sec=0.0, talking=False, blink=False, note_key=""):
+    def apply_pose(self, frame, pos, yaw_deg, pose, emotion, badge_txt, phase, t_sec=0.0, talking=False, blink=False, note_key="", move_speed=0.0):
         sc = self.sc
         self.root.location = (pos[0], pos[1], 0.0)
         self.root.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
@@ -626,8 +631,9 @@ class CharacterRig:
         h_rot = (0.0, 0.0, 0.0)
 
         if pose in ("walk", "run"):
-            hz = 2.6 if pose == "run" else 1.55
-            amp = 0.88 if pose == "run" else 0.52
+            base_hz = 2.6 if pose == "run" else 1.55
+            hz = max(1.1, min(3.2, 0.75 + move_speed * 0.65)) if move_speed > 0.25 else base_hz
+            amp = 0.88 if pose == "run" else 0.56
             sw = math.sin(t_sec * math.pi * 2 * hz) * amp
             bz += abs(math.cos(t_sec * math.pi * 2 * hz)) * (0.14 if pose == "run" else 0.06) * sc
             bx_rot = 0.22 if pose == "run" else 0.08
@@ -1246,6 +1252,7 @@ def build_env(name):
     if name in _ENV_ROOTS:
         return _ENV_ROOTS[name]
     root = add_empty(f"env_{name}")
+    has_s3d = False
 
     if name == "park_hill":
         m_grass = make_mat("grass", rgba((62, 118, 52)), rough=0.9)
@@ -1276,27 +1283,39 @@ def build_env(name):
         m_rug = make_mat("rug", rgba((162, 58, 52)), rough=0.9)
         m_bulb = make_mat("str_bulb", rgba((255, 224, 148)), rough=0.2, emit=1.8)
         m_wire = make_mat("str_wire", rgba((28, 30, 34)), rough=0.8)
-        fl = add_box("floor", (0, 0, -0.15), (14, 18, 0.3), m_floor, parent=root, bevel=0)
-        apply_box_uv(fl, scale=2.2)
-        add_box("rug", (0, 0.5, 0.02), (4.8, 4.2, 0.04), m_rug, parent=root, bevel=0.01)
-        wb = add_box("wall_back", (0, 6.2, 2.4), (12, 0.4, 4.8), m_arch, parent=root, bevel=0)
+        fl = add_box("floor", (0, 6.5, -0.15), (14, 28, 0.3), m_floor, parent=root, bevel=0)
+        apply_box_uv(fl, scale=3.2)
+        add_box("rug", (0, 2.5, 0.02), (4.8, 12.0, 0.04), m_rug, parent=root, bevel=0.01)
+        wb = add_box("wall_back", (0, 18.5, 2.4), (12, 0.4, 4.8), m_arch, parent=root, bevel=0)
         apply_box_uv(wb, scale=2.4)
-        # Sloped Quonset corrugated side walls & overhead ceiling panels (camera corridor at -Y stays 100% open!)
-        wL = add_box("wall_L", (-4.4, 2.0, 2.0), (0.35, 10.0, 4.0), m_arch, parent=root, bevel=0)
-        wL.rotation_euler = (0, math.radians(14), 0); apply_box_uv(wL, scale=2.4)
-        wR = add_box("wall_R", (4.4, 2.0, 2.0), (0.35, 10.0, 4.0), m_arch, parent=root, bevel=0)
-        wR.rotation_euler = (0, math.radians(-14), 0); apply_box_uv(wR, scale=2.4)
-        rfL = add_box("roof_L", (-2.1, 2.0, 4.35), (4.6, 10.0, 0.3), m_arch, parent=root, bevel=0)
-        rfL.rotation_euler = (0, math.radians(32), 0); apply_box_uv(rfL, scale=2.4)
-        rfR = add_box("roof_R", (2.1, 2.0, 4.35), (4.6, 10.0, 0.3), m_arch, parent=root, bevel=0)
-        rfR.rotation_euler = (0, math.radians(-32), 0); apply_box_uv(rfR, scale=2.4)
+        # Sloped Quonset corrugated side walls & overhead ceiling panels spanning 24m hallway
+        wL = add_box("wall_L", (-4.4, 7.0, 2.0), (0.35, 24.0, 4.0), m_arch, parent=root, bevel=0)
+        wL.rotation_euler = (0, math.radians(14), 0); apply_box_uv(wL, scale=3.6)
+        wR = add_box("wall_R", (4.4, 7.0, 2.0), (0.35, 24.0, 4.0), m_arch, parent=root, bevel=0)
+        wR.rotation_euler = (0, math.radians(-14), 0); apply_box_uv(wR, scale=3.6)
+        rfL = add_box("roof_L", (-2.1, 7.0, 4.35), (4.6, 24.0, 0.3), m_arch, parent=root, bevel=0)
+        rfL.rotation_euler = (0, math.radians(32), 0); apply_box_uv(rfL, scale=3.6)
+        rfR = add_box("roof_R", (2.1, 7.0, 4.35), (4.6, 24.0, 0.3), m_arch, parent=root, bevel=0)
+        rfR.rotation_euler = (0, math.radians(-32), 0); apply_box_uv(rfR, scale=3.6)
         tbl = add_box("table", (-2.1, 2.4, 0.45), (1.8, 1.2, 0.9), m_wood, parent=root, bevel=0.03)
         apply_box_uv(tbl, scale=1.5)
-        bunk = add_box("bunk", (2.4, 3.2, 0.8), (1.4, 2.6, 1.6), m_wood, parent=root, bevel=0.03)
+        bunk = add_box("bunk", (2.4, 6.2, 0.8), (1.4, 2.6, 1.6), m_wood, parent=root, bevel=0.03)
         apply_box_uv(bunk, scale=1.5)
-        for bx in (-2.0, -1.0, 0.0, 1.0, 2.0):
-            add_sphere(f"bulb_{int(bx*10)}", (bx, 2.2, 3.35 - abs(bx) * 0.12), 0.11, m_bulb, parent=root, segs=8, rings=6)
-        add_box("wire_main", (0, 2.2, 3.42), (5.2, 0.03, 0.03), m_wire, parent=root, bevel=0)
+        tbl2 = add_box("table2", (-2.3, 10.2, 0.45), (1.8, 1.4, 0.9), m_wood, parent=root, bevel=0.03)
+        apply_box_uv(tbl2, scale=1.5)
+        for wy in (2.2, 6.8, 11.4, 16.0):
+            for bx in (-1.8, 0.0, 1.8):
+                add_sphere(f"bulb_{int(wy)}_{int(bx*10)}", (bx, wy, 3.35 - abs(bx) * 0.12), 0.11, m_bulb, parent=root, segs=8, rings=6)
+            add_box(f"wire_{int(wy)}", (0, wy, 3.42), (5.2, 0.03, 0.03), m_wire, parent=root, bevel=0)
+        if REQ_ENGINE != "WORKBENCH":
+            for ly in (2.0, 10.0):
+                ipl = bpy.data.lights.new(f"indoor_bulb_pt_{int(ly)}", "POINT")
+                ipl.energy = 140.0
+                ipl.color = (1.0, 0.86, 0.65)
+                ipo = bpy.data.objects.new(f"indoor_bulb_pt_{int(ly)}", ipl)
+                ipo.location = (0.0, ly, 3.15)
+                ipo.parent = root
+                scene.collection.objects.link(ipo)
     elif name == "temple_courtyard":
         m_stone = make_mat("temple_stone", rgba((176, 152, 120)), rough=0.82)
         m_pillar = make_mat("pillar", rgba((196, 134, 72)), rough=0.65)
@@ -1305,7 +1324,8 @@ def build_env(name):
         add_box("shrine", (0, 7.5, 1.5), (5.0, 3.0, 3.0), m_pillar, parent=root, bevel=0.05)
         add_box("shrine_top", (0, 7.5, 3.4), (3.4, 2.2, 1.1), m_gold, parent=root, bevel=0.06)
         for px in (-3.6, 3.6):
-            add_cyl("pil", (px, 4.5, 1.6), 0.32, 3.2, m_pillar, parent=root)
+            for py in (2.5, 7.0, 12.0, 17.0):
+                add_cyl(f"pil_{int(px)}_{int(py)}", (px, py, 1.6), 0.32, 3.2, m_pillar, parent=root)
         _place_glb("trees.glb", root, (-7.2, 6.5, 0), height=3.6)
         _place_glb("trees.glb", root, (7.2, 6.5, 0), height=3.6)
         _add_sky_clouds(root)
@@ -1316,8 +1336,9 @@ def build_env(name):
         for gx in (-4, -2, 0, 2, 4):
             add_box("line", (gx, 4, 0.01), (0.06, 22, 0.02), m_cyan, parent=root, bevel=0)
         add_box("stage", (0, 6.5, 0.35), (6.5, 3.0, 0.7), m_dark, parent=root, bevel=0.04)
-        add_box("pillarL", (-4.2, 6.0, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
-        add_box("pillarR", (4.2, 6.0, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
+        for ly in (3.0, 7.5, 12.0, 16.5):
+            add_box(f"pillarL_{int(ly)}", (-4.2, ly, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
+            add_box(f"pillarR_{int(ly)}", (4.2, ly, 2.0), (0.5, 0.5, 4.0), m_cyan, parent=root, bevel=0.02)
         _place_glb("building_c.glb", root, (-4.2, 11.5, 0), height=6.8)
         _place_glb("building_b.glb", root, (4.2, 11.5, 0), height=6.2)
         _add_sky_clouds(root)
@@ -1889,6 +1910,8 @@ def configure_renderer(engine_mode):
         scene.cycles.device = "CPU"
         scene.cycles.samples = SAMPLES
         scene.cycles.use_adaptive_sampling = True
+        if hasattr(scene.cycles, "adaptive_threshold"):
+            scene.cycles.adaptive_threshold = 0.08
         scene.cycles.use_denoising = True
         if hasattr(scene.cycles, "denoising_input_passes"):
             scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
@@ -2021,6 +2044,7 @@ def render_one_scene(sc):
             tp = (fr - f0) / span
             focus_pos = (0.0, 0.0)
             focus_yaw = 0.0
+            placed_pts = []
             for ch in chars:
                 cid = ch.get("id")
                 if cid not in rigs:
@@ -2028,18 +2052,25 @@ def render_one_scene(sc):
                 p0 = ch.get("pos") or [0.0, 0.0]
                 p1 = ch.get("to") or p0
                 cur = _lerp_pos(p0, p1, tp)
+                for px_o, py_o in placed_pts:
+                    if math.hypot(cur[0] - px_o, cur[1] - py_o) < 0.85:
+                        cur = (cur[0] + (0.90 if cur[0] >= px_o else -0.90), cur[1])
+                placed_pts.append(cur)
                 yaw = float(ch.get("yaw", 0.0))
-                if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 0.25 and "yaw" not in ch:
+                move_dist = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+                if move_dist > 0.25 and "yaw" not in ch:
                     raw_yaw = math.degrees(math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])))
-                    # Keep 3/4 hero angle on standard shots so face stays readable
-                    yaw = raw_yaw if cam_type in ("tracking", "high_crowd") else max(-40.0, min(40.0, raw_yaw))
+                    # Face actual travel direction on wide/tracking shots; keep 3/4 readable angle otherwise
+                    yaw = raw_yaw if cam_type in ("tracking", "high_crowd", "wide") else max(-45.0, min(45.0, raw_yaw))
                 is_focus = (cid == focus_id or (not focus_id and chars[0].get("id") == cid))
                 is_talking = (is_focus and (fr in talk_set) and ((fr // 2) % 2 == 0))
                 is_blink = ((fr % 53) in (24, 25))
+                mv_spd = move_dist / max(0.3, span / FPS)
                 rigs[cid].apply_pose(
                     fr, cur, yaw, str(ch.get("pose") or "idle_talk"),
                     str(ch.get("emotion") or "neutral"), str(ch.get("badge") or ""), tp,
                     t_sec=(fr - 1) / FPS, talking=is_talking, blink=is_blink, note_key=note_key,
+                    move_speed=mv_spd,
                 )
                 if is_focus:
                     focus_pos = cur

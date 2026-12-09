@@ -1,6 +1,7 @@
 """Director: plans consistent 3D cast, multi-shot camera angles, character poses/emotions,
 and 3D environments (story_3d), with 2D storyboard fallback when needed.
 """
+import math
 import re
 
 import config
@@ -214,6 +215,7 @@ def _repair_scene_3d(
     shots_in = [sh for sh in (raw.get("shots") or []) if isinstance(sh, dict)][:3]
     words = [w for w in narration.split() if w.strip()]
     cleaned_shots = []
+    prev_pos: dict[str, list[float]] = {}
     for k, sh in enumerate(shots_in):
         cam = str(sh.get("cam") or ("wide" if k == 0 else "closeup_face")).lower()
         if cam not in CAMS:
@@ -223,39 +225,56 @@ def _repair_scene_3d(
             fc = hero_id
         word = str(sh.get("word") or (words[min(len(words) - 1, int(k * len(words) / max(1, len(shots_in))))] if words else "start"))
         chars_clean = []
+        has_locomotion = False
         for ci, ch in enumerate((sh.get("chars") or [])[:3]):
             if not isinstance(ch, dict):
                 continue
             cid = str(ch.get("id") or hero_id).lower()
             if cid not in cast:
                 cid = cast_ids[ci % len(cast_ids)]
-            p0 = ch.get("pos") if isinstance(ch.get("pos"), list) and len(ch["pos"]) >= 2 else [-0.8 + ci * 1.6, 0.0]
-            p1 = ch.get("to") if isinstance(ch.get("to"), list) and len(ch["to"]) >= 2 else p0
+            default_p0 = prev_pos.get(cid, [-0.8 + ci * 1.6, 0.0])
+            p0 = ch.get("pos") if isinstance(ch.get("pos"), list) and len(ch["pos"]) >= 2 else default_p0
+            x0 = max(-5.0, min(5.0, float(p0[0])))
+            y0 = max(-4.0, min(14.0, float(p0[1])))
+            if cid in prev_pos and math.hypot(x0 - prev_pos[cid][0], y0 - prev_pos[cid][1]) < 0.8:
+                x0, y0 = prev_pos[cid]
+            p1 = ch.get("to") if isinstance(ch.get("to"), list) and len(ch["to"]) >= 2 else [x0, y0]
+            x1 = max(-5.0, min(5.0, float(p1[0])))
+            y1 = max(-4.0, min(16.0, float(p1[1])))
             pose = str(ch.get("pose") or "idle_talk").lower()
             if pose not in POSES:
                 pose = "idle_talk"
+            if pose in ("walk", "run", "sneak", "ride_bike", "climb"):
+                has_locomotion = True
+                if math.hypot(x1 - x0, y1 - y0) < 1.5:
+                    step_y = 5.8 if pose in ("run", "ride_bike") else (1.8 if pose == "climb" else 3.4)
+                    y1 = (y0 + step_y) if (y0 + step_y <= 15.5) else max(-3.5, y0 - step_y)
+                    x1 = max(-4.0, min(4.0, x0 + (0.45 if ci % 2 == 0 else -0.45)))
             emo = str(ch.get("emotion") or "neutral").lower()
             if emo not in EMOTIONS:
                 emo = "neutral"
+            prev_pos[cid] = [round(x1, 2), round(y1, 2)]
             chars_clean.append({
                 "id": cid,
-                "pos": [max(-5.0, min(5.0, float(p0[0]))), max(-3.0, min(6.0, float(p0[1])))],
-                "to": [max(-5.0, min(5.0, float(p1[0]))), max(-3.0, min(6.0, float(p1[1])))],
+                "pos": [round(x0, 2), round(y0, 2)],
+                "to": [round(x1, 2), round(y1, 2)],
                 "pose": pose,
                 "emotion": emo,
                 "badge": str(ch.get("badge") or "")[:8] if str(ch.get("badge") or "").strip().isdigit() else "",
             })
+        if has_locomotion and cam == "closeup_face":
+            cam = "tracking"
         if not chars_clean:
             chars_clean = [{"id": hero_id, "pos": [0.0, 0.0], "to": [0.0, 0.0], "pose": "idle_talk", "emotion": "determined", "badge": ""}]
         cleaned_shots.append({"word": word, "cam": cam, "focus_char": fc, "chars": chars_clean})
 
-    # Ensure at least 2 dynamic shots per scene (wide/medium -> reaction close-up or tracking)
+    # Ensure at least 2 dynamic shots per scene (tracking/wide -> reaction close-up or action)
     if len(cleaned_shots) == 0:
         cleaned_shots = [
-            {"word": words[0] if words else "start", "cam": "wide", "focus_char": hero_id,
-             "chars": [{"id": hero_id, "pos": [-0.8, 0.0], "to": [0.4, 0.0], "pose": "walk", "emotion": "neutral", "badge": ""}]},
+            {"word": words[0] if words else "start", "cam": "tracking", "focus_char": hero_id,
+             "chars": [{"id": hero_id, "pos": [-0.4, 0.0], "to": [0.2, 4.0], "pose": "walk", "emotion": "neutral", "badge": ""}]},
             {"word": words[len(words) // 2] if len(words) > 2 else "now", "cam": "closeup_face", "focus_char": hero_id,
-             "chars": [{"id": hero_id, "pos": [0.4, 0.0], "to": [0.4, 0.0], "pose": "point", "emotion": "shocked", "badge": ""}]},
+             "chars": [{"id": hero_id, "pos": [0.2, 4.0], "to": [0.2, 4.0], "pose": "point", "emotion": "shocked", "badge": ""}]},
         ]
     elif len(cleaned_shots) == 1:
         s0 = cleaned_shots[0]
@@ -325,7 +344,7 @@ def _ask_3d(
         f'scene {i}: "{n}"' + (f"  [hint: {bh[i]}]" if i in bh else "")
         for i, n in items
     )
-    cont = f"Previous scene environment: {prev_env}. Keep environment continuous unless the narration clearly changes location.\n" if prev_env else ""
+    cont = f"Previous scene environment: {prev_env}. Shift `env` naturally whenever the story moves to a new place or chapter so scenes do not repeat one room.\n" if prev_env else ""
     sb = f"Subject & Story Context:\n{story_ctx}\n" if story_ctx else ""
     vc = f"{visual_ctx}\n" if visual_ctx else ""
     kp = f"Preferred sub-topic props: {', '.join(key_props)}.\n" if key_props else ""
@@ -350,7 +369,7 @@ For EACH scene below, direct 2 to 3 smooth shots synced to EXACT words in that s
 - Shot 2-3: punch into expressions/action ("closeup_face", "medium", "low_angle", or "climb_follow") at exact emotional/action words! Use "over_shoulder" sparingly and NEVER during note reveals or climax pulls.
 - Match the character pose physically to the narration (`ride_bike` with `cycle` prop, `climb` with `ladder`, `sneak` through crowds, `look_scope` for scopes, `pull_lever` for levers, `hold_note` for notes).
 - Keep chest "badge" as "" unless the scene literally tracks a numeric countdown score.
-- Keep characters inside visible range (`x` between `-1.4` and `1.4`, `y` between `-0.4` and `2.0`); place focal props beside them (`x` around `±1.05`, `y` around `0.8..1.8`) so props stay cleanly inside vertical 9:16 framing without blocking the front camera!
+- Keep characters moving meaningfully: for `walk`, `run`, `sneak`, or `ride_bike`, travel **3.5 to 7.0 meters forward** (`pos: [0.0, 0.0] -> to: [0.0, 5.5]`, `y` up to `14.0`, `x` in `[-1.8, 1.8]`) using `"tracking"` camera so 3D scenery visibly passes by! Place static props beside them (`x` around `±1.1`, `y` around `1.5..6.0`).
 
 Scenes:
 {lines}
@@ -361,10 +380,10 @@ Return ONLY JSON:
     "palette": {{"sky_top": "#4a9ae8", "sky_horizon": "#cbe6ff", "ground": "#769852", "wall": "#d9b98c", "accent": "#f0a830"}},
     "props": [{{"kind": "cycle", "pos": [1.8, 2.4], "to": [1.8, 2.4]}}],
     "shots": [
-      {{"word": "exact word from scene", "cam": "wide", "focus_char": "hero",
-        "chars": [{{"id": "hero", "pos": [-0.8, 0.0], "to": [0.4, 0.2], "pose": "ride_bike", "emotion": "happy", "badge": ""}}]}},
+      {{"word": "exact word from scene", "cam": "tracking", "focus_char": "hero",
+        "chars": [{{"id": "hero", "pos": [-0.4, 0.0], "to": [0.2, 4.8], "pose": "ride_bike", "emotion": "happy", "badge": ""}}]}},
       {{"word": "later word from scene", "cam": "closeup_face", "focus_char": "hero",
-        "chars": [{{"id": "hero", "pos": [0.4, 0.2], "to": [0.4, 0.2], "pose": "idle_talk", "emotion": "shocked", "badge": ""}}]}}
+        "chars": [{{"id": "hero", "pos": [0.2, 4.8], "to": [0.2, 4.8], "pose": "idle_talk", "emotion": "shocked", "badge": ""}}]}}
     ]}}
 ]}}"""
     d = llm.generate_json(prompt, validate=lambda x: isinstance(x.get("scenes"), list))
