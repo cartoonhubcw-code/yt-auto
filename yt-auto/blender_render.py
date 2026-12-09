@@ -22,7 +22,7 @@ import sand3d_builder
 import textures_3d
 
 HERE = Path(__file__).parent
-RENDER_FPS = 10 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 18
+RENDER_FPS = 12 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 18
 BATCH_SCENES = 1 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 2
 TEMPLATES = {"3d_cut": "cut", "3d_stack": "stack", "3d_gears": "gears"}
 FALLBACK_2D = {"3d_cut": "blocks", "3d_stack": "flow", "3d_gears": "cycle"}
@@ -40,7 +40,7 @@ def available() -> bool:
 
 
 def _blender_cmd(script_name: str, spec_path: Path) -> list[str]:
-    base = [config.BLENDER_BIN, "-b", "--factory-startup", "-noaudio", "--python-exit-code", "1", "-P", str(HERE / script_name), "--", str(spec_path)]
+    base = [config.BLENDER_BIN, "-b", "--factory-startup", "-noaudio", "-P", str(HERE / script_name), "--", str(spec_path)]
     xvfb = shutil.which("xvfb-run")
     if xvfb:
         return [xvfb, "-a", *base]

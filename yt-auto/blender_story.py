@@ -1246,7 +1246,6 @@ def build_env(name):
     if name in _ENV_ROOTS:
         return _ENV_ROOTS[name]
     root = add_empty(f"env_{name}")
-    has_s3d = False
 
     if name == "park_hill":
         m_grass = make_mat("grass", rgba((62, 118, 52)), rough=0.9)
@@ -1890,8 +1889,6 @@ def configure_renderer(engine_mode):
         scene.cycles.device = "CPU"
         scene.cycles.samples = SAMPLES
         scene.cycles.use_adaptive_sampling = True
-        if hasattr(scene.cycles, "adaptive_threshold"):
-            scene.cycles.adaptive_threshold = 0.08
         scene.cycles.use_denoising = True
         if hasattr(scene.cycles, "denoising_input_passes"):
             scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
