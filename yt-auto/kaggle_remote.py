@@ -25,8 +25,18 @@ _SKIP_EXT = {".mp4", ".mp3", ".wav", ".pyc"}
 
 
 def enabled() -> bool:
-    return bool(os.getenv("KAGGLE_USERNAME", "").strip() and os.getenv("KAGGLE_KEY", "").strip()
-                and os.getenv("USE_KAGGLE", "1") != "0" and shutil.which("kaggle"))
+    if not (os.getenv("KAGGLE_USERNAME", "").strip() and os.getenv("KAGGLE_KEY", "").strip()
+            and os.getenv("USE_KAGGLE", "1") != "0"):
+        return False
+    if not shutil.which("kaggle"):
+        print("[kaggle] secrets are set but the kaggle command is not installed - rendering on GitHub CPU", flush=True)
+        return False
+    r = subprocess.run(["kaggle", "--version"], capture_output=True, text=True)
+    if r.returncode != 0:      # e.g. a missing python module: say so clearly instead of failing later
+        print("[kaggle] the kaggle command does not start - rendering on GitHub CPU:\n"
+              + ((r.stderr or r.stdout or "")[-400:]), flush=True)
+        return False
+    return True
 
 
 def _cli(*args, check=True, timeout=900):
@@ -98,7 +108,12 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
             "kernel_type": "script", "is_private": "true", "enable_gpu": "true", "enable_internet": "true",
             "dataset_sources": [d_ref], "competition_sources": [], "kernel_sources": [],
         }), encoding="utf-8")
-        print(_cli("kernels", "push", "-p", str(kd))[-300:], flush=True)
+        try:
+            out = _cli("kernels", "push", "-p", str(kd), "--accelerator", "NvidiaTeslaT4")
+        except RuntimeError as e:      # older CLI without --accelerator: let Kaggle pick the GPU
+            print(f"[kaggle] push with a T4 failed ({str(e)[:160]}) - retrying with the default GPU", flush=True)
+            out = _cli("kernels", "push", "-p", str(kd))
+        print(out[-300:], flush=True)
 
         result = None
         while time.time() < deadline:

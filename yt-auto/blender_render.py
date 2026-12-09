@@ -22,8 +22,8 @@ import sand3d_builder
 import textures_3d
 
 HERE = Path(__file__).parent
-RENDER_FPS = 10 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 18
-BATCH_SCENES = 1 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 2
+RENDER_FPS = 8 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 18
+BATCH_SCENES = 3 if str(getattr(config, "BLENDER_ENGINE", "CYCLES")).upper() == "CYCLES" else 2
 TEMPLATES = {"3d_cut": "cut", "3d_stack": "stack", "3d_gears": "gears"}
 FALLBACK_2D = {"3d_cut": "blocks", "3d_stack": "flow", "3d_gears": "cycle"}
 
@@ -517,7 +517,11 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
 
     total_batches = (len(scenes_spec) + BATCH_SCENES - 1) // BATCH_SCENES
     import time as _tmod
+    fail_streak = 0
     for b_idx in range(total_batches):
+        if fail_streak >= 3:
+            print(f"[blender:3d] {fail_streak} batches in a row produced nothing (too slow without a GPU?) - the remaining {total_batches - b_idx} batches use the 2D scenes", flush=True)
+            break
         chunk = scenes_spec[b_idx * BATCH_SCENES:(b_idx + 1) * BATCH_SCENES]
         spec = dict(base_spec, scenes=chunk)
         spec_path = work / f"story3d_spec_{b_idx}.json"
@@ -541,7 +545,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
                     if "[blender_story]" in line:
                         print(line)
                 n_fr = sum(sc["frames"] for sc in chunk)
-                print(f"[blender:3d] batch {b_idx + 1}/{total_batches} OK ({len(chunk)} scenes, {n_fr} frames in {_tmod.time() - t_b0:.1f}s via {engine})")
+                print(f"[blender:3d] batch {b_idx + 1}/{total_batches} OK ({len(chunk)} scenes, {n_fr} frames in {_tmod.time() - t_b0:.1f}s via {engine})", flush=True)
                 batch_ok = True
                 rendered_scenes.extend(chunk)
             else:
@@ -553,9 +557,14 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
             print(f"[blender:3d] batch {b_idx + 1}/{total_batches} failed: {str(e)[:300]}")
         if not batch_ok:
             # Salvage any completed scenes from chunk; drop incomplete ones
+            got = 0
             for sc in chunk:
                 if len(list(Path(sc["out_dir"]).glob("f_*.png"))) >= sc["frames"]:
                     rendered_scenes.append(sc)
+                    got += 1
+            fail_streak = 0 if got else fail_streak + 1
+        else:
+            fail_streak = 0
 
     if not rendered_scenes:
         return {}
