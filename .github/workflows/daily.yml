@@ -75,7 +75,7 @@ concurrency:
 jobs:
   make-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 170    # up to 60 min waiting for the free Kaggle GPU, then the old CPU build as a fallback
     defaults:
       run:
         working-directory: yt-auto
@@ -145,6 +145,7 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt numpy
+          pip install kaggle
 
       - name: Cache the Kokoro voice model
         uses: actions/cache@v4
@@ -254,8 +255,9 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
 
       - name: Make and upload video
-        run: python main.py
+        run: python -u main.py
         env:
+          PYTHONUNBUFFERED: "1"
           GH_TOKEN: ${{ github.token }}
           TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode && '1' || '' }}
           PLAN_ONLY: ${{ github.event_name == 'workflow_dispatch' && (inputs.plan_only && '1' || '0') || '' }}
@@ -276,6 +278,8 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}   # optional: renders the 3D scenes on a free Kaggle GPU
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
