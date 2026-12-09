@@ -119,13 +119,7 @@ jobs:
 
       - name: Install Blender (free, for the 3D scenes)
         continue-on-error: true
-        run: |
-          sudo apt-get install -y --no-install-recommends blender python3-numpy
-          blender -b --factory-startup --python-expr "import sys, subprocess
-          try:
-              import numpy
-          except ImportError:
-              subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'numpy'])" || true
+        run: sudo apt-get install -y --no-install-recommends blender
 
       - name: Install Python packages
         run: |
