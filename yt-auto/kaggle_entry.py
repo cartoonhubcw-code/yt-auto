@@ -84,6 +84,30 @@ def setup_python(proj):
     return py
 
 
+def probe_gpu(proj):
+    """Test-render a tiny scene on each Cycles GPU backend; return (backend or None, log text)."""
+    env = dict(os.environ)
+    env.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
+    env.setdefault("GALLIUM_DRIVER", "llvmpipe")
+    notes = []
+    for backend in ("OPTIX", "CUDA"):
+        cmd = ["xvfb-run", "-a", "blender", "-b", "--factory-startup", "-noaudio", "-P",
+               str(Path(proj) / "gpu_probe.py"), "--", backend, f"/tmp/probe_{backend}.png"]
+        print(f"[entry] GPU probe: {backend} ...", flush=True)
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=int(os.getenv("GPU_PROBE_TIMEOUT", "420")), env=env)
+            out = (r.stdout or "") + (r.stderr or "")
+        except subprocess.TimeoutExpired as te:
+            out = f"[gpu_probe] TIMEOUT {backend}\n" + str(te.stdout or "")[-500:]
+        lines = [l for l in out.splitlines() if "gpu_probe" in l or "rror" in l or "CUDA" in l or "OPTIX" in l]
+        for l in lines[-12:]:
+            print("   ", l[:300], flush=True)
+        notes.append(f"{backend}: " + (lines[-1][:200] if lines else "no output"))
+        if f"RESULT backend={backend} ok=1" in out:
+            return backend, "; ".join(notes)
+    return None, "; ".join(notes)
+
+
 def fail(run_id, msg):
     (OUT / "result.json").write_text(json.dumps({"run_id": run_id, "kinds": {}, "errors": {"entry": msg[-1500:]}}), encoding="utf-8")
 
@@ -108,6 +132,15 @@ def main():
                "tar -xf /tmp/blender.tar.xz -C /opt/blender --strip-components=1 && rm -f /tmp/blender.tar.xz")
         sh("ln -sf /opt/blender/blender /usr/local/bin/blender")
         py = setup_python(proj)
+
+        backend, pnotes = probe_gpu(proj)
+        if backend:
+            os.environ["BLENDER_GPU_BACKEND"] = backend
+            print(f"[entry] Blender GPU backend OK: {backend}", flush=True)
+        elif os.getenv("KAGGLE_ALLOW_NOGPU") != "1":
+            fail(run_id, "Blender could not use the Kaggle GPU (" + pnotes + "). GitHub CPU fallback takes over.")
+            print("[entry] no usable GPU for Blender - stopping so GitHub renders on CPU", flush=True)
+            return
 
         rc = sh(f"{py} -u kaggle_build.py {job_json} {OUT}", cwd=proj, check=False)
         if not (OUT / "result.json").exists():

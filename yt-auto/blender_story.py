@@ -1907,11 +1907,33 @@ def configure_renderer(engine_mode):
             scene.display.shading.background_type = "WORLD"
     else:
         scene.render.engine = "CYCLES"
-        scene.cycles.device = "CPU"
+        gpu_ok = False
+        try:
+            cprefs = bpy.context.preferences.addons["cycles"].preferences
+            import os as _os
+            _bk = (_os.getenv("BLENDER_GPU_BACKEND") or "").upper()
+            for backend in ((_bk,) if _bk else ("OPTIX", "CUDA", "HIP")):
+                try:
+                    cprefs.compute_device_type = backend
+                    cprefs.get_devices()
+                    devs = [d for d in cprefs.devices if d.type != "CPU"]
+                    if devs:
+                        for d in cprefs.devices:
+                            d.use = True
+                        scene.cycles.device = "GPU"
+                        gpu_ok = True
+                        print(f"[blender_story] Cycles GPU enabled ({backend}: {devs[0].name})", flush=True)
+                        break
+                except Exception:  # noqa: BLE001
+                    continue
+        except Exception:  # noqa: BLE001
+            pass
+        if not gpu_ok:
+            scene.cycles.device = "CPU"
         scene.cycles.samples = SAMPLES
         scene.cycles.use_adaptive_sampling = True
         if hasattr(scene.cycles, "adaptive_threshold"):
-            scene.cycles.adaptive_threshold = 0.08
+            scene.cycles.adaptive_threshold = 0.08 if gpu_ok else 0.10
         scene.cycles.use_denoising = True
         if hasattr(scene.cycles, "denoising_input_passes"):
             scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"

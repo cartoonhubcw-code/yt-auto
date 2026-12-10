@@ -35,6 +35,14 @@ _FONTS = [
 ]
 
 
+def _tail(x, n=300):
+    if x is None:
+        return ""
+    if isinstance(x, bytes):
+        x = x.decode("utf-8", "replace")
+    return str(x)[-n:].replace("\n", " / ")
+
+
 def available() -> bool:
     return bool(config.BLENDER_3D) and shutil.which(config.BLENDER_BIN) is not None
 
@@ -562,7 +570,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
                 tail = (r.stderr or r.stdout or "")[-600:]
                 print(f"[blender:3d] batch {b_idx + 1}/{total_batches} incomplete (rc={r.returncode}): {tail}")
         except subprocess.TimeoutExpired as te:
-            print(f"[blender:3d] batch {b_idx + 1}/{total_batches} TIMED OUT after {this_timeout}s: {(te.stderr or '')[-300:]}")
+            print(f"[blender:3d] batch {b_idx + 1}/{total_batches} TIMED OUT after {this_timeout}s: {_tail(te.stdout)} | {_tail(te.stderr)}")
         except Exception as e:  # noqa: BLE001
             print(f"[blender:3d] batch {b_idx + 1}/{total_batches} failed: {str(e)[:300]}")
         if not batch_ok:

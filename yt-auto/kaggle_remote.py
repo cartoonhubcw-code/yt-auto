@@ -20,7 +20,7 @@ ROOT = Path(__file__).parent
 DATASET_SLUG = "yt-auto-job"
 KERNEL_SLUG = "yt-auto-render"
 WAIT_MIN = int(os.getenv("KAGGLE_WAIT_MIN", "60"))      # give up waiting for the GPU notebook after this long
-QUEUE_MIN = float(os.getenv("KAGGLE_QUEUE_MIN", "15"))  # ...and give up early if Kaggle never gives it a GPU
+QUEUE_MIN = float(os.getenv("KAGGLE_QUEUE_MIN", "30"))  # ...and give up early if Kaggle never gives it a GPU
 _SKIP_DIRS = {"work", "__pycache__", ".git"}
 _SKIP_EXT = {".mp4", ".mp3", ".wav", ".pyc"}
 
