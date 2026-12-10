@@ -1,0 +1,10 @@
+niche: Gaming
+domain: Roblox
+main_topic: The haunted house
+sub_topic: 
+category: story
+video_type: short
+mode: notes
+plan_only: false
+---
+
