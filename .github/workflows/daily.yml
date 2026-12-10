@@ -75,7 +75,7 @@ concurrency:
 jobs:
   make-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 170    # up to 60 min waiting for the free Kaggle GPU, then the old CPU build as a fallback
+    timeout-minutes: 345    # 6 h is GitHub's maximum: up to 60 min waiting for the free Kaggle GPU, else a full CPU render
     defaults:
       run:
         working-directory: yt-auto
