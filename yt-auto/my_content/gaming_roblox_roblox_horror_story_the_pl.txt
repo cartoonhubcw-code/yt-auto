@@ -1,0 +1,10 @@
+niche: Gaming
+domain: Roblox
+main_topic: Roblox horror story
+sub_topic: The player in the house
+category: story
+video_type: short
+mode: notes
+plan_only: false
+---
+
