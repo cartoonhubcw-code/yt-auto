@@ -119,6 +119,8 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
         print(out[-300:], flush=True)
 
         result = None
+        res_dir = outdir
+        no_result = 0
         t_push = time.time()
         print(f"[kaggle] notebook page: https://www.kaggle.com/code/{k_ref}", flush=True)
         while time.time() < deadline:
@@ -132,23 +134,28 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
                 shutil.rmtree(outdir, ignore_errors=True)
                 outdir.mkdir()
                 _cli("kernels", "output", k_ref, "-p", str(outdir), check=False)
-                rj = outdir / "result.json"
+                found = sorted(outdir.rglob("result.json"))
+                rj = found[0] if found else outdir / "result.json"
                 if rj.exists():
-                    cand = json.loads(rj.read_text(encoding="utf-8"))
+                    cand = json.loads(rj.read_text(encoding="utf-8"))   # Kaggle keeps the notebook's out/ sub-folder
                     if not cand.get("run_id") and (cand.get("errors") or {}).get("entry"):
                         raise RuntimeError("Kaggle notebook could not start the job: " + str(cand["errors"]["entry"])[-700:])
                     if cand.get("run_id") == run_id:      # not an older notebook version's leftovers
                         result = cand
+                        res_dir = rj.parent
                         break
-                if st != "COMPLETE":
-                    raise RuntimeError(f"Kaggle notebook ended with {st} and left no result")
+                    continue                              # an older version's result: keep waiting for ours
+                no_result += 1
+                if st != "COMPLETE" or no_result >= 3:
+                    files = [str(f.relative_to(outdir)) for f in outdir.rglob("*") if f.is_file()][:15]
+                    raise RuntimeError(f"Kaggle notebook ended ({st}) but left no usable result.json. Files: {files}")
         if not result:
             raise RuntimeError(f"Kaggle notebook did not finish within {WAIT_MIN} min")
         print(f"[kaggle] done: {result.get('gpu', '?')} | {result.get('seconds', '?')}s | errors={result.get('errors')}", flush=True)
 
         outs = {}
         for kind, info in (result.get("kinds") or {}).items():
-            src = outdir / info["final"]
+            src = res_dir / info["final"]
             if not src.exists():
                 continue
             wk = Path(work) / kind
@@ -156,9 +163,9 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
             final = wk / "final.mp4"
             shutil.copy(src, final)
             thumb = None
-            if info.get("thumb") and (outdir / info["thumb"]).exists():
+            if info.get("thumb") and (res_dir / info["thumb"]).exists():
                 thumb = wk / "thumb.jpg"
-                shutil.copy(outdir / info["thumb"], thumb)
+                shutil.copy(res_dir / info["thumb"], thumb)
             outs[kind] = (final, info.get("credits") or [], thumb)
         if not outs:
             raise RuntimeError(f"Kaggle notebook produced no videos: {result.get('errors')}")

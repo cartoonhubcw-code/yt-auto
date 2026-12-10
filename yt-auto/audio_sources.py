@@ -228,11 +228,74 @@ def _bgm_queries(music_style: str, domain_style: str) -> tuple[str, str]:
     return setup, climax
 
 
+def _clip_quality(path: Path):
+    """Objective 'is this clip pleasant to sit under a voice' penalty (lower = better): clipping, crushed loudness,
+    wild dynamics. None if it can't be measured."""
+    import re
+    import subprocess
+    try:
+        r = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-t", "90", "-i", str(path), "-af", "ebur128=peak=true",
+                            "-f", "null", "-"], capture_output=True, text=True, timeout=60)
+        txt = r.stderr or ""
+        i = float(re.findall(r"I:\s+(-?\d+(?:\.\d+)?)\s+LUFS", txt)[-1])
+        lra = float(re.findall(r"LRA:\s+(-?\d+(?:\.\d+)?)\s+LU", txt)[-1])
+        tp = float(re.findall(r"Peak:\s+(-?\d+(?:\.\d+)?)\s+dBFS", txt)[-1])
+    except Exception:  # noqa: BLE001
+        return None
+    pen = 0.0
+    pen += 6.0 if tp > -0.3 else 0.0            # clipped / harsh
+    pen += 3.0 if i > -10.0 else 0.0            # crushed loud, fatiguing
+    pen += 4.0 if i < -38.0 else 0.0            # nearly silent / noise floor
+    pen += max(0.0, lra - 10.0)                 # sudden loud/quiet jumps do not sit under speech
+    return pen
+
+
 def _pick_cc0_bgm(query: str, seed: int) -> Path | None:
-    p = fetch_freesound_cc0(query, min_dur=12.0, max_dur=240.0, tag="bgm", seed=seed)
-    if p:
-        return p
+    cands: list[Path] = []
+    for k in range(4):
+        p = fetch_freesound_cc0(query, min_dur=20.0, max_dur=300.0, tag="bgm", seed=seed + k)
+        if p and p not in cands:
+            cands.append(p)
+    if cands:
+        scored = [(_clip_quality(c), c) for c in cands]
+        ok = [(q, c) for q, c in scored if q is not None]
+        if ok:
+            q, best = min(ok, key=lambda t: t[0])
+            print(f"[audio:cc0] BGM candidates {[(c.name, None if q_ is None else round(q_, 1)) for q_, c in scored]} -> {best.name}")
+            return best
+        return cands[0]
     return fetch_archive_cc0(query, seed=seed)
+
+
+def _probe_dur(path: Path) -> float:
+    import subprocess
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                           capture_output=True, text=True, timeout=30)
+        return float((r.stdout or "0").strip() or 0)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _loop_to(src: Path, dur: float, out_wav: Path, xf: float = 1.5) -> bool:
+    """Make `dur` seconds from `src`, repeating it with a crossfade at every seam (no clicks / hard loop points)."""
+    import math
+    d = _probe_dur(src)
+    if d <= 1.0:
+        return False
+    base = ["-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(out_wav)]
+    if d >= dur + 0.5:
+        return _run_ffmpeg(["-i", str(src), "-t", f"{dur:.3f}", *base])
+    xf = min(xf, d / 3.0)
+    n = int(math.ceil((dur - xf) / max(1.0, d - xf))) + 1
+    args = []
+    for _ in range(n):
+        args += ["-i", str(src)]
+    chain, prev = [], "0:a"
+    for i in range(1, n):
+        chain.append(f"[{prev}][{i}:a]acrossfade=d={xf:.2f}:c1=tri:c2=tri[x{i}]")
+        prev = f"x{i}"
+    return _run_ffmpeg(args + ["-filter_complex", ";".join(chain), "-map", f"[{prev}]", "-t", f"{dur:.3f}", *base])
 
 
 def build_bgm_wav(
@@ -260,31 +323,33 @@ def build_bgm_wav(
     t_climax = _pick_cc0_bgm(climax_q, seed=seed + 1) if climax_t is not None else None
 
     out_wav = Path(out_wav)
+    tmpd = out_wav.parent
     if t_climax and t_climax != t_setup and climax_t is not None:
         xf = 0.85
         d1 = max(1.2, climax_t)
         d2 = max(1.5, duration - climax_t + xf)
+        a0, a1 = tmpd / "_bgm_a0.wav", tmpd / "_bgm_a1.wav"
+        if _loop_to(t_setup, d1, a0) and _loop_to(t_climax, d2, a1):
+            ok = _run_ffmpeg([
+                "-i", str(a0), "-i", str(a1), "-filter_complex",
+                f"[0:a][1:a]acrossfade=d={xf:.2f}:c1=tri:c2=tri,afade=t=in:st=0:d=0.8,"
+                f"afade=t=out:st={max(0.2, duration - 2.2):.2f}:d=2.2[m]",
+                "-map", "[m]", "-t", f"{duration:.3f}", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(out_wav),
+            ])
+            if ok and out_wav.exists():
+                print(f"[audio:cc0] 2-act BGM crossfade at {climax_t:.1f}s ({t_setup.name} -> {t_climax.name})")
+                return out_wav
+
+    loop_wav = tmpd / "_bgm_loop.wav"
+    if _loop_to(t_setup, duration, loop_wav):
         ok = _run_ffmpeg([
-            "-stream_loop", "-1", "-i", str(t_setup),
-            "-stream_loop", "-1", "-i", str(t_climax),
-            "-filter_complex",
-            f"[0:a]atrim=0:{d1:.3f},asetpts=PTS-STARTPTS[a0];"
-            f"[1:a]atrim=0:{d2:.3f},asetpts=PTS-STARTPTS[a1];"
-            f"[a0][a1]acrossfade=d={xf:.2f}:c1=tri:c2=tri,afade=t=in:st=0:d=0.8,afade=t=out:st={max(0.2, duration - 2.2):.2f}:d=2.2[m]",
-            "-map", "[m]", "-t", f"{duration:.3f}", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(out_wav),
+            "-i", str(loop_wav),
+            "-af", f"afade=t=in:st=0:d=0.8,afade=t=out:st={max(0.2, duration - 2.2):.2f}:d=2.2",
+            "-t", f"{duration:.3f}", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(out_wav),
         ])
         if ok and out_wav.exists():
-            print(f"[audio:cc0] 2-act BGM crossfade at {climax_t:.1f}s ({t_setup.name} -> {t_climax.name})")
+            print(f"[audio:cc0] BGM resolved from CC0 source ({t_setup.name})")
             return out_wav
-
-    ok = _run_ffmpeg([
-        "-stream_loop", "-1", "-i", str(t_setup),
-        "-af", f"afade=t=in:st=0:d=0.8,afade=t=out:st={max(0.2, duration - 2.2):.2f}:d=2.2",
-        "-t", f"{duration:.3f}", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(out_wav),
-    ])
-    if ok and out_wav.exists():
-        print(f"[audio:cc0] BGM resolved from CC0 source ({t_setup.name})")
-        return out_wav
     return None
 
 

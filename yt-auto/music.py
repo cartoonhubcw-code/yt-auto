@@ -247,15 +247,6 @@ def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspe
             _kick(perc, t0, 0.36, punch=125.0)
         prev_cue = cue
 
-    # Exact timestamp risers & impact hits synced to scene cue transitions
-    for item in (scene_cues or []):
-        if len(item) >= 3:
-            t_c0 = float(item[0])
-            c_name = str(item[2] or "").strip().lower()
-            if c_name in ("climax", "heroic", "reveal", "tense") and 0.9 <= t_c0 < duration:
-                _riser_bar(perc, max(0.0, t_c0 - 0.72), dur=min(0.72, t_c0), amp=0.17)
-                _kick(perc, t_c0, 0.36, punch=128.0)
-
         # Filtered lush pad
         pad_harm = (1.0, 0.42, 0.20, 0.10) if dstyle != "pixel_voxel" else (1.0, 0.25, 0.08)
         for off in ch:
@@ -297,6 +288,15 @@ def make_music(duration, seed, path, story_arc=False, music_style="mystery_suspe
         for k in range(8):
             if k % 2 == 1:
                 _hat(perc, t0 + k * beat / 2, hat_vol, nrng)
+
+    # Exact timestamp risers & impact hits synced to scene cue transitions
+    for item in (scene_cues or []):
+        if len(item) >= 3:
+            t_c0 = float(item[0])
+            c_name = str(item[2] or "").strip().lower()
+            if c_name in ("climax", "heroic", "reveal", "tense") and 0.9 <= t_c0 < duration:
+                _riser_bar(perc, max(0.0, t_c0 - 0.72), dur=min(0.72, t_c0), amp=0.17)
+                _kick(perc, t_c0, 0.36, punch=128.0)
 
     d = int(beat * 0.75 * SR)
     echo = np.zeros(n)
@@ -463,7 +463,29 @@ def make_sfx(total, events, path, sfx_overrides=None):
             loaded = _load_wav_mono(p_ov)
             if loaded is not None and len(loaded) > 100:
                 lib[k_ov] = loaded
-    for item in events:
+    # level every clip the same, give it soft edges (no clicks), and keep only the effects that matter
+    for k_l, s_l in list(lib.items()):
+        s_l = np.asarray(s_l, dtype=float)
+        pk = float(np.max(np.abs(s_l))) if len(s_l) else 0.0
+        if pk > 1e-6:
+            s_l = s_l / pk * 0.6
+            a = min(len(s_l) // 4, int(0.004 * SR))
+            b = min(len(s_l) // 3, int(0.03 * SR))
+            if a > 0:
+                s_l[:a] *= np.linspace(0, 1, a)
+            if b > 0:
+                s_l[-b:] *= np.linspace(1, 0, b)
+        lib[k_l] = s_l
+    last_any, last_kind = -9.0, {}
+    min_kind_gap = {"footstep": 0.45, "tick": 0.5, "pop": 0.6}
+    kept = []
+    for item in sorted(events, key=lambda e: float(e[0])):
+        t_e, k_e = float(item[0]), str(item[1])
+        if t_e - last_any < 0.35 or t_e - last_kind.get(k_e, -9.0) < min_kind_gap.get(k_e, 1.0):
+            continue
+        last_any, last_kind[k_e] = t_e, t_e
+        kept.append(item)
+    for item in kept:
         t = float(item[0])
         kind = str(item[1])
         pan = max(-0.75, min(0.75, float(item[2]))) if len(item) >= 3 else 0.0

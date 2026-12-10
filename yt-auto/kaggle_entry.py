@@ -61,6 +61,29 @@ def find_payload(root):
     return job_json, proj
 
 
+def setup_python(proj):
+    """Kaggle's default Python is 3.13, but kokoro (the voice) only supports <=3.12. Build a Python 3.12 env with uv.
+    Returns the python executable to run the build with; falls back to the system Python (edge-tts voice) if that fails."""
+    venv = Path("/kaggle/working/py312")
+    try:
+        sh(f"{sys.executable} -m pip install -q uv")
+        sh(f"{sys.executable} -m uv venv {venv} --python 3.12 --seed")
+        py = str(venv / "bin" / "python")
+        sh(f"{sys.executable} -m uv pip install -q --python {py} torch --index-url https://download.pytorch.org/whl/cpu")
+        sh(f"{sys.executable} -m uv pip install -q --python {py} -r requirements.txt", cwd=proj)
+        sh(f'{py} -c "import kokoro, edge_tts, PIL, numpy, soundfile; print(\'[entry] python 3.12 env OK (kokoro voice available)\')"')
+        return py
+    except Exception:  # noqa: BLE001
+        print("[entry] python 3.12 + kokoro setup FAILED - using system python with the edge-tts voice instead:\n"
+              + traceback.format_exc()[-600:], flush=True)
+    py = sys.executable
+    for line in (proj / "requirements.txt").read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and not line.lower().startswith("kokoro"):
+            sh(f'{py} -m pip install -q "{line}"', check=False)
+    return py
+
+
 def fail(run_id, msg):
     (OUT / "result.json").write_text(json.dumps({"run_id": run_id, "kinds": {}, "errors": {"entry": msg[-1500:]}}), encoding="utf-8")
 
@@ -84,9 +107,9 @@ def main():
             sh(f"wget -q {BLENDER_URL} -O /tmp/blender.tar.xz && mkdir -p /opt/blender && "
                "tar -xf /tmp/blender.tar.xz -C /opt/blender --strip-components=1 && rm -f /tmp/blender.tar.xz")
         sh("ln -sf /opt/blender/blender /usr/local/bin/blender")
-        sh(f"{sys.executable} -m pip install -q -r requirements.txt", cwd=proj, check=False)
+        py = setup_python(proj)
 
-        rc = sh(f"{sys.executable} -u kaggle_build.py {job_json} {OUT}", cwd=proj, check=False)
+        rc = sh(f"{py} -u kaggle_build.py {job_json} {OUT}", cwd=proj, check=False)
         if not (OUT / "result.json").exists():
             fail(run_id, f"kaggle_build.py exited with {rc} and wrote no result")
     except Exception:  # noqa: BLE001

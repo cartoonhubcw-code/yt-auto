@@ -373,6 +373,118 @@ def _pick_transitions(n, title, fmt):
     return out
 
 
+# ---------------- audio mastering (separate stage: stems are levelled, mixed, then loudness-normalised) ----------------
+def _ffq(args):
+    import subprocess
+    return subprocess.run(["ffmpeg", "-y", "-nostats", "-hide_banner", *map(str, args)], capture_output=True, text=True)
+
+
+def _lufs(path):
+    import re
+    r = _ffq(["-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"])
+    m = re.findall(r"I:\s+(-?\d+(?:\.\d+)?)\s+LUFS", r.stderr or "")
+    v = float(m[-1]) if m else None
+    return v if v is not None and v > -69 else None
+
+
+def _peak_db(path):
+    import re
+    r = _ffq(["-i", path, "-af", "volumedetect", "-f", "null", "-"])
+    m = re.findall(r"max_volume:\s+(-?\d+(?:\.\d+)?) dB", r.stderr or "")
+    return float(m[-1]) if m else None
+
+
+def _master_audio(voice, mus, sfx, amb, total, work):
+    """Level every stem to a sensible loudness relative to the voice, duck music + sfx under speech, add a limiter
+    and a two-pass EBU R128 normalisation. Returns master.wav, or None if anything fails (old mix is used then)."""
+    import json
+    import math
+    import re
+    try:
+        work = Path(work)
+        tgt = float(getattr(config, "TARGET_LUFS", -16.0))
+        fx = {
+            "voice": "aresample=44100,aformat=channel_layouts=stereo,highpass=f=80,"
+                     "acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=3,"
+                     "equalizer=f=3000:t=q:w=1:g=1.5,alimiter=limit=0.89",
+            "music": "aresample=44100,aformat=channel_layouts=stereo,highpass=f=90,lowpass=f=9500,"
+                     "equalizer=f=2800:t=q:w=1:g=-4,afade=t=in:st=0:d=1.0,"
+                     f"afade=t=out:st={max(0.5, total - 2.5):.2f}:d=2.5",
+            "sfx": "aresample=44100,aformat=channel_layouts=stereo,highpass=f=70,lowpass=f=10000",
+            "amb": "aresample=44100,aformat=channel_layouts=stereo,highpass=f=60,lowpass=f=8000",
+        }
+        stems = {}
+        for name, src in (("voice", voice), ("music", mus), ("sfx", sfx), ("amb", amb)):
+            if not src:
+                continue
+            out = work / f"m_{name}.wav"
+            r = _ffq(["-i", Path(src), "-af", fx[name], "-t", f"{total:.3f}", "-c:a", "pcm_f32le", out])
+            if r.returncode == 0 and out.exists():
+                stems[name] = out
+        if "voice" not in stems:
+            return None
+        lv = _lufs(stems["voice"])
+        gains = {"voice": (tgt - 1.0 - lv) if lv is not None else 0.0}
+        vref = tgt - 1.0                      # integrated voice loudness after levelling
+        trim = lambda knob, base: 20.0 * math.log10(max(float(knob), 0.05) / base)   # noqa: E731
+        if "music" in stems:
+            lm = _lufs(stems["music"])
+            rel = float(getattr(config, "MUSIC_BELOW_VOICE_LU", 17.0))
+            gains["music"] = (vref - rel - lm) + trim(config.MUSIC_VOLUME, 0.55) if lm is not None else -22.0
+        if "sfx" in stems:
+            pk = _peak_db(stems["sfx"])
+            peak_t = float(getattr(config, "SFX_PEAK_DB", -14.0))
+            gains["sfx"] = max(-24.0, min(12.0, peak_t + trim(config.SFX_VOLUME, 0.6) - pk)) if pk is not None else -14.0
+        if "amb" in stems:
+            la = _lufs(stems["amb"])
+            gains["amb"] = (vref - float(getattr(config, "AMBIENCE_BELOW_VOICE_LU", 24.0)) - la) if la is not None else -26.0
+
+        cmd, f, labels, idx = [], [], {}, 0
+        for name in ("voice", "music", "sfx", "amb"):
+            if name in stems:
+                cmd += ["-i", stems[name]]
+                labels[name] = idx
+                idx += 1
+        f.append(f"[{labels['voice']}:a]volume={gains['voice']:.2f}dB,asplit=3[vo1][vo2][vo3]")
+        mix = ["[vo1]"]
+        if "music" in labels:
+            f.append(f"[{labels['music']}:a]volume={gains['music']:.2f}dB[mu]")
+            f.append("[mu][vo2]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=600:makeup=1[mud]")
+            mix.append("[mud]")
+        if "sfx" in labels:
+            f.append(f"[{labels['sfx']}:a]volume={gains['sfx']:.2f}dB[sx]")
+            f.append("[sx][vo3]sidechaincompress=threshold=0.03:ratio=3:attack=10:release=250:makeup=1[sxd]")
+            mix.append("[sxd]")
+        if "amb" in labels:
+            f.append(f"[{labels['amb']}:a]volume={gains['amb']:.2f}dB[ab]")
+            mix.append("[ab]")
+        f.append("".join(mix) + f"amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[mixout]")
+        mix_wav = work / "m_mix.wav"
+        r = _ffq(cmd + ["-filter_complex", ";".join(f), "-map", "[mixout]", "-t", f"{total:.3f}", "-c:a", "pcm_f32le", mix_wav])
+        if r.returncode != 0:
+            print(f"[audio] mix failed: {r.stderr[-300:]}")
+            return None
+        ln = f"loudnorm=I={tgt}:TP=-1.5:LRA=9"
+        r1 = _ffq(["-i", mix_wav, "-af", ln + ":print_format=json", "-f", "null", "-"])
+        blob = re.findall(r"\{[^{}]*\}", r1.stderr or "", flags=re.S)
+        master = work / "master.wav"
+        if blob:
+            m = json.loads(blob[-1])
+            ln2 = (ln + f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+                   f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+        else:
+            ln2 = ln
+        r2 = _ffq(["-i", mix_wav, "-af", ln2 + ",aresample=44100", "-c:a", "pcm_s16le", master])
+        if r2.returncode != 0 or not master.exists():
+            print(f"[audio] loudnorm failed: {r2.stderr[-300:]}")
+            return None
+        print(f"[audio] mastered: " + ", ".join(f"{k} {v:+.1f} dB" for k, v in gains.items()) + f" -> {_lufs(master)} LUFS")
+        return master
+    except Exception as e:  # noqa: BLE001
+        print(f"[audio] mastering skipped ({str(e)[:160]})")
+        return None
+
+
 def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
     """One FFmpeg pass: transitions + captions + (voice + ducked music + sfx) -> final.mp4"""
     n = len(segs)
@@ -381,13 +493,17 @@ def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
         cmd += ["-i", s.name]
     voice, mus, sfx = aux[:3]
     amb = aux[3] if len(aux) > 3 else None
-    cmd += ["-i", voice.name]
-    if mus:
-        cmd += ["-i", mus.name]
-    if sfx:
-        cmd += ["-i", sfx.name]
-    if amb:
-        cmd += ["-i", amb.name]
+    master = _master_audio(voice, mus, sfx, amb, total, work)
+    if master:
+        cmd += ["-i", master.name]
+    else:
+        cmd += ["-i", voice.name]
+        if mus:
+            cmd += ["-i", mus.name]
+        if sfx:
+            cmd += ["-i", sfx.name]
+        if amb:
+            cmd += ["-i", amb.name]
 
     f = []
     if mode == "xfade" and n > 1 and T > 0:
@@ -408,7 +524,10 @@ def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
     next_idx = vi + 1
     f.append(f"[{vi}:a]aresample=44100,aformat=channel_layouts=stereo[vo]")
     mix_in = []
-    if mus:
+    if master:
+        mus = sfx = amb = None          # already mixed into master.wav
+        mix_in = ["[vo]"]
+    elif mus:
         mi = next_idx
         next_idx += 1
         f.append("[vo]asplit=2[vo1][vo2]")
@@ -427,8 +546,11 @@ def _final(segs, acts, Ls, T, trans, aux, total, fmt, work, mode):
         next_idx += 1
         f.append(f"[{ai}:a]volume=0.22,aresample=44100,aformat=channel_layouts=stereo[ab]")
         mix_in.append("[ab]")
-    f.append("".join(mix_in) + f"amix=inputs={len(mix_in)}:duration=first:normalize=0,"
-             "loudnorm=I=-16:TP=-1.5:LRA=11[a]")
+    if master:
+        f.append("[vo]anull[a]")
+    else:
+        f.append("".join(mix_in) + f"amix=inputs={len(mix_in)}:duration=first:normalize=0,"
+                 "loudnorm=I=-16:TP=-1.5:LRA=11[a]")
     cmd += ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", "final.mp4"]
