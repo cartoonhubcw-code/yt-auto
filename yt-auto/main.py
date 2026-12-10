@@ -188,6 +188,9 @@ def build(kind, script, dry, directed=False):
     return final, credits, thumb
 
 
+_T0 = __import__("time").time()
+
+
 def build_all(long_script, short_script, dry):
     """Build the videos. With KAGGLE_USERNAME/KAGGLE_KEY set, the heavy 3D render runs on a free Kaggle GPU;
     anything that fails there (or is missing) is built locally exactly as before."""
@@ -215,6 +218,12 @@ def build_all(long_script, short_script, dry):
             print("[kaggle] remote render failed - building locally instead\n" + err[-1500:])
             _NOTES.append("Kaggle GPU render failed, built on GitHub CPU instead:\n" + err[-300:])
     todo = [k for k, sc in scripts.items() if sc and not outs[k]]
+    if todo and os.getenv("KAGGLE_USERNAME", "").strip() and os.getenv("KAGGLE_KEY", "").strip() and not dry:
+        # Kaggle was expected but did not deliver: render every 3D frame on this CPU, however long it takes,
+        # within the job's time limit (anything left over after the deadline becomes 2D).
+        os.environ["BLENDER_FULL_CPU"] = "1"
+        os.environ["BLENDER_DEADLINE"] = str(_T0 + 290 * 60)
+        print("[render] Kaggle GPU unavailable - rendering ALL 3D frames on the GitHub CPU (slow, up to ~4.5 h)", flush=True)
     if todo:
         for kind in todo:
             niche.apply_to_config(_PROFILES[kind])

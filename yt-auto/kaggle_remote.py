@@ -20,6 +20,7 @@ ROOT = Path(__file__).parent
 DATASET_SLUG = "yt-auto-job"
 KERNEL_SLUG = "yt-auto-render"
 WAIT_MIN = int(os.getenv("KAGGLE_WAIT_MIN", "60"))      # give up waiting for the GPU notebook after this long
+QUEUE_MIN = float(os.getenv("KAGGLE_QUEUE_MIN", "15"))  # ...and give up early if Kaggle never gives it a GPU
 _SKIP_DIRS = {"work", "__pycache__", ".git"}
 _SKIP_EXT = {".mp4", ".mp3", ".wav", ".pyc"}
 
@@ -48,6 +49,7 @@ def _cli(*args, check=True, timeout=900):
 
 
 def _bundle(path: Path):
+    # NOTE: named .dat on purpose - Kaggle auto-decompresses .gz/.zip uploads and would rename/expand them.
     def keep(ti):
         parts = Path(ti.name).parts
         if any(p in _SKIP_DIRS for p in parts) or Path(ti.name).suffix.lower() in _SKIP_EXT or Path(ti.name).name.startswith("dry_run"):
@@ -67,12 +69,13 @@ def _wait_dataset(ref: str, deadline: float):
     raise RuntimeError("Kaggle dataset never became ready")
 
 
-def _status(ref: str) -> str:
-    out = _cli("kernels", "status", ref, check=False).upper()
+def _status(ref: str):
+    raw = _cli("kernels", "status", ref, check=False)
+    out = raw.upper()
     for word in ("COMPLETE", "ERROR", "CANCEL", "RUNNING", "QUEUED"):
         if word in out:
-            return word
-    return "UNKNOWN"
+            return word, raw.strip()[-200:]
+    return "UNKNOWN", raw.strip()[-200:]
 
 
 def run(jobs: dict, work: Path, dry: bool = False) -> dict:
@@ -87,14 +90,14 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
     try:
         ds, kd, outdir = tmp / "dataset", tmp / "kernel", tmp / "out"
         ds.mkdir(); kd.mkdir(); outdir.mkdir()
-        _bundle(ds / "bundle.tar.gz")
+        _bundle(ds / "bundle.dat")
         env = {k: os.environ[k] for k in ("VISUAL_STYLE_OVERRIDE", "LANGUAGE_OVERRIDE", "BRIEF_CATEGORY", "BRIEF_TYPE",
                                           "BLENDER_SAMPLES", "BLENDER_ENGINE") if os.environ.get(k)}
         (ds / "job.json").write_text(json.dumps({"run_id": run_id, "dry": bool(dry), "env": env, "kinds": jobs},
                                                 ensure_ascii=False, default=str), encoding="utf-8")
         meta = {"title": DATASET_SLUG, "id": d_ref, "licenses": [{"name": "CC0-1.0"}], "isPrivate": True}
         (ds / "dataset-metadata.json").write_text(json.dumps(meta), encoding="utf-8")
-        print(f"[kaggle] uploading job {run_id} ({(ds / 'bundle.tar.gz').stat().st_size / 1e6:.0f} MB)...", flush=True)
+        print(f"[kaggle] uploading job {run_id} ({(ds / 'bundle.dat').stat().st_size / 1e6:.0f} MB)...", flush=True)
         try:
             _cli("datasets", "version", "-p", str(ds), "-m", f"run {run_id}")
         except RuntimeError as e:
@@ -116,10 +119,15 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
         print(out[-300:], flush=True)
 
         result = None
+        t_push = time.time()
+        print(f"[kaggle] notebook page: https://www.kaggle.com/code/{k_ref}", flush=True)
         while time.time() < deadline:
             time.sleep(int(os.getenv("KAGGLE_POLL_S", "60")))
-            st = _status(k_ref)
-            print(f"[kaggle] notebook {st} ({(time.time() - t0) / 60:.0f} min)", flush=True)
+            st, raw = _status(k_ref)
+            print(f"[kaggle] notebook {st} ({(time.time() - t0) / 60:.0f} min)" + (f" | {raw}" if st in ("UNKNOWN", "ERROR", "CANCEL") else ""), flush=True)
+            if st in ("QUEUED", "UNKNOWN") and time.time() - t_push > QUEUE_MIN * 60:
+                raise RuntimeError(f"Kaggle gave the notebook no GPU within {QUEUE_MIN:g} min (still {st}). "
+                                   f"Open https://www.kaggle.com/code/{k_ref} to see why.")
             if st in ("COMPLETE", "ERROR", "CANCEL"):
                 shutil.rmtree(outdir, ignore_errors=True)
                 outdir.mkdir()
@@ -127,6 +135,8 @@ def run(jobs: dict, work: Path, dry: bool = False) -> dict:
                 rj = outdir / "result.json"
                 if rj.exists():
                     cand = json.loads(rj.read_text(encoding="utf-8"))
+                    if not cand.get("run_id") and (cand.get("errors") or {}).get("entry"):
+                        raise RuntimeError("Kaggle notebook could not start the job: " + str(cand["errors"]["entry"])[-700:])
                     if cand.get("run_id") == run_id:      # not an older notebook version's leftovers
                         result = cand
                         break

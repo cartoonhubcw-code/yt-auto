@@ -1,6 +1,5 @@
 """Kaggle notebook entry point (free GPU). Pushed by kaggle_remote.py - do not run by hand.
 Unpacks the job dataset, installs Blender + tools, runs kaggle_build.py, leaves the videos in /kaggle/working/out."""
-import glob
 import json
 import os
 import shutil
@@ -23,6 +22,45 @@ def sh(cmd, check=True, cwd=None):
     return r.returncode
 
 
+def find_payload(root):
+    """Locate job.json and unpack the code bundle, whatever shape Kaggle gave the dataset
+    (a renamed/decompressed archive, an auto-extracted zip, or plain files). Returns (job_json, proj_dir)."""
+    root = Path(root)
+    jobs = sorted(root.rglob("job.json"))
+    if not jobs:
+        listing = subprocess.run(f"ls -R {root} | head -60", shell=True, capture_output=True, text=True).stdout
+        raise RuntimeError(f"job.json not found under {root}. Dataset listing:\n{listing}")
+    job_json = jobs[0]
+    base = job_json.parent
+    repo = Path(os.environ.get("ENTRY_REPO_DIR", "/kaggle/working/repo"))
+    shutil.rmtree(repo, ignore_errors=True)
+    repo.mkdir(parents=True)
+    for name in ("bundle.dat", "bundle.tar.gz", "bundle.tgz", "bundle.tar", "bundle.zip"):
+        f = base / name
+        if f.exists():
+            if name.endswith(".zip"):
+                import zipfile
+                with zipfile.ZipFile(f) as z:
+                    z.extractall(repo)
+            else:
+                with tarfile.open(f, "r:*") as tf:
+                    tf.extractall(repo)
+            break
+    else:
+        # Kaggle may have expanded the archive into plain folders next to job.json
+        for cand in (base / "yt-auto", base / "bundle" / "yt-auto"):
+            if cand.is_dir():
+                shutil.copytree(cand, repo / "yt-auto")
+                break
+        else:
+            listing = subprocess.run(f"ls -R {base} | head -60", shell=True, capture_output=True, text=True).stdout
+            raise RuntimeError(f"code bundle not found next to {job_json}. Listing:\n{listing}")
+    proj = repo / "yt-auto"
+    if not (proj / "kaggle_build.py").exists():
+        raise RuntimeError(f"unpacked bundle has no yt-auto/kaggle_build.py (found: {[p.name for p in repo.iterdir()]})")
+    return job_json, proj
+
+
 def fail(run_id, msg):
     (OUT / "result.json").write_text(json.dumps({"run_id": run_id, "kinds": {}, "errors": {"entry": msg[-1500:]}}), encoding="utf-8")
 
@@ -30,16 +68,10 @@ def fail(run_id, msg):
 def main():
     run_id = ""
     try:
-        bundles = glob.glob("/kaggle/input/**/bundle.tar.gz", recursive=True)
-        if not bundles:
-            raise RuntimeError("job dataset not found under /kaggle/input")
-        job_json = Path(bundles[0]).with_name("job.json")
+        print("[entry] /kaggle/input contains:", flush=True)
+        sh("ls -R /kaggle/input | head -40", check=False)
+        job_json, proj = find_payload("/kaggle/input")
         run_id = json.loads(job_json.read_text(encoding="utf-8")).get("run_id", "")
-        repo = Path("/kaggle/working/repo")
-        shutil.rmtree(repo, ignore_errors=True)
-        with tarfile.open(bundles[0]) as tf:
-            tf.extractall(repo)
-        proj = repo / "yt-auto"
 
         gpu = subprocess.run("nvidia-smi --query-gpu=name --format=csv,noheader", shell=True, capture_output=True, text=True).stdout.strip()
         print(f"[entry] GPU: {gpu or 'NONE (CPU only)'}", flush=True)
@@ -64,4 +96,5 @@ def main():
             fail(run_id, err)
 
 
-main()
+if __name__ == "__main__":
+    main()

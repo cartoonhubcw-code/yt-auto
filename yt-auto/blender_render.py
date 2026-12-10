@@ -510,6 +510,12 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
     # Render in small chunks (3 scenes per Blender process) so progress prints live & batches never stall
     rendered_scenes = []
     batch_timeout = max(240, min(600, int(getattr(config, "BLENDER_TIMEOUT", 1200)) // 2))
+    # Kaggle GPU failed -> render EVERY 3D frame on this CPU: long per-batch limit, no early give-up,
+    # only the overall job deadline (BLENDER_DEADLINE, epoch seconds) stops it.
+    full_cpu = os.getenv("BLENDER_FULL_CPU") == "1"
+    deadline = float(os.getenv("BLENDER_DEADLINE") or 0)
+    if full_cpu:
+        batch_timeout = int(os.getenv("BLENDER_BATCH_TIMEOUT", "5400"))
     run_env = dict(os.environ)
     if shutil.which("xvfb-run"):
         run_env.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
@@ -519,7 +525,10 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
     import time as _tmod
     fail_streak = 0
     for b_idx in range(total_batches):
-        if fail_streak >= 3:
+        if deadline and deadline - _tmod.time() < 180:
+            print(f"[blender:3d] job time budget used up - the remaining {total_batches - b_idx} batches use the 2D scenes", flush=True)
+            break
+        if fail_streak >= 3 and not full_cpu:
             print(f"[blender:3d] {fail_streak} batches in a row produced nothing (too slow without a GPU?) - the remaining {total_batches - b_idx} batches use the 2D scenes", flush=True)
             break
         chunk = scenes_spec[b_idx * BATCH_SCENES:(b_idx + 1) * BATCH_SCENES]
@@ -528,12 +537,13 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
         t_b0 = _tmod.time()
         batch_ok = False
+        this_timeout = min(batch_timeout, int(deadline - t_b0 - 120)) if deadline else batch_timeout
         try:
             r = subprocess.run(
                 _blender_cmd("blender_story.py", spec_path),
                 capture_output=True,
                 text=True,
-                timeout=batch_timeout,
+                timeout=this_timeout,
                 env=run_env,
             )
             all_have_frames = all(
@@ -552,7 +562,7 @@ def render_all_story_scenes(script: dict, durations: list[float], work: Path, fm
                 tail = (r.stderr or r.stdout or "")[-600:]
                 print(f"[blender:3d] batch {b_idx + 1}/{total_batches} incomplete (rc={r.returncode}): {tail}")
         except subprocess.TimeoutExpired as te:
-            print(f"[blender:3d] batch {b_idx + 1}/{total_batches} TIMED OUT after {batch_timeout}s: {(te.stderr or '')[-300:]}")
+            print(f"[blender:3d] batch {b_idx + 1}/{total_batches} TIMED OUT after {this_timeout}s: {(te.stderr or '')[-300:]}")
         except Exception as e:  # noqa: BLE001
             print(f"[blender:3d] batch {b_idx + 1}/{total_batches} failed: {str(e)[:300]}")
         if not batch_ok:
