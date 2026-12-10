@@ -3,113 +3,178 @@
   {
    "quality": "winning",
    "hook": {
+    "seconds": 2.5,
+    "pattern": "Curiosity gap via extreme superlative ('Most Unwanted Record')",
+    "text_style": "Bold uppercase kinetic text with high contrast"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Bold text 'Most Unwanted Record' over a dramatic cricket moment freeze-frame",
+     "motion": "Fast push-in zoom with screen shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 10,
+     "shown": "Rapid succession of bizarre cricket blunders/rare moments",
+     "motion": "Quick cuts with spotlight arrows highlighting players"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Detailed breakdown of the specific unwanted record holder",
+     "motion": "Slow motion replay with stats pop-up graphics"
+    },
+    {
+     "beat": "outro",
+     "seconds": 5,
+     "shown": "Channel branding overlay and question prompt to comments",
+     "motion": "Fade to subscribe visual trigger"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Dynamic sports visual style featuring high-contrast text overlays, freeze-frame highlights, and spotlight effects on archive footage.",
+   "animation_moves": [
+    "rapid push-in",
+    "kinetic word-by-word text pop",
+    "red spotlight highlight",
+    "whip transition"
+   ],
+   "captions": "Center-screen dynamic animated Hindi/English text with bold yellow/white text emphasis",
+   "voice": "Energetic, fast-paced Hindi voiceover with dramatic tone shifts",
+   "audio_bed": "Upbeat suspenseful percussion track with punchy sound effect transitions (whooshes, pops)",
+   "avoid": [
+    "boring intro chitchat",
+    "unhighlighted low-res footage",
+    "slow monotone narration",
+    "unclear visual focus"
+   ],
+   "why_it_works": "Taps into strong sports fandom trivia curiosity using a high-stakes negative superlative frame ('Unwanted Record'), backed by rapid-fire visual pacing that maximizes watch time.",
+   "id": "9JMCN_xLnLo",
+   "source": "youtube_meta",
+   "focus": "cartoon_story_naruto_8c488fde",
+   "niche": "Cartoon",
+   "domain": "Naruto",
+   "category": "Story",
+   "views": 43115,
+   "title": "Most Unwanted Record In Cricket History! #shorts #facts#shaileshunfilterd",
+   "learned": "2026-12-09"
+  },
+  {
+   "quality": "winning",
+   "hook": {
     "seconds": 2.0,
-    "pattern": "Absurdist narrative setup combined with character-driven premise",
-    "text_style": "bold text overlay stating hypothetical scenario"
+    "pattern": "Curiosity gap stat hook highlighting unexpected negative records",
+    "text_style": "Bold dynamic text overlaid on player visual cutout"
    },
    "structure": [
     {
      "beat": "hook",
      "seconds": 2,
-     "shown": "Iron Golem standing idly with scenario title text",
-     "motion": "quick snap zoom to character face"
+     "shown": "Shocking headline visual showing Indian cricket crest and duck icon",
+     "motion": "Fast push-in with pop sound effect"
     },
     {
      "beat": "setup",
-     "seconds": 8,
-     "shown": "Timelapse of customized thematic house construction",
-     "motion": "orbiting camera with rapid block-placement cuts"
+     "seconds": 5,
+     "shown": "Leaderboard countdown featuring Bumrah (23 ducks) and Siraj (16 ducks)",
+     "motion": "Rapid side slide with counter animation"
     },
     {
      "beat": "payoff",
      "seconds": 5,
-     "shown": "Completed cozy home reveal with iron golem inside",
-     "motion": "cinematic smooth pan reveal"
+     "shown": "Surprise entry highlight featuring Yashasvi Jaiswal (8 ducks)",
+     "motion": "Zoom highlight on player face with impact sound effect"
     }
    ],
    "pacing": {
-    "avg_shot_seconds": 1.5,
-    "cuts_per_minute": 40
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
    },
-   "visual_language": "Bright Minecraft gameplay visuals, high saturation, clear focus on narrative building transformation with high-contrast text.",
+   "visual_language": "High-contrast athletic aesthetic using cutout player portraits, bold scorecards, and dark stadium textures.",
    "animation_moves": [
-    "snap zoom",
-    "smooth orbital pan",
-    "rapid time-lapse block pop-ins"
+    "cutout pop-in",
+    "stat counter roll",
+    "fast side-slide transition",
+    "kinetic word pulse"
    ],
-   "captions": "large top-centered meme-style bold text overlay",
-   "voice": "optional playful narration or expressively timed sound effects",
-   "audio_bed": "upbeat/cozy trending instrumental track with snappy block-placement SFX",
+   "captions": "Large center-screen kinetic captions with yellow active word highlight",
+   "voice": "Energetic, punchy sports commentary tone",
+   "audio_bed": "Upbeat rhythm track paired with subtle crowd sound effects and graphic drop SFX",
    "avoid": [
-    "long static intros",
-    "unclear visual hierarchy",
-    "tag clutter on-screen"
+    "slow intro explanations",
+    "static visual scoreboards",
+    "cluttered text overlays"
    ],
-   "why_it_works": "Leverages iconic Minecraft mobs in a creative visual narrative format that encourages high completion rates through satisfying, fast-paced build transformations.",
-   "id": "r_H1mUsZaMo",
+   "why_it_works": "Taps into sports trivia curiosity by exposing an 'unwanted' stat list of popular athletes, utilizing fast pacing and visual stat counters to maintain high retention.",
+   "id": "_SW2OIMEPkI",
    "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
+   "focus": "cartoon_story_naruto_8c488fde",
+   "niche": "Cartoon",
+   "domain": "Naruto",
    "category": "Story",
-   "views": 2399539,
-   "title": "When retired iron golem need a house.. #minecraft #usa",
+   "views": 208,
+   "title": "🇮🇳 The unwanted record list in India's World Test Championship history! 🏏",
    "learned": "2026-12-09"
   },
   {
    "quality": "weak_cringe",
    "hook": {
     "seconds": 2.0,
-    "pattern": "speed and impossible feat claim with mind-blown emojis",
-    "text_style": "bold and provocative"
+    "pattern": "Negative stat call-out targeting popular player",
+    "text_style": "bold sensational headline"
    },
    "structure": [
     {
      "beat": "hook",
      "seconds": 2,
-     "shown": "time-lapse start with explosive text",
-     "motion": "rapid zoom"
+     "shown": "Close-up of Yashasvi Jaiswal with bold text 'UNWANTED RECORD'",
+     "motion": "rapid zoom-in"
     },
     {
      "beat": "setup",
-     "seconds": 10,
-     "shown": "fast-paced building process",
-     "motion": "speed ramp"
+     "seconds": 5,
+     "shown": "WTC list of Indian batters ranked by ducks",
+     "motion": "vertical pan"
     },
     {
      "beat": "payoff",
-     "seconds": 10,
-     "shown": "final object reveal",
-     "motion": "snap zoom"
+     "seconds": 5,
+     "shown": "Jaiswal highlighted in 3rd place with 8 ducks",
+     "motion": "red circle highlight flash"
     }
    ],
    "pacing": {
-    "avg_shot_seconds": 1.5,
-    "cuts_per_minute": 40
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
    },
-   "visual_language": "Brightly lit workbench, hyper-fast time-lapse, exaggerated 3D title graphics.",
+   "visual_language": "Low-effort template graphics with heavy contrast red accents and stock player imagery.",
    "animation_moves": [
-    "fast whip pan",
-    "timer count up",
-    "bounce scale"
+    "harsh zoom-in",
+    "red outline pulse",
+    "slide-in text"
    ],
-   "captions": "centered blinking kinetic typography",
-   "voice": "energetic fast voiceover with sound effects",
-   "audio_bed": "trending upbeat fast electronic music with heavy swooshes",
+   "captions": "oversized bright yellow centered text",
+   "voice": "dramatic AI text-to-speech with unnatural pauses",
+   "audio_bed": "repetitive high-tempo dramatic tension beat",
    "avoid": [
-    "overpromising beyond realistic timeframes",
-    "blurry footage",
-    "excessive emojis"
+    "rage-baiting negative stats without overall context",
+    "robotic monotone AI voiceovers",
+    "cheap template graphics with harsh colors"
    ],
-   "why_it_works": "Leverages extreme speed curiosity, high view velocity, and immediate gratification loops typical of viral short-form content.",
-   "id": "1C8fo2wA-yU",
+   "why_it_works": "Attempts to drive rage-bait engagement using a negative stat about a star player, but underperforms severely (0.0065 engagement rate) due to generic editing and lack of insightful commentary.",
+   "id": "odlFk6kh3sQ",
    "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
+   "focus": "cartoon_story_naruto_8c488fde",
+   "niche": "Cartoon",
+   "domain": "Naruto",
    "category": "Story",
-   "views": 11622122,
-   "title": "He Built This In Just 1 Minute 🤯🤯 #shorts",
+   "views": 2159,
+   "title": "Yashasvi Jaiswal features on the unwanted list of Indian batters with the most ducks in WTC",
    "learned": "2026-12-09"
   },
   {
@@ -399,183 +464,6 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 2.5,
-    "pattern": "Curiosity gap via extreme superlative ('Most Unwanted Record')",
-    "text_style": "Bold uppercase kinetic text with high contrast"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "Bold text 'Most Unwanted Record' over a dramatic cricket moment freeze-frame",
-     "motion": "Fast push-in zoom with screen shake"
-    },
-    {
-     "beat": "setup",
-     "seconds": 10,
-     "shown": "Rapid succession of bizarre cricket blunders/rare moments",
-     "motion": "Quick cuts with spotlight arrows highlighting players"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Detailed breakdown of the specific unwanted record holder",
-     "motion": "Slow motion replay with stats pop-up graphics"
-    },
-    {
-     "beat": "outro",
-     "seconds": 5,
-     "shown": "Channel branding overlay and question prompt to comments",
-     "motion": "Fade to subscribe visual trigger"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Dynamic sports visual style featuring high-contrast text overlays, freeze-frame highlights, and spotlight effects on archive footage.",
-   "animation_moves": [
-    "rapid push-in",
-    "kinetic word-by-word text pop",
-    "red spotlight highlight",
-    "whip transition"
-   ],
-   "captions": "Center-screen dynamic animated Hindi/English text with bold yellow/white text emphasis",
-   "voice": "Energetic, fast-paced Hindi voiceover with dramatic tone shifts",
-   "audio_bed": "Upbeat suspenseful percussion track with punchy sound effect transitions (whooshes, pops)",
-   "avoid": [
-    "boring intro chitchat",
-    "unhighlighted low-res footage",
-    "slow monotone narration",
-    "unclear visual focus"
-   ],
-   "why_it_works": "Taps into strong sports fandom trivia curiosity using a high-stakes negative superlative frame ('Unwanted Record'), backed by rapid-fire visual pacing that maximizes watch time.",
-   "id": "9JMCN_xLnLo",
-   "source": "youtube_meta",
-   "focus": "cartoon_story_naruto_8c488fde",
-   "niche": "Cartoon",
-   "domain": "Naruto",
-   "category": "Story",
-   "views": 43115,
-   "title": "Most Unwanted Record In Cricket History! #shorts #facts#shaileshunfilterd",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Curiosity gap stat hook highlighting unexpected negative records",
-    "text_style": "Bold dynamic text overlaid on player visual cutout"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Shocking headline visual showing Indian cricket crest and duck icon",
-     "motion": "Fast push-in with pop sound effect"
-    },
-    {
-     "beat": "setup",
-     "seconds": 5,
-     "shown": "Leaderboard countdown featuring Bumrah (23 ducks) and Siraj (16 ducks)",
-     "motion": "Rapid side slide with counter animation"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 5,
-     "shown": "Surprise entry highlight featuring Yashasvi Jaiswal (8 ducks)",
-     "motion": "Zoom highlight on player face with impact sound effect"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "High-contrast athletic aesthetic using cutout player portraits, bold scorecards, and dark stadium textures.",
-   "animation_moves": [
-    "cutout pop-in",
-    "stat counter roll",
-    "fast side-slide transition",
-    "kinetic word pulse"
-   ],
-   "captions": "Large center-screen kinetic captions with yellow active word highlight",
-   "voice": "Energetic, punchy sports commentary tone",
-   "audio_bed": "Upbeat rhythm track paired with subtle crowd sound effects and graphic drop SFX",
-   "avoid": [
-    "slow intro explanations",
-    "static visual scoreboards",
-    "cluttered text overlays"
-   ],
-   "why_it_works": "Taps into sports trivia curiosity by exposing an 'unwanted' stat list of popular athletes, utilizing fast pacing and visual stat counters to maintain high retention.",
-   "id": "_SW2OIMEPkI",
-   "source": "youtube_meta",
-   "focus": "cartoon_story_naruto_8c488fde",
-   "niche": "Cartoon",
-   "domain": "Naruto",
-   "category": "Story",
-   "views": 208,
-   "title": "🇮🇳 The unwanted record list in India's World Test Championship history! 🏏",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Negative stat call-out targeting popular player",
-    "text_style": "bold sensational headline"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Close-up of Yashasvi Jaiswal with bold text 'UNWANTED RECORD'",
-     "motion": "rapid zoom-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 5,
-     "shown": "WTC list of Indian batters ranked by ducks",
-     "motion": "vertical pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 5,
-     "shown": "Jaiswal highlighted in 3rd place with 8 ducks",
-     "motion": "red circle highlight flash"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.0,
-    "cuts_per_minute": 30
-   },
-   "visual_language": "Low-effort template graphics with heavy contrast red accents and stock player imagery.",
-   "animation_moves": [
-    "harsh zoom-in",
-    "red outline pulse",
-    "slide-in text"
-   ],
-   "captions": "oversized bright yellow centered text",
-   "voice": "dramatic AI text-to-speech with unnatural pauses",
-   "audio_bed": "repetitive high-tempo dramatic tension beat",
-   "avoid": [
-    "rage-baiting negative stats without overall context",
-    "robotic monotone AI voiceovers",
-    "cheap template graphics with harsh colors"
-   ],
-   "why_it_works": "Attempts to drive rage-bait engagement using a negative stat about a star player, but underperforms severely (0.0065 engagement rate) due to generic editing and lack of insightful commentary.",
-   "id": "odlFk6kh3sQ",
-   "source": "youtube_meta",
-   "focus": "cartoon_story_naruto_8c488fde",
-   "niche": "Cartoon",
-   "domain": "Naruto",
-   "category": "Story",
-   "views": 2159,
-   "title": "Yashasvi Jaiswal features on the unwanted list of Indian batters with the most ducks in WTC",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
     "seconds": 2.0,
     "pattern": "high-curiosity mystery narrative",
     "text_style": "bold punchy overlay"
@@ -810,6 +698,119 @@
    "category": "",
    "views": 1160,
    "title": "Raat Ke 2 Baje Jungle Mein Radio Ki Aawaz! 😱 | Block Master Mystery Short #shorts",
+   "learned": "2026-12-10"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "High-Concept Pop Culture Crossover Reveal",
+    "text_style": "bold, high-contrast kinetic text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Finished custom Lego Mandalorian soccer player side-by-side with raw parts",
+     "motion": "rapid punch-in zoom"
+    },
+    {
+     "beat": "build_proces",
+     "seconds": 10,
+     "shown": "Fast-paced step-by-step custom build and assembly",
+     "motion": "overhead timelapse pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 4,
+     "shown": "Completed figure in dramatic soccer pose with thematic backdrop",
+     "motion": "360 turntable spin"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.2,
+    "cuts_per_minute": 50
+   },
+   "visual_language": "Brightly lit tabletop workshop background with sharp macro focus on colorful custom Lego pieces.",
+   "animation_moves": [
+    "snap zoom",
+    "timelapse speed-up",
+    "turntable rotation",
+    "pop-in text effect"
+   ],
+   "captions": "kinetic word-by-word bold center-screen captions",
+   "voice": "energetic, fast-paced narration driving the build narrative",
+   "audio_bed": "upbeat trending lo-fi/electronic track synced to build steps",
+   "avoid": [
+    "slow unboxing intro",
+    "out-of-focus macro shots",
+    "silent unedited build process"
+   ],
+   "why_it_works": "Leverages strong IP mashup curiosity (Star Wars + Soccer + Lego) with high-velocity visual editing that retains short-form viewer attention.",
+   "id": "beFB0huQSbM",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "",
+   "views": 46622,
+   "title": "Crafting A Clone Wars Mandalorian Soccer Player Out Of Lego #minecraft #lego #minecraftlego",
+   "learned": "2026-12-10"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Curiosity-driven listicle callout",
+    "text_style": "bold, high-contrast title banner with emojis"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Title text banner over fast montage of clone gameplay",
+     "motion": "rapid whip zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Showcasing mobile clone #1 graphics and mechanics",
+     "motion": "side-by-side comparison split"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "Reveal of the most surprisingly accurate or hilarious clone",
+     "motion": "zoom-in on knockoff feature"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant mobile screen recordings, side-by-side gameplay comparisons, high-contrast text overlay.",
+   "animation_moves": [
+    "split-screen slide in",
+    "quick zoom to HUD elements",
+    "kinetic caption pop-ins"
+   ],
+   "captions": "animated word-by-word centered captions with yellow highlight",
+   "voice": "high-energy, fast-paced gaming commentary",
+   "audio_bed": "upbeat chip-tune or trending gaming background music with pop SFX",
+   "avoid": [
+    "long channel intros",
+    "low-resolution gameplay clips",
+    "unclear game title labels"
+   ],
+   "why_it_works": "Leverages the massive global appeal of Minecraft by targeting mobile users curious about free alternatives, using rapid visual comparisons to maintain high audience retention.",
+   "id": "SXCtzRdpNww",
+   "source": "youtube_meta",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "",
+   "views": 23701,
+   "title": "BEST MINECRAFT COPY GAMES 😍 ON MOBILE!",
    "learned": "2026-12-10"
   }
  ]
