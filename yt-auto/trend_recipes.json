@@ -465,245 +465,6 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "high-curiosity mystery narrative",
-    "text_style": "bold punchy overlay"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold title text with cassette image",
-     "motion": "snap zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 10,
-     "shown": "timeline of 1984 radio recording to 2007 post",
-     "motion": "smooth pan across timeline graphics"
-    },
-    {
-     "beat": "escalation",
-     "seconds": 10,
-     "shown": "internet forum posts and dead-end leads",
-     "motion": "fast cut collage"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 8,
-     "shown": "photo of Michael Haedrich / FEX and song title reveal",
-     "motion": "scale up reveal with glow effect"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.1,
-    "cuts_per_minute": 28
-   },
-   "visual_language": "Retro aesthetic combined with modern documentarian UI, high contrast text overlays, archival imagery, and dramatic zooms.",
-   "animation_moves": [
-    "kinetic text pop-in",
-    "rapid photo cuts",
-    "pan across archival documents",
-    "dramatic zoom-in"
-   ],
-   "captions": "animated word-by-word bold captions centered on screen",
-   "voice": "energetic storytelling narrative, fast-paced, intrigue-building tone",
-   "audio_bed": "80s synth-pop mystery beat blending into crisp voiceover",
-   "avoid": [
-    "slow context setup",
-    "static images without movement",
-    "overly long audio samples"
-   ],
-   "why_it_works": "Leverages a famous real-life internet mystery (Lostwave) with a tight story structure, immediate narrative hook, and a highly satisfying conclusion within 30 seconds.",
-   "id": "7eCau5iNPm4",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "",
-   "views": 29424,
-   "title": "The Internet Hunted His Song for 17 YEARS. He Had No Idea 💀 #Lostwave #Music #shorts",
-   "learned": "2026-12-10"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Curiosity gap sound mystery",
-    "text_style": "bold minimalist mystery statement"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "close-up of vintage radio dial tuning into static",
-     "motion": "quick push-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 6,
-     "shown": "audio waveform visualizer playing unexplained signal",
-     "motion": "slow waveform pulse"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 7,
-     "shown": "text overlay explaining signal origin or spooky context",
-     "motion": "kinetic text pop"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "High-contrast dark aesthetic featuring close-up radio interface elements, audio spectrum visualizers, and bold readable text.",
-   "animation_moves": [
-    "slow push-in on dial",
-    "waveform pulsing effect",
-    "word-synced text pop"
-   ],
-   "captions": "large center-aligned yellow and white dynamic captions",
-   "voice": "intriguing, mysterious tone with clear audio emphasis",
-   "audio_bed": "raw radio static transitioning into a subtle low-frequency suspense drone",
-   "avoid": [
-    "delayed audio reveal",
-    "excessive commentary over the actual sound",
-    "cluttered visual effects"
-   ],
-   "why_it_works": "Leverages innate curiosity around auditory mysteries and unexplainable signals, delivering an instant hook without fluff.",
-   "id": "2bi9sVmWjmw",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "",
-   "views": 6369,
-   "title": "Strange Sound In Radio",
-   "learned": "2026-12-10"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "high-stakes cyberpunk mystery drop",
-    "text_style": "dramatic cinematic text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "terminated badge visual falling through a dark hatch",
-     "motion": "rapid punch-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "terminal interface showing hacked session at Node-04",
-     "motion": "glitch pan across glowing UI"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "internal breach reveal establishing immediate threat",
-     "motion": "dramatic push-in with flash fade"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.0,
-    "cuts_per_minute": 30
-   },
-   "visual_language": "Dark atmospheric cyberpunk visual style with neon-accented high-contrast UI elements and kinetic text.",
-   "animation_moves": [
-    "glitch transition",
-    "word-synced kinetic highlight",
-    "dramatic push-in"
-   ],
-   "captions": "bold neon-accented kinetic text centered in lower-third",
-   "voice": "deep, tense narrative tone with deliberate pauses",
-   "audio_bed": "dark synth drone paired with metallic UI sound effects",
-   "avoid": [
-    "bright cheerful visuals",
-    "slow opening intros",
-    "cluttered screen layouts"
-   ],
-   "why_it_works": "Immediate sci-fi mystery framing and concise narrative setup drive high audience retention and engagement.",
-   "id": "_IhL5dGkDwg",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "",
-   "views": 614,
-   "title": "The Seventh Man",
-   "learned": "2026-12-10"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Overdramatic horror cliffhanger with immediate shock emoji",
-    "text_style": "bold glowing yellow Hindish text with shock emoji"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Eerie 2 AM jungle text overlay with radio visual",
-     "motion": "rapid snap-zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 6,
-     "shown": "Block Master character walking with flashlight in heavy fog",
-     "motion": "jittery slow push-in"
-    },
-    {
-     "beat": "escalation",
-     "seconds": 10,
-     "shown": "Old glowing radio turns on spontaneously",
-     "motion": "vibration shake"
-    },
-    {
-     "beat": "cliffhanger",
-     "seconds": 14,
-     "shown": "Disappearing path behind character with warning text",
-     "motion": "red vignette flash"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Low-budget 3D block-style graphics with dark fog filters, neon glowing text overlays, and dramatic floating emojis.",
-   "animation_moves": [
-    "abrupt snap zooms",
-    "screen vibration shake",
-    "red vignette strobe",
-    "floating text pops"
-   ],
-   "captions": "large center-screen yellow/red highlighted captions with horror emojis",
-   "voice": "overdramatic Hindi voiceover with artificial echo and forced whisper tones",
-   "audio_bed": "high-pitched distorted radio static, stock scream sound effects, and heavy low-end bass drops",
-   "avoid": [
-    "unresolved cliffhangers without payoff",
-    "overused stock horror sound effects",
-    "clickbait emoji clutter",
-    "forced dramatic Hindi voice pitch shifts"
-   ],
-   "why_it_works": "Leverages familiar gaming avatars (Block Master) and classic 2 AM spooky tropes to entice young audiences, but low engagement (0.025) and low view velocity indicate weak retention due to predictable clickbait formulas.",
-   "id": "euCBSePm_0o",
-   "source": "youtube_meta",
-   "focus": "gaming_story_minecraft_d0a27e37",
-   "niche": "Gaming",
-   "domain": "Minecraft",
-   "category": "",
-   "views": 1160,
-   "title": "Raat Ke 2 Baje Jungle Mein Radio Ki Aawaz! 😱 | Block Master Mystery Short #shorts",
-   "learned": "2026-12-10"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "High-Concept Pop Culture Crossover Reveal",
     "text_style": "bold, high-contrast kinetic text"
    },
@@ -812,6 +573,343 @@
    "views": 23701,
    "title": "BEST MINECRAFT COPY GAMES 😍 ON MOBILE!",
    "learned": "2026-12-10"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 3.0,
+    "pattern": "Action-first setup demonstrating the simplest base state of a mechanic",
+    "text_style": "Direct imperative instruction setting up an escalating challenge"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3.0,
+     "shown": "Rapid cross-section excavation establishing the baseline mechanic",
+     "motion": "Fast downward camera tracking"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6.0,
+     "shown": "Demonstration of the basic concept working on an unsuspecting opponent",
+     "motion": "Smooth following shot to top-down vertical drop"
+    },
+    {
+     "beat": "twist",
+     "seconds": 8.0,
+     "shown": "Opponent spots the trap and avoids it effortlessly",
+     "motion": "Wide panning shot showing failure point"
+    },
+    {
+     "beat": "build",
+     "seconds": 6.0,
+     "shown": "First visual upgrade applied to camouflage the hazard completely",
+     "motion": "Top-down birds-eye placement montage"
+    },
+    {
+     "beat": "twist",
+     "seconds": 5.0,
+     "shown": "Smarter opponent uses an advanced mobility counter to survive mid-fall",
+     "motion": "Vertical tracking drop with impact save"
+    },
+    {
+     "beat": "build",
+     "seconds": 7.0,
+     "shown": "Architectural modification designed to disrupt the opponent's counter action",
+     "motion": "Interior spin view followed by UI pop-up cut"
+    },
+    {
+     "beat": "twist",
+     "seconds": 5.0,
+     "shown": "Expert opponent bypasses the disruption with advanced inputs",
+     "motion": "Quick zoom on input technique into clutch execution"
+    },
+    {
+     "beat": "build",
+     "seconds": 6.0,
+     "shown": "Extreme physical fill of the corridor preventing any input surface",
+     "motion": "Rapid downward panning cut"
+    },
+    {
+     "beat": "twist",
+     "seconds": 7.0,
+     "shown": "Late-game maxed-stat opponents fall and survive purely through damage mitigation",
+     "motion": "Skyward tilt showing extreme height test"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 13.0,
+     "shown": "Lethal damage multiplier installed at the bottom with final lethal test",
+     "motion": "Close-up installation, measurement elevation check, and definitive final drop"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.4,
+    "cuts_per_minute": 25
+   },
+   "visual_language": "Bright voxel game environment utilizing cross-section cutaways and vertical shaft perspectives. High-contrast overlays, health bar monitors, and clear spatial demonstrations in natural lighting.",
+   "animation_moves": [
+    "Cross-section vertical tracking pan",
+    "First-person freefall perspective",
+    "Bird's-eye grid placement speed-up",
+    "Fast cut to UI interaction screen",
+    "Sudden camera tilt to high skyward structure",
+    "Split second reaction zooms"
+   ],
+   "captions": "Center-screen bottom third, high-contrast bold font with black outline, dynamic single/two-word sync highlighting key nouns.",
+   "voice": "Rapid, authoritative analytical cadence that continuously sets up problem-solution loops without pauses.",
+   "audio_bed": "Subtle driving electronic background loop with punchy in-game sound design accentuating falls, clicks, and collisions.",
+   "avoid": [
+    "Long-winded theoretical explanations without immediate visual proof",
+    "Static camera angles during multi-step builds",
+    "Uncut real-time construction"
+   ],
+   "why_it_works": "The video runs on an escalation ladder format where every clever counter is met with an even cleverer architectural solution. This gamified chess match keeps the viewer hooked to see if the system can truly become unbeatable.",
+   "id": "wz3SC_bZo_Q",
+   "source": "youtube",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 23844644,
+   "title": "The perfect trap in Minecraft!",
+   "learned": "2026-12-10"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 3.5,
+    "pattern": "Doorbell fisheye camera POV of animated characters approaching the front door",
+    "text_style": "Innocent greeting that immediately sets up an unexpected comedic disruption"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3.5,
+     "shown": "Fisheye doorbell perspective of two stylized characters waiting politely",
+     "motion": "Static wide barrel-distorted framing with subtle idle fidgeting"
+    },
+    {
+     "beat": "setup",
+     "seconds": 3.5,
+     "shown": "First character leans directly into the lens to speak",
+     "motion": "Sudden push forward into extreme distorted close-up"
+    },
+    {
+     "beat": "build",
+     "seconds": 2.0,
+     "shown": "Second chaotic character aggressively shoves the first character aside",
+     "motion": "Fast physical comedy collision and camera refocus"
+    },
+    {
+     "beat": "twist",
+     "seconds": 3.5,
+     "shown": "Chaotic character delivers an unhinged, high-energy demand directly into the peephole",
+     "motion": "Wobbly close-up with frantic exaggerated facial expressions"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 5.0,
+     "shown": "Beat of awkward silence followed by sudden slapstick cartoon fighting",
+     "motion": "Comedic freeze pause broken by violent exaggerated loop animation"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 3.5,
+    "cuts_per_minute": 17
+   },
+   "visual_language": "Simulated security peephole lens with heavy barrel distortion compositing blocky 3D characters onto a realistic porch background. Bright daytime lighting with high contrast accentuating distorted facial expressions.",
+   "animation_moves": [
+    "barrel distortion perspective warping",
+    "aggressive shove into screen space",
+    "extreme wide-angle face thrust",
+    "anime sweat-drop reaction emote",
+    "deliberate comedic deadpan pause",
+    "fast slapstick flailing fight cycle"
+   ],
+   "captions": "Dual-language subtitles positioned at the lower-middle with clean white text and dark borders, matching voice cadences.",
+   "voice": "High-pitched child-like vocals starting sweet and abruptly shifting into chaotic, rapid-fire demands.",
+   "audio_bed": "Minimalistic natural ambience giving way to heavy slapstick cartoon sound effects and comedic silence beats.",
+   "avoid": [
+    "Dragging out the dialogue before the slapstick payoff",
+    "Over-explaining the joke with text punchlines instead of physical animation"
+   ],
+   "why_it_works": "The doorbell security camera perspective grounds the animated characters in a familiar real-world trope, amplifying the comedy of their intrusion. Tight timing between manic energy, dead silence, and immediate slapstick ensures strong viewer retention.",
+   "id": "Cy7YRjdRWDM",
+   "source": "youtube",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 27409791,
+   "title": "JJ & Mikey Trick or Treat, But the Ending... 💀- Maizen Minecraft Animations #shorts #minecraft",
+   "learned": "2026-12-10"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "Scenario premise presented with multiple threats highlighted via glowing outlines and an interactive top checklist",
+    "text_style": "Situation statement framing survival stakes with an impending threat list"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "Protagonist trapped in a basic structure surrounded by highlighted enemies, HUD checklist appears at top",
+     "motion": "Fast zoom-in to isometric gameplay overview"
+    },
+    {
+     "beat": "setup",
+     "seconds": 4.0,
+     "shown": "Threat 1 approaches wall, fails, checked off on HUD meter",
+     "motion": "Tracking walk cycle followed by UI checkmark sound/animation"
+    },
+    {
+     "beat": "build",
+     "seconds": 6.5,
+     "shown": "Threat 2 bypasses first defense, protagonist adds specific counter-measure, checked off",
+     "motion": "Wall climb animation, quick placement of rim overhang"
+    },
+    {
+     "beat": "build",
+     "seconds": 10.5,
+     "shown": "Threat 3 exploits a peephole, blows up; protagonist fixes with translucent block",
+     "motion": "Explosion cut, instant replacement, question mark pop-up above enemy"
+    },
+    {
+     "beat": "build",
+     "seconds": 7.5,
+     "shown": "Threat 4 dismantles wall material; protagonist upgrades to non-movable block material",
+     "motion": "Dismantling animation, quick rebuild wipe transition"
+    },
+    {
+     "beat": "build",
+     "seconds": 6.0,
+     "shown": "Protagonist attempts goal but fails due to hidden detection radius mechanic illustrated with bounding box",
+     "motion": "HUD warning text, camera pulls out to top-down 3D detection cube"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 9.5,
+     "shown": "Protagonist digs trench trap with trick flooring, entities fall past trigger depth, goal achieved",
+     "motion": "Cross-section side view drop with vertical depth counter"
+    },
+    {
+     "beat": "twist",
+     "seconds": 5.5,
+     "shown": "Next morning arrives, common enemies despawn/burn, but one specialized threat remains alive and staring",
+     "motion": "Rapid sunrise lighting shift, enemies ignite, sudden camera snap to surviving enemy face"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.6,
+    "cuts_per_minute": 23
+   },
+   "visual_language": "Bright voxel sandbox aesthetic with dynamic daytime to night lighting transitions. High-contrast UI overlays (progress tracker at top, depth counters, 3D measurement bounding boxes, neon entity outlines).",
+   "animation_moves": [
+    "HUD icon state flip (neutral to checkmark/cross)",
+    "Cross-section vertical slice reveal",
+    "3D wireframe bounding box overlay",
+    "Step-by-step block placement wipe",
+    "Snap zoom to enemy face for punchline",
+    "Overhead isometric perspective switches"
+   ],
+   "captions": "Centered lower third, bold rounded sans-serif font, single-to-two word fast popping with high-contrast colored word emphasis.",
+   "voice": "Clear, energetic informational narrator maintaining steady momentum without awkward pauses, matching quick logic cuts.",
+   "audio_bed": "Subtle ambient game sounds mixed with punchy UI pop/chime SFX and dramatic hit accents on explosions and reveals.",
+   "avoid": [
+    "Lengthy explanations before showing the counter-measure",
+    "Overly complex build requirements that distract from the core loop",
+    "Static single-angle gameplay recording"
+   ],
+   "why_it_works": "The checklist mechanic gives the audience a clear sense of progress and gamifies retention as each threat is systematically addressed. The final twist breaks the expected resolution pattern, prompting immediate comments and rewatching.",
+   "id": "LEG8OO3rzrw",
+   "source": "youtube",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 10933224,
+   "title": "The Perfect First Night House in Minecraft",
+   "learned": "2026-12-10"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2,
+    "pattern": "Immediate tactical border standoff with bold conflict title and high-contrast color split",
+    "text_style": "Dramatic conflict title framing a high-stakes campaign"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Split territory map zoomed on a contested border choke point with opposing faction tokens",
+     "motion": "Static hold with pulsing graphic border lines"
+    },
+    {
+     "beat": "setup",
+     "seconds": 2,
+     "shown": "Initial skirmish resolves in defeat as territory flips color",
+     "motion": "Fast territory fill animation and text pop showing battle outcome"
+    },
+    {
+     "beat": "build",
+     "seconds": 3,
+     "shown": "Defending token retreats backwards as aggressive faction floods across previous defensive line",
+     "motion": "Camera pans back as expanding color wave claims ground"
+    },
+    {
+     "beat": "build",
+     "seconds": 3,
+     "shown": "Secondary strongholds falling rapidly in a cascade of defensive failures",
+     "motion": "Rhythmic map zoom-out synced to music beats"
+    },
+    {
+     "beat": "build",
+     "seconds": 3,
+     "shown": "Defender cornered into the final remaining stronghold pocket on the map",
+     "motion": "Aggressive inward border expansion squeezing the defending color"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 4,
+     "shown": "Final duel standoff, total territorial wipeout, and victor card screen wipe",
+     "motion": "Sudden full-screen flash, victor icon pop, and lingering map wide-shot"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.8,
+    "cuts_per_minute": 21
+   },
+   "visual_language": "Stylized 2D strategic battle map using distinct contrasting colors (cyan vs deep red) to show changing control zones. Flat retro pixel art tokens combined with bold arcade-style UI labels and dynamic boundary fills.",
+   "animation_moves": [
+    "Stepped camera zoom-outs synced to audio pulses",
+    "Dynamic vector flood-fill representing captured land",
+    "Avatar icons jumping along retreat paths",
+    "Pop-in text overlays with contrasting stroke outlines",
+    "Full-screen flash transitions on climactic beat drops",
+    "Pulsing border contour lines"
+   ],
+   "captions": "Top-centered bold sans-serif pixel font with thick black outline, appearing as short dramatic status updates on beat drops",
+   "voice": "None; entirely driven by visual pacing, text prompts, and bass-heavy soundtrack",
+   "audio_bed": "Slowed dramatic bass phonk track with heavy rhythmic kicks coordinating every territorial collapse",
+   "avoid": [
+    "Cluttered unreadable map labels",
+    "Drastic, unsynced jump cuts that disorient spatial continuity",
+    "Lengthy explanatory text that ruins the quick-fire war chronicle pacing"
+   ],
+   "why_it_works": "It taps into the addictive appeal of animated map-timelapse history videos condensed into a punchy short-form duel. Every beat drop visibly shifts the balance of power, creating relentless visual momentum toward an inevitable last stand.",
+   "id": "r-kKK_2qwLU",
+   "source": "youtube",
+   "focus": "gaming_story_minecraft_d0a27e37",
+   "niche": "Gaming",
+   "domain": "Minecraft",
+   "category": "Story",
+   "views": 7989106,
+   "title": "Unstable SMP -  Civil War | Map Edit | #unstablesmp #minecraft #edit",
+   "learned": "2026-12-11"
   }
  ]
 }
