@@ -180,158 +180,6 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 2.5,
-    "pattern": "startling claim pointing out a disguised threat in-game with visual callout",
-    "text_style": "bold statement revealing that what appears friendly/normal is actually a lethal decoy"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2.5,
-     "shown": "avatar pointing with bright overlay arrow toward a seemingly normal background player",
-     "motion": "rapid zoom-in on the target"
-    },
-    {
-     "beat": "setup",
-     "seconds": 6.5,
-     "shown": "in-game stat screen/codex entry revealing entity mechanics alongside gameplay interaction",
-     "motion": "snap zoom to menu, pan to follow avatar"
-    },
-    {
-     "beat": "build",
-     "seconds": 3.5,
-     "shown": "presenter avatar speaking directly in a cutaway scene, referencing past behavior",
-     "motion": "slight head bounce and screen-in-screen media pop-up"
-    },
-    {
-     "beat": "build",
-     "seconds": 28.5,
-     "shown": "archival gameplay clip showing primitive, clumsy enemy AI failing to blend in with meme sound/image inserts",
-     "motion": "first-person walking, stepped jumps, fast chat typing"
-    },
-    {
-     "beat": "twist",
-     "seconds": 6.0,
-     "shown": "return to presenter avatar highlighting the terrifying leap in modern behavioral updates",
-     "motion": "dynamic animated walking cycle toward camera"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12.0,
-     "shown": "current gameplay demonstrating complex human-like deceptive behavior culminating in a sudden violent ambush",
-     "motion": "tense following cam snapping into violent chase camera shake"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 3.2,
-    "cuts_per_minute": 18.5
-   },
-   "visual_language": "Stylized 3D game engine aesthetic set in dimly lit eerie indoor corridors contrasted with bright cartoon avatars. Visual hierarchy relies on bold neon arrows, pop-up UI elements, and quick jump cuts to maintain momentum.",
-   "animation_moves": [
-    "snap zoom on suspicious subjects",
-    "tracking arrows emphasizing key background details",
-    "picture-in-picture flashback overlay",
-    "character pop-in presentation cuts",
-    "meme image flashes synced with comedic timing",
-    "screen shake on sudden jumpscare impact"
-   ],
-   "captions": "Center-screen bold sans-serif with high-contrast outlines, dynamically popping one to three words at a time with highlighted colored keywords.",
-   "voice": "High-energy, authoritative gaming narrator with brisk cadence, emphasizing suspenseful reveals and sharp inflection drops.",
-   "audio_bed": "Tense low-frequency horror ambient drone mixed with eerie footsteps, punctuated by comedic sound cues during flashbacks and sharp stingers at jump points.",
-   "avoid": [
-    "prolonged unedited gameplay stretches without narrative commentary",
-    "spoiling the lethal transformation in the opening hook"
-   ],
-   "why_it_works": "The video creates instant intrigue by presenting an 'uncanny valley' gaming phenomenon and anchoring it with a clear 'then vs. now' comparative structure. Viewers remain glued to see the exact moment the mimic drops its mask and attacks, delivering on the opening suspense.",
-   "id": "MsIJCQIBLUw",
-   "source": "youtube",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "Story",
-   "views": 11113729,
-   "title": "Mimics are.. EVOLVING! 😳 #roblox #backroomsroblox #backrooms #robloxbackrooms",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 3,
-    "pattern": "stated prank challenge with mischievous laughter",
-    "text_style": "direct first-person declaration of a conflict goal"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "character standing in front of camera announcing prank goal",
-     "motion": "subtle character idle animation"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "character running around public plaza scouting for a target",
-     "motion": "third-person dynamic tracking"
-    },
-    {
-     "beat": "build",
-     "seconds": 19,
-     "shown": "speed-running avatar customization UI to recreate target's look piece by piece",
-     "motion": "quick cuts across inventory grids with green checkmarks"
-    },
-    {
-     "beat": "twist",
-     "seconds": 16,
-     "shown": "approaching the target expecting angry reaction, but target is friendly",
-     "motion": "side-by-side walk and emote animations"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 10,
-     "shown": "both characters celebrate similarity and become friends",
-     "motion": "celebratory dance emotes and cute popup overlay"
-    },
-    {
-     "beat": "loop",
-     "seconds": 4,
-     "shown": "characters running off together piggybacking into the distance",
-     "motion": "fast forward motion exiting screen"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.8,
-    "cuts_per_minute": 21.4
-   },
-   "visual_language": "Bright sandbox 3D game aesthetic with high-saturation daylight exterior lighting. Dynamic centered framing on customizable avatars with expressive facial features and stylized modern outfits.",
-   "animation_moves": [
-    "third-person chasing camera",
-    "rapid UI inventory grid selection",
-    "green checkmark stamp animations",
-    "synchronized character dance emotes",
-    "sound-synced floating cartoon sticker popup",
-    "piggyback mount and run"
-   ],
-   "captions": "Center-bottom aligned, bold sans-serif font with high-contrast outline and single-word karaoke highlighting.",
-   "voice": "High-pitched, animated, cheerful roleplay voice with dramatic shifts between mischievous plotting and wholesome surprise.",
-   "audio_bed": "Upbeat lighthearted background game track paired with expressive vocal sound effects and cute reaction stings.",
-   "avoid": [
-    "overly aggressive confrontation that breaks lighthearted tone",
-    "lingering too long on menu selection screens without snappy pacing"
-   ],
-   "why_it_works": "It hooks viewers with a classic prank trope ('copying someone until they get mad') but subverts expectations into a wholesome friendship moment. The rapid pacing during the outfit assembly keeps viewer engagement high during what would otherwise be downtime.",
-   "id": "1CLOW5bFCjA",
-   "source": "youtube",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "Story",
-   "views": 1100176,
-   "title": "copy ava orang sampe esmosi😝 #roblox #brookhaven",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
     "seconds": 2.0,
     "pattern": "Close-up creator reaction delivering an unbelievable contrast claim followed immediately by visual proof",
     "text_style": "High-contrast animated single-word captions emphasizing scale and disbelief"
@@ -910,6 +758,234 @@
    "views": 7989106,
    "title": "Unstable SMP -  Civil War | Map Edit | #unstablesmp #minecraft #edit",
    "learned": "2026-12-11"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 1.5,
+    "pattern": "Relatable social contrast / outsider premise",
+    "text_style": "Concise high-contrast text overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Protagonist alone while town party visuals play in background",
+     "motion": "Fast push-in on protagonist"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Roblox animation showing contrasting scenes of partying vs. isolation",
+     "motion": "Quick rhythmic cuts"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Humorous or unexpected twist ending to staying inside",
+     "motion": "Scale reveal with punchline freeze"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant Roblox story animation style featuring expressive avatars, dynamic camera transitions, and bold stylized captions.",
+   "animation_moves": [
+    "quick snap zoom",
+    "word-by-word pop-in captions",
+    "character perspective shift",
+    "dramatic camera whip"
+   ],
+   "captions": "Bold center-screen kinetic captions with active word highlighting",
+   "voice": "Expressive story-time narration with clear emotional beats",
+   "audio_bed": "Upbeat party track ducking into dramatic quiet ambience for punchlines",
+   "avoid": [
+    "slow character intros",
+    "static camera shots",
+    "unclear audio leveling"
+   ],
+   "why_it_works": "Combines a highly relatable emotional premise ('everyone partying except me') with popular Roblox storytelling aesthetics, capturing immediate attention through rapid visual pacing and strong narrative contrast.",
+   "id": "Fzzc6e_lMic",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 4408244,
+   "title": "In this town everybody goes out partying except me 🪩",
+   "learned": "2026-12-12"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "High-stakes challenge statement",
+    "text_style": "bold dynamic text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Creator react split with Granny jumpscare tease",
+     "motion": "quick zoom in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Sheru Bhai challenge visual rule presentation",
+     "motion": "whip pan transition"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 20,
+     "shown": "Climactic near-escape gameplay hide and seek resolution",
+     "motion": "shake effect with vignette highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Vibrant split-screen gameplay with facecam, high contrast text, dynamic lighting effects.",
+   "animation_moves": [
+    "snap zooms",
+    "screen shakes",
+    "pop-in text emphasis"
+   ],
+   "captions": "word-by-word animated captions with dynamic color shifts",
+   "voice": "energetic, dramatic tone with urgent delivery",
+   "audio_bed": "tense horror gameplay music paired with sudden impact SFX",
+   "avoid": [
+    "drawn-out intros",
+    "unclear audio cues",
+    "static camera shots"
+   ],
+   "why_it_works": "Leverages familiar gaming tropes (Granny) combined with personal rivalry hooks, keeping retention high through fast cuts and constant micro-goals.",
+   "id": "B3CGluxZk08",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 2255028,
+   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
+   "learned": "2026-12-12"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Chaotic gameplay jump-cut with dramatic localized text reaction",
+    "text_style": "bold vibrant kinetic captions"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Chaotic Roblox gameplay moment featuring Opah/Nenek model with dramatic screen shake",
+     "motion": "rapid zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Player navigating horror maze while commenting on absurd character design",
+     "motion": "smooth tracking camera with sudden cuts"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "Hilarious near-miss or funny sound effect trigger during gameplay reveal",
+     "motion": "pop-in text effect with facecam highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Bright high-contrast Roblox gameplay with colorful dynamic subtitle pop-ins and reaction facecam overlays.",
+   "animation_moves": [
+    "snap zoom on reaction",
+    "shaky cam effect",
+    "kinetic subtitle pop"
+   ],
+   "captions": "vibrant center-bottom dynamic subtitles highlighting key gaming reactions",
+   "voice": "high-energy, expressive gaming commentary with emotional highs and comedic timing",
+   "audio_bed": "fast-paced gaming background track layered with classic meme sound effects",
+   "avoid": [
+    "slow intro sequence",
+    "monotone audio commentary",
+    "cluttered screen graphics",
+    "delayed action beats"
+   ],
+   "why_it_works": "Capitalizes on a trending localized Roblox meme game concept ('Malam Sama Opah') paired with immediate visual chaos and high-energy commentary, keeping retention high from the first second.",
+   "id": "PGIkeqJrdNM",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 1811951,
+   "title": "I Played Malam Sama Nenek!? MALAM SAMA OPAH - Roblox",
+   "learned": "2026-12-12"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "Exaggerated screaming shock hook based on imposter horror trope",
+    "text_style": "ALL-CAPS BOLD YELLOW/RED WITH FEAR EMOJI"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "Roblox character discovering monster fake mom visual",
+     "motion": "abrupt screen shake and zoom-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8.5,
+     "shown": "Survival setup in dark 99-night forest environment",
+     "motion": "rapid pan across creepy surroundings"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 11.0,
+     "shown": "Chaotic jumpscare chase sequence initiation",
+     "motion": "fast kinetic camera cuts and red flash overlays"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.2,
+    "cuts_per_minute": 50
+   },
+   "visual_language": "High-contrast Roblox 3D animation, bright saturated character models against dark forest background with neon text.",
+   "animation_moves": [
+    "rapid snap zoom",
+    "screen camera shake",
+    "dramatic visual glitch",
+    "jumpscare pop scaling"
+   ],
+   "captions": "massive bottom-center jittery text with thick black outline and red accent color",
+   "voice": "high-pitched exaggerated theatrical voice with frequent screams",
+   "audio_bed": "loud horror thrill sound effects, dramatic bass drop, sudden silence before shock sound",
+   "avoid": [
+    "hyper-exaggerated screaming clickbait intros",
+    "shallow sensationalized titles targeting impressionable audiences",
+    "chaotic high-speed cuts that cause visual fatigue",
+    "artificially inflated drama with low retention payoff"
+   ],
+   "why_it_works": "Leverages trending Roblox gameplay trends and sensationalized family-horror tropes to capture extreme high view counts via kids' curiosity, despite low engagement depth.",
+   "id": "gVxDrYtYhdo",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 28071919,
+   "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
+   "learned": "2026-12-12"
   }
  ]
 }
