@@ -631,242 +631,6 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "Chaotic gameplay jump-cut with dramatic localized text reaction",
-    "text_style": "bold vibrant kinetic captions"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Chaotic Roblox gameplay moment featuring Opah/Nenek model with dramatic screen shake",
-     "motion": "rapid zoom-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Player navigating horror maze while commenting on absurd character design",
-     "motion": "smooth tracking camera with sudden cuts"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 15,
-     "shown": "Hilarious near-miss or funny sound effect trigger during gameplay reveal",
-     "motion": "pop-in text effect with facecam highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Bright high-contrast Roblox gameplay with colorful dynamic subtitle pop-ins and reaction facecam overlays.",
-   "animation_moves": [
-    "snap zoom on reaction",
-    "shaky cam effect",
-    "kinetic subtitle pop"
-   ],
-   "captions": "vibrant center-bottom dynamic subtitles highlighting key gaming reactions",
-   "voice": "high-energy, expressive gaming commentary with emotional highs and comedic timing",
-   "audio_bed": "fast-paced gaming background track layered with classic meme sound effects",
-   "avoid": [
-    "slow intro sequence",
-    "monotone audio commentary",
-    "cluttered screen graphics",
-    "delayed action beats"
-   ],
-   "why_it_works": "Capitalizes on a trending localized Roblox meme game concept ('Malam Sama Opah') paired with immediate visual chaos and high-energy commentary, keeping retention high from the first second.",
-   "id": "PGIkeqJrdNM",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "",
-   "views": 1811951,
-   "title": "I Played Malam Sama Nenek!? MALAM SAMA OPAH - Roblox",
-   "learned": "2026-12-12"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2.5,
-    "pattern": "Exaggerated screaming shock hook based on imposter horror trope",
-    "text_style": "ALL-CAPS BOLD YELLOW/RED WITH FEAR EMOJI"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2.5,
-     "shown": "Roblox character discovering monster fake mom visual",
-     "motion": "abrupt screen shake and zoom-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8.5,
-     "shown": "Survival setup in dark 99-night forest environment",
-     "motion": "rapid pan across creepy surroundings"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 11.0,
-     "shown": "Chaotic jumpscare chase sequence initiation",
-     "motion": "fast kinetic camera cuts and red flash overlays"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.2,
-    "cuts_per_minute": 50
-   },
-   "visual_language": "High-contrast Roblox 3D animation, bright saturated character models against dark forest background with neon text.",
-   "animation_moves": [
-    "rapid snap zoom",
-    "screen camera shake",
-    "dramatic visual glitch",
-    "jumpscare pop scaling"
-   ],
-   "captions": "massive bottom-center jittery text with thick black outline and red accent color",
-   "voice": "high-pitched exaggerated theatrical voice with frequent screams",
-   "audio_bed": "loud horror thrill sound effects, dramatic bass drop, sudden silence before shock sound",
-   "avoid": [
-    "hyper-exaggerated screaming clickbait intros",
-    "shallow sensationalized titles targeting impressionable audiences",
-    "chaotic high-speed cuts that cause visual fatigue",
-    "artificially inflated drama with low retention payoff"
-   ],
-   "why_it_works": "Leverages trending Roblox gameplay trends and sensationalized family-horror tropes to capture extreme high view counts via kids' curiosity, despite low engagement depth.",
-   "id": "gVxDrYtYhdo",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "",
-   "views": 28071919,
-   "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
-   "learned": "2026-12-12"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "Immediate eerie character intro paired with dark dramatic premise",
-    "text_style": "bold red high-contrast kinetic text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Creepy animated silhouette of grandmother with glowing eyes",
-     "motion": "snap zoom with flash effect"
-    },
-    {
-     "beat": "setup",
-     "seconds": 12,
-     "shown": "Eerie atmospheric visual setting the lore",
-     "motion": "slow push-in with subtle flicker"
-    },
-    {
-     "beat": "escalation",
-     "seconds": 25,
-     "shown": "Increasingly uncanny visual clues and dark shadow movement",
-     "motion": "rapid pan and camera shake"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 38,
-     "shown": "Dramatic jump-scare reveal or eerie climax twist",
-     "motion": "scale reveal with sudden screen glitch"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Dark high-contrast animated horror style with vivid red and green accent lighting, heavy vignettes, and kinetic center captions.",
-   "animation_moves": [
-    "snap zoom",
-    "glitch transition",
-    "screen pulse on stingers",
-    "slow push-in"
-   ],
-   "captions": "high-impact center-aligned word-by-word highlighted text",
-   "voice": "intense, dramatic Hindi voiceover with whispered pauses and deep pitch modulation",
-   "audio_bed": "tension-building drone with low heartbeat sub-bass and sharp jump-scare sound stings",
-   "avoid": [
-    "slow atmospheric build-up over 5 seconds",
-    "static static images without motion",
-    "monotone voice narration",
-    "cluttered visual text"
-   ],
-   "why_it_works": "Taps into a massive Hindi horror storytelling trend (Khooni Monday style) using instant narrative tension, high visual motion frequency, and dramatic sound cues that maximize short-form retention.",
-   "id": "4ImbChbLXXI",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "",
-   "views": 14700323,
-   "title": "Bhutiya Grandmother | Horror Stories In Hindi | Khooni Monday | Scary Pumpkin | Horrorstories",
-   "learned": "2026-12-13"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "High-concept eerie premise reveal",
-    "text_style": "Dramatic, curiosity-driven Hindi text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Eerie animated character representing the haunted father",
-     "motion": "Slow dramatic push-in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Family scene establishing normal routines before supernatural occurrences",
-     "motion": "Pan across dark room"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Creepy anomaly or supernatural twist visual",
-     "motion": "Sudden scale zoom and highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 3.0,
-    "cuts_per_minute": 20
-   },
-   "visual_language": "Atmospheric 2D horror animation featuring dark, high-contrast color palettes, eerie lighting effects, and expressive character design.",
-   "animation_moves": [
-    "slow push-in",
-    "character posture shift",
-    "dramatic lighting toggle",
-    "scale reveal"
-   ],
-   "captions": "Large bottom-center Hinglish captions with active word highlighting for dramatic emphasis",
-   "voice": "Dramatic, tense Hindi narrative tone with sudden pitch shifts to heighten suspense",
-   "audio_bed": "Deep ambient horror drone with occasional subtle stingers and eerie sound effects",
-   "avoid": [
-    "monotone narration",
-    "slow unengaging intros",
-    "overly static backgrounds without ambient motion"
-   ],
-   "why_it_works": "Taps into strong psychological horror tropes (imposter/father ghost) combined with high-retention Hindi animated storytelling structure that drives high view velocity.",
-   "id": "LxwOdHFgzks",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "",
-   "views": 6897911,
-   "title": "Haunted Pita Ke Roop Me Bhoot Haunted Story Horror Story Bhoot Wali Kahani",
-   "learned": "2026-12-13"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "High-stakes story hook introducing an immediate threat and heroic rescue",
     "text_style": "High-contrast dynamic text emphasizing emotional punchwords"
    },
@@ -975,6 +739,259 @@
    "category": "",
    "views": 3855357,
    "title": "Haunted Maa Ke Roop Me Chudail Haunted Story Horror Story Bhoot Wali Kahani",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 3.5,
+    "pattern": "pointing indicator over an innocent gameplay element with an eerie truth reveal",
+    "text_style": "direct paradoxical statement ('This X is actually not a real Y')"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3.5,
+     "shown": "gameplay with a prominent graphic arrow pointing at an unsuspecting character",
+     "motion": "character walking toward the target while camera tracks"
+    },
+    {
+     "beat": "setup",
+     "seconds": 5.5,
+     "shown": "in-game stat sheet and lore pop-up confirming the threat evolution",
+     "motion": "quick overlay flash and camera reframing"
+    },
+    {
+     "beat": "build",
+     "seconds": 3.0,
+     "shown": "talking avatar narrator framing a historic comparison",
+     "motion": "avatar dancing in place with picture-in-picture preview"
+    },
+    {
+     "beat": "build",
+     "seconds": 29.0,
+     "shown": "archival gameplay demonstration showing primitive, predictable AI behavior",
+     "motion": "slow continuous first-person navigation with text chat overlay"
+    },
+    {
+     "beat": "twist",
+     "seconds": 7.0,
+     "shown": "avatar narrator returning to emphasize the drastic danger upgrade",
+     "motion": "rapid environment cutaways matching energetic avatar gestures"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 11.0,
+     "shown": "modern gameplay montage showing complex player imitation ending in sudden strike",
+     "motion": "dynamic tracking, rapid interaction cues, and sudden aggressive lunge"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 4.2,
+    "cuts_per_minute": 14
+   },
+   "visual_language": "Brightly stylized UGC character avatar set against atmospheric, eerie yellow-tinted corridor spaces. Bold animated subtitles paired with directional red arrows and snappy UI overlays to spotlight key clues.",
+   "animation_moves": [
+    "directional arrow bounce",
+    "avatar idle dance cycle",
+    "picture-in-picture clip expand",
+    "subtle camera push-in on creepy entity",
+    "kinetic text pop-in per word",
+    "flash cut transition between timelines",
+    "abrupt zoom-in for comedic meme insertion"
+   ],
+   "captions": "Centered lower third, thick rounded sans-serif font with bold black stroke, keyword colored in bright yellow/cyan with per-word bounce.",
+   "voice": "High-energy, synthetic or enthusiastic creator cadence with dramatic inflection on comparative adjectives.",
+   "audio_bed": "Tense low-end horror drone underneath fast voiceover, punctuated by subtle meme audio cues and game sound effects.",
+   "avoid": [
+    "lingering too long on slow gameplay without narrative urgency",
+    "overcrowding the screen with multiple competing text popups",
+    "revealing the scariest mechanic too early in the script"
+   ],
+   "why_it_works": "It uses a classic 'Then vs. Now' framework to showcase game evolution, anchoring the viewer's curiosity on how an AI entity learned human tricks. The extended tension build-up creates high payoff when the disguised entity suddenly attacks.",
+   "id": "MsIJCQIBLUw",
+   "source": "youtube",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 11309843,
+   "title": "Mimics are.. EVOLVING! 😳 #roblox #backroomsroblox #backrooms #robloxbackrooms",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "mimicking others until they get mad in roblox brookhaven",
+    "text_style": "provocative and playful"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "copying avatar close-up",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "following target around the map",
+     "motion": "tracking pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "target getting visibly angry/esmosi",
+     "motion": "rapid cut and zoom"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.0,
+    "cuts_per_minute": 30
+   },
+   "visual_language": "Bright Roblox gameplay with expressive character movements and expressive chat reactions.",
+   "animation_moves": [
+    "quick zoom",
+    "scale bounce",
+    "emoji pop-up"
+   ],
+   "captions": "large bold bottom-center captions with dynamic color highlights",
+   "voice": "energetic Indonesian slang tone with playful teasing",
+   "audio_bed": "upbeat comedic background track with sound effect pops",
+   "avoid": [
+    "slow opening",
+    "silent gameplay without context",
+    "unclear focus"
+   ],
+   "why_it_works": "High velocity engagement driven by relatable troll gameplay, emotional reactions, and strong curiosity gap in the title.",
+   "id": "1CLOW5bFCjA",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 1215469,
+   "title": "copy ava orang sampe esmosi😝 #roblox #brookhaven",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Comedic identity swap / police chase hook",
+    "text_style": "Bold word-by-word animated captions with emoji"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Player avatar alongside identical clone as police approaches",
+     "motion": "Quick camera snap zoom on policeman"
+    },
+    {
+     "beat": "setup",
+     "seconds": 5,
+     "shown": "Player spawns clone to trick the pursuing officer in Brookhaven",
+     "motion": "Fast cut pan"
+    },
+    {
+     "beat": "conflict",
+     "seconds": 5,
+     "shown": "Policeman tackles/interrogates the clone while real player hides",
+     "motion": "Side-by-side split action cut"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 4,
+     "shown": "Player escapes while officer realizes the trick",
+     "motion": "Dynamic whip zoom out with sound effect"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Bright, colorful Roblox gameplay footage featuring iconic Brookhaven environments and trendy avatar items.",
+   "animation_moves": [
+    "snap zoom",
+    "text pop-in",
+    "sound-effect pulse",
+    "whip cut"
+   ],
+   "captions": "large centered dynamic kinetic captions with yellow highlighting",
+   "voice": "high-pitch energetic TTS or rapid enthusiastic commentary",
+   "audio_bed": "upbeat trending Roblox background track with cartoonish sound effects",
+   "avoid": [
+    "slow story exposition",
+    "unclear character positioning",
+    "silent gameplay moments"
+   ],
+   "why_it_works": "Combines high-velocity gameplay editing with a clear, humorous narrative hook (tricking police with a clone) that appeals directly to younger Roblox audiences.",
+   "id": "5C3TvBoP7ms",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 33916,
+   "title": "Policeman Got Confused With My Clone👮‍♂️#robloxshorts #roblox",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Sensationalized dramatic claim with extreme emojis ('evil clone')",
+    "text_style": "melodramatic and clickbait"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Roblox avatars in high-drama position with text overlaying the 'evil clone' conflict",
+     "motion": "sudden screen zoom with dramatic sound effect"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Brief roleplay confrontation showing the fake brother confronting the protagonist",
+     "motion": "quick cuts between avatars"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Real brother intervenes to save the day, ending on an emotional/relieved emoji reaction",
+     "motion": "fast flash transition and victory animation"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Low-fidelity Roblox screen recording with oversized colored captions, high emoji density, and high-saturation edit style.",
+   "animation_moves": [
+    "screen shake",
+    "dramatic snap zoom",
+    "color flash transition"
+   ],
+   "captions": "oversized bright text with heavy drop shadows and frequent emoji insertions",
+   "voice": "high-pitched robotic text-to-speech or exaggerated dramatic voiceover",
+   "audio_bed": "trending dramatic TikTok sound bite mixed with loud sound effects",
+   "avoid": [
+    "absurd clickbait tropes ('evil clone')",
+    "overly dramatic text-to-speech pacing",
+    "excessive emoji spam in video overlays"
+   ],
+   "why_it_works": "Leverages sensationalized child-targeted Roblox roleplay tropes to drive high impression click-through rates among younger viewers, despite low engagement depth.",
+   "id": "GphOsjYhfc4",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 4090880,
+   "title": "my brother saved me from his evil clone😱😌#robloxshorts #roblox",
    "learned": "2026-12-13"
   }
  ]
