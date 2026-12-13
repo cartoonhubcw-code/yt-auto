@@ -181,138 +181,6 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "Close-up creator reaction delivering an unbelievable contrast claim followed immediately by visual proof",
-    "text_style": "High-contrast animated single-word captions emphasizing scale and disbelief"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2.0,
-     "shown": "Creator talking head giving a dramatic statement cutting to game title graphic",
-     "motion": "Fast cut from webcam to full screen game menu"
-    },
-    {
-     "beat": "setup",
-     "seconds": 3.0,
-     "shown": "Overhead to third-person gameplay reveal showing surprisingly high visual fidelity",
-     "motion": "Rapid camera rotation and sudden street-level drop"
-    },
-    {
-     "beat": "build",
-     "seconds": 3.5,
-     "shown": "Absurd gameplay interaction and chaotic NPC physics",
-     "motion": "Dynamic tracking shot into sudden monochrome slow-mo meme zoom"
-    },
-    {
-     "beat": "build",
-     "seconds": 4.5,
-     "shown": "Detailed mini-mechanic interface popping up in-engine",
-     "motion": "Digital UI slide-in overlay with sound bite"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 3.0,
-     "shown": "Cinematic driving footage contrasted with quick return to speaker delivering the ironic punchline",
-     "motion": "Fast forward road tracking shot cutting back to creator head"
-    },
-    {
-     "beat": "loop",
-     "seconds": 3.0,
-     "shown": "In-game character running toward a generic street checkpoint into natural loop point",
-     "motion": "Continuous forward run toward the horizon"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.7,
-    "cuts_per_minute": 22.1
-   },
-   "visual_language": "Alternation between warm low-budget bedroom talking-head footage and bright, high-saturation 3D gameplay. Lighting shifts abruptly from intimate indoor lighting to sunny digital cityscapes, accented by punchy color-blocked text overlays.",
-   "animation_moves": [
-    "Rapid punch-in cut",
-    "Desaturated meme freeze-frame",
-    "Bouncing karaoke word animations",
-    "Full-screen graphic slam",
-    "Screen overlay phone popup",
-    "Flash transitions between IRL and gameplay"
-   ],
-   "captions": "Center-screen, bold sans-serif with heavy black stroke, highlighted dynamically on spoken syllables with bright neon accents.",
-   "voice": "Energetic, expressive cadence with comedic disbelief, punctuated by exaggerated comedic voice clips and rapid-fire speech.",
-   "audio_bed": "Upbeat, pulsing hip-hop backing track interspersed with sudden comedic meme sound effects and voiceover snippets.",
-   "avoid": [
-    "Prolonged static talking head without immediate gameplay verification",
-    "Meme audio that obscures the core dialogue rather than reinforcing comedic timing"
-   ],
-   "why_it_works": "It hooks gaming fans through an impossible-sounding comparison and immediately validates it with eye-catching, chaotic gameplay. The rapid rhythm of comedy edits keeps engagement high while delivering a concise, funny perspective on gaming culture.",
-   "id": "VRdSXqAT95E",
-   "source": "youtube",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "Story",
-   "views": 362582,
-   "title": "😭 someone remade GTA 6 in Roblox",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "weak_cringe",
-   "hook": {
-    "seconds": 2,
-    "pattern": "emotional surprise with sibling‑clone phrasing",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "bold headline",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "context visual",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "key reveal",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "clean high-contrast background with clear focal subject and kinetic text",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident steady pace with hook emphasis",
-   "audio_bed": "subtle ambient bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "title uses sibling‑clone shock emoji combo that drives curiosity; short‑form Roblox tags tap trending Shorts audience; high view count despite low engagement indicates algorithmic favoring of repetitive, low‑effort hook patterns",
-   "id": "GphOsjYhfc4",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "Story",
-   "views": 4030897,
-   "title": "my brother saved me from his evil clone😱😌#robloxshorts #roblox",
-   "learned": "2026-12-09"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "High-Concept Pop Culture Crossover Reveal",
     "text_style": "bold, high-contrast kinetic text"
    },
@@ -762,119 +630,6 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 1.5,
-    "pattern": "Relatable social contrast / outsider premise",
-    "text_style": "Concise high-contrast text overlay"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Protagonist alone while town party visuals play in background",
-     "motion": "Fast push-in on protagonist"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Roblox animation showing contrasting scenes of partying vs. isolation",
-     "motion": "Quick rhythmic cuts"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 12,
-     "shown": "Humorous or unexpected twist ending to staying inside",
-     "motion": "Scale reveal with punchline freeze"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Vibrant Roblox story animation style featuring expressive avatars, dynamic camera transitions, and bold stylized captions.",
-   "animation_moves": [
-    "quick snap zoom",
-    "word-by-word pop-in captions",
-    "character perspective shift",
-    "dramatic camera whip"
-   ],
-   "captions": "Bold center-screen kinetic captions with active word highlighting",
-   "voice": "Expressive story-time narration with clear emotional beats",
-   "audio_bed": "Upbeat party track ducking into dramatic quiet ambience for punchlines",
-   "avoid": [
-    "slow character intros",
-    "static camera shots",
-    "unclear audio leveling"
-   ],
-   "why_it_works": "Combines a highly relatable emotional premise ('everyone partying except me') with popular Roblox storytelling aesthetics, capturing immediate attention through rapid visual pacing and strong narrative contrast.",
-   "id": "Fzzc6e_lMic",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "",
-   "views": 4408244,
-   "title": "In this town everybody goes out partying except me 🪩",
-   "learned": "2026-12-12"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
-    "pattern": "High-stakes challenge statement",
-    "text_style": "bold dynamic text"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 2,
-     "shown": "Creator react split with Granny jumpscare tease",
-     "motion": "quick zoom in"
-    },
-    {
-     "beat": "setup",
-     "seconds": 8,
-     "shown": "Sheru Bhai challenge visual rule presentation",
-     "motion": "whip pan transition"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 20,
-     "shown": "Climactic near-escape gameplay hide and seek resolution",
-     "motion": "shake effect with vignette highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
-   },
-   "visual_language": "Vibrant split-screen gameplay with facecam, high contrast text, dynamic lighting effects.",
-   "animation_moves": [
-    "snap zooms",
-    "screen shakes",
-    "pop-in text emphasis"
-   ],
-   "captions": "word-by-word animated captions with dynamic color shifts",
-   "voice": "energetic, dramatic tone with urgent delivery",
-   "audio_bed": "tense horror gameplay music paired with sudden impact SFX",
-   "avoid": [
-    "drawn-out intros",
-    "unclear audio cues",
-    "static camera shots"
-   ],
-   "why_it_works": "Leverages familiar gaming tropes (Granny) combined with personal rivalry hooks, keeping retention high through fast cuts and constant micro-goals.",
-   "id": "B3CGluxZk08",
-   "source": "youtube_meta",
-   "focus": "gaming_story_roblox_699115e8",
-   "niche": "Gaming",
-   "domain": "Roblox",
-   "category": "",
-   "views": 2255028,
-   "title": "Sheru Bhai Challenged Me in Hide and Seek with Granny",
-   "learned": "2026-12-12"
-  },
-  {
-   "quality": "winning",
-   "hook": {
     "seconds": 2.0,
     "pattern": "Chaotic gameplay jump-cut with dramatic localized text reaction",
     "text_style": "bold vibrant kinetic captions"
@@ -986,6 +741,241 @@
    "views": 28071919,
    "title": "THAT'S NOT MY MOM! 😱 - 99 NIGHT IN THE FOREST | ROBLOX ANIMATION",
    "learned": "2026-12-12"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Immediate eerie character intro paired with dark dramatic premise",
+    "text_style": "bold red high-contrast kinetic text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Creepy animated silhouette of grandmother with glowing eyes",
+     "motion": "snap zoom with flash effect"
+    },
+    {
+     "beat": "setup",
+     "seconds": 12,
+     "shown": "Eerie atmospheric visual setting the lore",
+     "motion": "slow push-in with subtle flicker"
+    },
+    {
+     "beat": "escalation",
+     "seconds": 25,
+     "shown": "Increasingly uncanny visual clues and dark shadow movement",
+     "motion": "rapid pan and camera shake"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 38,
+     "shown": "Dramatic jump-scare reveal or eerie climax twist",
+     "motion": "scale reveal with sudden screen glitch"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Dark high-contrast animated horror style with vivid red and green accent lighting, heavy vignettes, and kinetic center captions.",
+   "animation_moves": [
+    "snap zoom",
+    "glitch transition",
+    "screen pulse on stingers",
+    "slow push-in"
+   ],
+   "captions": "high-impact center-aligned word-by-word highlighted text",
+   "voice": "intense, dramatic Hindi voiceover with whispered pauses and deep pitch modulation",
+   "audio_bed": "tension-building drone with low heartbeat sub-bass and sharp jump-scare sound stings",
+   "avoid": [
+    "slow atmospheric build-up over 5 seconds",
+    "static static images without motion",
+    "monotone voice narration",
+    "cluttered visual text"
+   ],
+   "why_it_works": "Taps into a massive Hindi horror storytelling trend (Khooni Monday style) using instant narrative tension, high visual motion frequency, and dramatic sound cues that maximize short-form retention.",
+   "id": "4ImbChbLXXI",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 14700323,
+   "title": "Bhutiya Grandmother | Horror Stories In Hindi | Khooni Monday | Scary Pumpkin | Horrorstories",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "High-concept eerie premise reveal",
+    "text_style": "Dramatic, curiosity-driven Hindi text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Eerie animated character representing the haunted father",
+     "motion": "Slow dramatic push-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Family scene establishing normal routines before supernatural occurrences",
+     "motion": "Pan across dark room"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 12,
+     "shown": "Creepy anomaly or supernatural twist visual",
+     "motion": "Sudden scale zoom and highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 3.0,
+    "cuts_per_minute": 20
+   },
+   "visual_language": "Atmospheric 2D horror animation featuring dark, high-contrast color palettes, eerie lighting effects, and expressive character design.",
+   "animation_moves": [
+    "slow push-in",
+    "character posture shift",
+    "dramatic lighting toggle",
+    "scale reveal"
+   ],
+   "captions": "Large bottom-center Hinglish captions with active word highlighting for dramatic emphasis",
+   "voice": "Dramatic, tense Hindi narrative tone with sudden pitch shifts to heighten suspense",
+   "audio_bed": "Deep ambient horror drone with occasional subtle stingers and eerie sound effects",
+   "avoid": [
+    "monotone narration",
+    "slow unengaging intros",
+    "overly static backgrounds without ambient motion"
+   ],
+   "why_it_works": "Taps into strong psychological horror tropes (imposter/father ghost) combined with high-retention Hindi animated storytelling structure that drives high view velocity.",
+   "id": "LxwOdHFgzks",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 6897911,
+   "title": "Haunted Pita Ke Roop Me Bhoot Haunted Story Horror Story Bhoot Wali Kahani",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "High-stakes story hook introducing an immediate threat and heroic rescue",
+    "text_style": "High-contrast dynamic text emphasizing emotional punchwords"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Immediate threat scenario with Roblox characters facing a terrifying monster",
+     "motion": "Fast push-in zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 6,
+     "shown": "Brother trapped and targeted by the Tickle Monster",
+     "motion": "Rapid whip-pans and dramatic camera tilt"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 7,
+     "shown": "Sister heroically intervenes and saves the brother from danger",
+     "motion": "Action flash effect with scale expansion"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.5,
+    "cuts_per_minute": 40
+   },
+   "visual_language": "Bright Roblox gameplay visuals featuring stylized characters, high-contrast creepy lighting, and energetic color-coded kinetic captions.",
+   "animation_moves": [
+    "fast camera punch-in",
+    "screen shake on impact",
+    "word-by-word pop-in captions",
+    "dramatic color flash"
+   ],
+   "captions": "Large center-screen kinetic captions with active word highlighting and bold stroke borders",
+   "voice": "High-energy expressive narrator building rapid suspense and relief",
+   "audio_bed": "Suspenseful, fast-tempo background bed with dramatic sound effects for impact beats",
+   "avoid": [
+    "slow opening dialogue",
+    "static character positions",
+    "unclear text overlay readability"
+   ],
+   "why_it_works": "Taps into strong emotional story tropes (sibling rescue) within the massive Roblox gaming niche, using ultra-fast pacing and visual hooks to maximize audience retention.",
+   "id": "IipuOTS6AhM",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 5731776,
+   "title": "His Sister SAVED Him From The TICKLE MONSTER",
+   "learned": "2026-12-13"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 3.0,
+    "pattern": "Sensational shock-value horror reveal",
+    "text_style": "Dramatic bold red text with shock overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "Sensational ghost visual with dramatic title overlay",
+     "motion": "abrupt zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 10,
+     "shown": "Eerie village scene setting up the mother figure premise",
+     "motion": "slow pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "Exaggerated demonic transformation jump scare",
+     "motion": "shaky camera jitter"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 3.0,
+    "cuts_per_minute": 20
+   },
+   "visual_language": "Low-tier animated horror visuals with dark moody lighting, exaggerated monster faces, and high-contrast clickbait styling.",
+   "animation_moves": [
+    "abrupt zoom-in",
+    "shaky camera jitter",
+    "fade to black dramatic pauses"
+   ],
+   "captions": "Large center-bottom high-contrast Hindi/English text",
+   "voice": "Over-dramatic, forced scary narration with exaggerated pauses",
+   "audio_bed": "Repetitive royalty-free creepy ambiance with sudden loud shock stingers",
+   "avoid": [
+    "SEO keyword stuffing in titles",
+    "cheap shock-value jump scares without story depth",
+    "overly dramatic unnatural vocal modulation",
+    "low-quality repetitive asset animations"
+   ],
+   "why_it_works": "High view volume relies on aggressive title keyword-stuffing and high-appeal regional horror tropes, but the ultra-low engagement rate (0.78%) reflects weak viewer satisfaction and clickbait fatigue.",
+   "id": "ubuSQhgGz-E",
+   "source": "youtube_meta",
+   "focus": "gaming_story_roblox_699115e8",
+   "niche": "Gaming",
+   "domain": "Roblox",
+   "category": "",
+   "views": 3855357,
+   "title": "Haunted Maa Ke Roop Me Chudail Haunted Story Horror Story Bhoot Wali Kahani",
+   "learned": "2026-12-13"
   }
  ]
 }
