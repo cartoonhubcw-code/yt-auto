@@ -55,5 +55,24 @@
   "instagram_read": 0,
   "added_short": 8,
   "added_long": 3
+ },
+ "how_cars_video_games_3d_graphics_sto_09b2e401": {
+  "date": "2026-12-14",
+  "themes": [
+   "Visual breakdown of hidden game dev tricks that save rendering power",
+   "Story-driven mechanics of iconic car components and engine systems",
+   "Under-the-hood Blender secrets behind realistic physics and geometry nodes",
+   "Micro-engineering stories behind everyday smart gadgets and haptics"
+  ],
+  "hooks": [
+   "Game developers are lying to your eyes, and here is how...",
+   "This tiny car part prevents your engine from tearing itself apart...",
+   "How 3D artists recreate water physics without crashing their PC...",
+   "Inside your smartphone lens lies an impossible mechanical trick..."
+  ],
+  "youtube_read": 1,
+  "instagram_read": 0,
+  "added_short": 8,
+  "added_long": 3
  }
 }

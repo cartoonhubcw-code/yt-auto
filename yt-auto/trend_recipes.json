@@ -998,6 +998,62 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
+    "pattern": "direct conceptual hook explaining complex tech simply",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "MOSFET transistor closeup",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 10,
+     "shown": "microprocessor architecture diagram",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "real-time game physics rendering",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast tech diagrams with clear focal subjects and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with technical hook emphasis",
+   "audio_bed": "subtle ambient tech electronic bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Strong curiosity gap in title combined with immediate visual payoff of how everyday high-tech hardware actually operates.",
+   "id": "GG9kzfI8uoo",
+   "source": "youtube_meta",
+   "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
+   "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+   "domain": "",
+   "category": "",
+   "views": 0,
+   "title": "How Cars, Video Games and Gadgets Actually Work",
+   "learned": "2026-12-14"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
     "pattern": "High-stakes sports stat callout",
     "text_style": "bold punchy shock-value statement"
    },

@@ -4290,5 +4290,97 @@
     "Direct copies of past Minecraft or Roblox unwanted player videos"
    ]
   }
+ },
+ "0bcc93ed44377dbf": {
+  "ts": 1797254010.2885,
+  "date": "2026-12-14",
+  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "domain": "",
+  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "sub_topic": "",
+  "category_type": "",
+  "format_kind": "short",
+  "niche_top": [],
+  "category_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.0,
+    "outperform": 0.0,
+    "score": 0.0
+   }
+  ],
+  "topic_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.0,
+    "outperform": 0.0,
+    "score": 0.0
+   }
+  ],
+  "winners": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.0,
+    "outperform": 0.0,
+    "score": 0.0
+   }
+  ],
+  "weak": [],
+  "synthesis": {
+   "niche_themes": [
+    "Demystifying the inner workings of everyday tech through 3D visualization",
+    "Connecting hardware components like microprocessors to real-world gameplay and physics"
+   ],
+   "category_themes": [
+    "Narrative-driven technology storytelling",
+    "Immersive technical breakdowns disguised as digital mysteries",
+    "Explaining complex engineering using relatable digital sandbox concepts"
+   ],
+   "youtube_ideas": [
+    "What happens inside a microprocessor during a high-speed car crash in a video game?",
+    "How billions of invisible transistors cooperate to render a single 3D frame in Blender",
+    "The secret journey of an electrical current turning into car physics",
+    "Why your gadgets start sweating when rendering complex 3D graphics"
+   ],
+   "viewer_questions": [
+    "How does a tiny chip actually control massive physical machinery?",
+    "What is the exact physical journey of a pixel from code to screen?"
+   ],
+   "chosen_topic": "How Cars, Video Games and Gadgets Actually Work",
+   "unique_angle": "Follow a lonely electrical signal named Volt as it journeys from a microscopic MOSFET transistor inside a smartphone, through the processing loops of an Intel CPU, and out to calculate the real-time physics of a crashing car in a Blender-rendered video game. This narrative adventure turns abstract semiconductor physics into an epic, high-stakes microscopic rescue mission.",
+   "why_different": "It humanizes raw hardware engineering into an expressive, character-driven story rather than relying on dry technical diagrams.",
+   "avoid_patterns": [
+    "Dry textbook definitions of semiconductors",
+    "Generic benchmark performance reviews",
+    "Repetitive Minecraft or Roblox lore tropes"
+   ]
+  }
  }
 }
