@@ -993,6 +993,120 @@
    "views": 4090880,
    "title": "my brother saved me from his evil clone😱😌#robloxshorts #roblox",
    "learned": "2026-12-13"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "High-stakes sports stat callout",
+    "text_style": "bold punchy shock-value statement"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Bold title text overlay with dramatic match score graphic",
+     "motion": "rapid zoom-in with impact shake"
+    },
+    {
+     "beat": "setup",
+     "seconds": 5,
+     "shown": "Emirates Stadium backdrop with Mourinho visual cutout",
+     "motion": "slow push-in with sliding kinetic text"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 8,
+     "shown": "First-half goal blitz graphic breakdown featuring Mbappé stat card",
+     "motion": "quick swipe cuts and stat highlight pop"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Dynamic football broadcast style, dark dramatic background with high-contrast club crests and bold kinetic typography.",
+   "animation_moves": [
+    "impact zoom",
+    "lower-third slide in",
+    "kinetic text pop",
+    "flash transition"
+   ],
+   "captions": "large high-contrast bottom-center text with real-time word highlighting",
+   "voice": "intense, fast-paced sports commentary style with explosive opening emphasis",
+   "audio_bed": "driving electronic tension beat with stadium crowd SFX",
+   "avoid": [
+    "long intro logos",
+    "monotone delivery",
+    "unclear match context"
+   ],
+   "why_it_works": "Leverages major football storylines (Mourinho vs Arsenal, Mbappé, Champions League) with immediate high-impact stats in the title to create instant curiosity.",
+   "id": "tkfxHt0ZP-k",
+   "source": "youtube_meta",
+   "focus": "cartoon_story_naruto_8c488fde",
+   "niche": "Cartoon",
+   "domain": "Naruto",
+   "category": "",
+   "views": 4,
+   "title": "Mourinho's Madrid put four past Arsenal in ONE half. Unwanted history.",
+   "learned": "2026-12-14"
+  },
+  {
+   "quality": "weak_cringe",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "Sensationalized underdog rejection narrative",
+    "text_style": "High-contrast dramatic kinetic text"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2,
+     "shown": "Sensational claim headline: 'So Unwanted They Paid Him To Leave'",
+     "motion": "rapid snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8,
+     "shown": "Archival images of Calgary Flames jersey and draft rejection text",
+     "motion": "fast slide pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 10,
+     "shown": "Stat graphic of Hart Trophy and Art Ross win in Tampa Bay",
+     "motion": "scale bounce overlay"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "Over-saturated hockey graphics with aggressive text overlays and dramatic flash cuts.",
+   "animation_moves": [
+    "rapid snap zoom",
+    "flash transition",
+    "word-by-word text pop"
+   ],
+   "captions": "bright yellow high-impact center captions with pop-in animation",
+   "voice": "forced dramatic narrator delivery with artificial emphasis on key buzzwords",
+   "audio_bed": "intense cinematic tension track dropping into heavy bass beat",
+   "avoid": [
+    "over-sensationalizing routine sports contract buyouts",
+    "robotic or overly hyperbolic voice-over",
+    "cluttered visual effects that obscure subject footage",
+    "clickbait titles that hurt audience trust and engagement rate"
+   ],
+   "why_it_works": "Leverages a classic sports redemption story (undrafted player becomes MVP), but relies on overly dramatic clickbait framing that results in low viewer engagement (0.0073 engagement rate).",
+   "id": "-PFvc9sZSaw",
+   "source": "youtube_meta",
+   "focus": "cartoon_story_naruto_8c488fde",
+   "niche": "Cartoon",
+   "domain": "Naruto",
+   "category": "",
+   "views": 4640,
+   "title": "Martin St. Louis Was So Unwanted, the Calgary Flames Paid Him to Leave #NHL",
+   "learned": "2026-12-14"
   }
  ]
 }
