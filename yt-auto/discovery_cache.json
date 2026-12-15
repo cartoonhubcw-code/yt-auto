@@ -4382,5 +4382,98 @@
     "Repetitive Minecraft or Roblox lore tropes"
    ]
   }
+ },
+ "c7bca449cb0495d4": {
+  "ts": 1797330320.514221,
+  "date": "2026-12-15",
+  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "domain": "",
+  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "sub_topic": "",
+  "category_type": "",
+  "format_kind": "long",
+  "niche_top": [],
+  "category_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.1,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.09
+   }
+  ],
+  "topic_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.1,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.09
+   }
+  ],
+  "winners": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.1,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.09
+   }
+  ],
+  "weak": [],
+  "synthesis": {
+   "niche_themes": [
+    "Following an instruction pulse through computer hardware during intense gameplay",
+    "Narrative breakdowns of how 3D Blender models translate into real-time rendering engines",
+    "The hidden mechanical and electronic physics operating behind everyday high-tech gadgets"
+   ],
+   "category_themes": [
+    "Dramatic storytelling centered on micro-processes occurring in milliseconds",
+    "Characterizing code algorithms and hardware components as rival forces fighting frame delays",
+    "First-person perspective of data packets traveling from controller input to screen pixels"
+   ],
+   "youtube_ideas": [
+    "How a GPU renders real-time reflections in a car windshield under 16 milliseconds",
+    "The journey of a Blender mesh from 3D viewport wireframe to finished digital ocean wave",
+    "What happens inside microprocessors when a video game simulates high-speed car suspension",
+    "How modern gadgets use millions of microscopic silicon gates to compute physics algorithms"
+   ],
+   "viewer_questions": [
+    "How does a video game calculate dynamic car crash damage in real time without crashing the computer?",
+    "What actually occurs inside a GPU when Blender calculates light rays and shadows?"
+   ],
+   "chosen_topic": "How Cars, Video Games, 3D Graphics (Blender) and Gadgets Work: The 16-Millisecond Physics Race",
+   "unique_angle": "Narrate a dramatic epic set inside the graphics pipeline during a single high-speed video game car crash, detailing the race between Blender-imported physics meshes and billions of silicon transistor gates. The story follows a single rendering vector battling microsecond bottlenecks to output a flawless 60 FPS frame before the monitor refreshes.",
+   "why_different": "It transforms hardware processing and 3D graphics math into a high-stakes cinematic thriller rather than a dry instructional breakdown or generic chip specification summary.",
+   "avoid_patterns": [
+    "Boring textbook explanations of basic silicon transistor physics",
+    "Static slideshows listing CPU/GPU specs without a narrative arc",
+    "Overused video game creepypastas and urban legend formats"
+   ]
+  }
  }
 }
