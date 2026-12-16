@@ -4291,98 +4291,6 @@
    ]
   }
  },
- "0bcc93ed44377dbf": {
-  "ts": 1797254010.2885,
-  "date": "2026-12-14",
-  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
-  "domain": "",
-  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
-  "sub_topic": "",
-  "category_type": "",
-  "format_kind": "short",
-  "niche_top": [],
-  "category_top": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 0,
-    "likes": 0,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.0,
-    "outperform": 0.0,
-    "score": 0.0
-   }
-  ],
-  "topic_top": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 0,
-    "likes": 0,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.0,
-    "outperform": 0.0,
-    "score": 0.0
-   }
-  ],
-  "winners": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 0,
-    "likes": 0,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.0,
-    "outperform": 0.0,
-    "score": 0.0
-   }
-  ],
-  "weak": [],
-  "synthesis": {
-   "niche_themes": [
-    "Demystifying the inner workings of everyday tech through 3D visualization",
-    "Connecting hardware components like microprocessors to real-world gameplay and physics"
-   ],
-   "category_themes": [
-    "Narrative-driven technology storytelling",
-    "Immersive technical breakdowns disguised as digital mysteries",
-    "Explaining complex engineering using relatable digital sandbox concepts"
-   ],
-   "youtube_ideas": [
-    "What happens inside a microprocessor during a high-speed car crash in a video game?",
-    "How billions of invisible transistors cooperate to render a single 3D frame in Blender",
-    "The secret journey of an electrical current turning into car physics",
-    "Why your gadgets start sweating when rendering complex 3D graphics"
-   ],
-   "viewer_questions": [
-    "How does a tiny chip actually control massive physical machinery?",
-    "What is the exact physical journey of a pixel from code to screen?"
-   ],
-   "chosen_topic": "How Cars, Video Games and Gadgets Actually Work",
-   "unique_angle": "Follow a lonely electrical signal named Volt as it journeys from a microscopic MOSFET transistor inside a smartphone, through the processing loops of an Intel CPU, and out to calculate the real-time physics of a crashing car in a Blender-rendered video game. This narrative adventure turns abstract semiconductor physics into an epic, high-stakes microscopic rescue mission.",
-   "why_different": "It humanizes raw hardware engineering into an expressive, character-driven story rather than relying on dry technical diagrams.",
-   "avoid_patterns": [
-    "Dry textbook definitions of semiconductors",
-    "Generic benchmark performance reviews",
-    "Repetitive Minecraft or Roblox lore tropes"
-   ]
-  }
- },
  "c7bca449cb0495d4": {
   "ts": 1797330320.514221,
   "date": "2026-12-15",
@@ -4473,6 +4381,101 @@
     "Boring textbook explanations of basic silicon transistor physics",
     "Static slideshows listing CPU/GPU specs without a narrative arc",
     "Overused video game creepypastas and urban legend formats"
+   ]
+  }
+ },
+ "0bcc93ed44377dbf": {
+  "ts": 1797413131.8825846,
+  "date": "2026-12-16",
+  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "domain": "",
+  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "sub_topic": "",
+  "category_type": "",
+  "format_kind": "short",
+  "niche_top": [],
+  "category_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.04
+   }
+  ],
+  "topic_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.04
+   }
+  ],
+  "winners": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.04
+   }
+  ],
+  "weak": [],
+  "synthesis": {
+   "niche_themes": [
+    "Visualizing invisible rendering processes inside GPUs",
+    "Storytelling through the perspective of code and game engine assets",
+    "Deconstructing complex real-world physics vs 3D graphics approximations"
+   ],
+   "category_themes": [
+    "Characterizing digital elements like light rays or shaders as story protagonists",
+    "Dramatic narrative breakdowns of computational failure and hardware limits",
+    "Historical or conceptual journeys of groundbreaking rendering tricks in Blender"
+   ],
+   "youtube_ideas": [
+    "How a single digital light photon travels through a Blender 3D scene",
+    "The tragic fate of polygons erased by culling algorithms",
+    "Why rendering realistic glass almost broke early graphics engines",
+    "How 3D game engines trick your brain into feeling car inertia",
+    "What happens when a physics engine loses track of an object's velocity"
+   ],
+   "viewer_questions": [
+    "How does Blender calculate light bounces without slowing down to zero FPS?",
+    "Why do 3D glass and mirror reflections take so long to render?",
+    "How do game engines decide which objects to delete when off screen?"
+   ],
+   "chosen_topic": "How Blender's Ray Tracing Tracks a Lost Light Photon in 3D Space",
+   "unique_angle": "Follow the dramatic journey of a single ray-tracing light photon emitted inside a Blender 3D car scene as it races to bounce off a polished windshield before the render cycle expires. Frame the GPU's BVH algorithm as an unwelcoming labyrinth trying to discard the photon to save processing power.",
+   "why_different": "Focuses on a cinematic first-person light ray narrative inside Blender ray-tracing, entirely steering clear of past video topics like microchip crash calculations or frame-rate physics loops.",
+   "avoid_patterns": [
+    "Dry textbook explanations of microchips and transistors without story structure",
+    "Reusing previously covered angles like 16-millisecond physics loops or crash calculation math",
+    "Generic 'did you know' listicles without visual story immersion"
    ]
   }
  }
