@@ -4291,99 +4291,6 @@
    ]
   }
  },
- "0bcc93ed44377dbf": {
-  "ts": 1797432097.1102214,
-  "date": "2026-12-16",
-  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
-  "domain": "",
-  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
-  "sub_topic": "",
-  "category_type": "",
-  "format_kind": "short",
-  "niche_top": [],
-  "category_top": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 2,
-    "likes": 1,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.5,
-    "outperform": 0.01,
-    "score": 0.04
-   }
-  ],
-  "topic_top": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 2,
-    "likes": 1,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.5,
-    "outperform": 0.01,
-    "score": 0.04
-   }
-  ],
-  "winners": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 2,
-    "likes": 1,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.5,
-    "outperform": 0.01,
-    "score": 0.04
-   }
-  ],
-  "weak": [],
-  "synthesis": {
-   "niche_themes": [
-    "Visualizing complex micro-hardware mechanisms through 3D animation",
-    "Comparing real-world physics to video game engine approximation shortcuts",
-    "Exposing how Blender renders photorealistic materials vs real-time GPU rasterization"
-   ],
-   "category_themes": [
-    "Narrative-driven breakdowns of technological 'cheats' used by game developers",
-    "Origin stories of revolutionary computer graphics algorithms",
-    "Character-centric journeys of a single light photon through a graphics pipeline"
-   ],
-   "youtube_ideas": [
-    "How game engines fake realistic liquid dynamics without crashing your console",
-    "The secret math trick Blender uses to calculate soft shadows in seconds",
-    "Why car simulators struggle to accurately replicate real tire friction coefficient"
-   ],
-   "viewer_questions": [
-    "Why does ray tracing cause such a massive FPS drop compared to traditional rasterization?",
-    "How do modern games calculate soft body vehicle damage without melting the CPU?",
-    "What actually happens inside a GPU when Blender renders a glass shader?"
-   ],
-   "chosen_topic": "How Ray Tracing Light Bounces Create Photorealism in Blender vs Game Engines",
-   "unique_angle": "Follow the tragic journey of 'Photon #404' trapped inside a virtual car engine as it attempts to bounce through thousands of glass and metallic surfaces in Blender versus how a video game tricks your brain into seeing the exact same light reflections instantly. This turns complex path-tracing optics and GPU bounding-volume hierarchies into a suspenseful cinematic story of survival and trickery.",
-   "why_different": "Unlike past videos that focused on raw hardware/microchip math and frame timers, this angle uses a narrative character perspective (a single light ray) to contrast offline Blender path-tracing with real-time video game rendering shortcuts.",
-   "avoid_patterns": [
-    "Explaining generic CPU clock cycles or basic transistor architecture",
-    "Revisiting standard 16ms frame rate calculations or basic car crash physics",
-    "Using static textbook diagrams instead of dynamic visual storytelling"
-   ]
-  }
- },
  "c7bca449cb0495d4": {
   "ts": 1797432123.7589958,
   "date": "2026-12-16",
@@ -4479,8 +4386,8 @@
   }
  },
  "0bcc93ed44377dbf": {
-  "ts": 1797413131.8825846,
-  "date": "2026-12-16",
+  "ts": 1797509107.9464447,
+  "date": "2026-12-17",
   "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
   "domain": "",
   "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
@@ -4502,7 +4409,7 @@
     "vph": 0.0,
     "eng_rate": 0.5,
     "outperform": 0.01,
-    "score": 0.04
+    "score": 0.03
    }
   ],
   "topic_top": [
@@ -4519,7 +4426,7 @@
     "vph": 0.0,
     "eng_rate": 0.5,
     "outperform": 0.01,
-    "score": 0.04
+    "score": 0.03
    }
   ],
   "winners": [
@@ -4536,40 +4443,39 @@
     "vph": 0.0,
     "eng_rate": 0.5,
     "outperform": 0.01,
-    "score": 0.04
+    "score": 0.03
    }
   ],
   "weak": [],
   "synthesis": {
    "niche_themes": [
-    "Visualizing invisible rendering processes inside GPUs",
-    "Storytelling through the perspective of code and game engine assets",
-    "Deconstructing complex real-world physics vs 3D graphics approximations"
+    "Using 3D Blender cross-sections to explain unseen internal mechanics",
+    "Micro-storytelling focused on extreme edge-cases in physics simulation engines",
+    "Comparing real-world gadget mechanics against real-time virtual approximations"
    ],
    "category_themes": [
-    "Characterizing digital elements like light rays or shaders as story protagonists",
-    "Dramatic narrative breakdowns of computational failure and hardware limits",
-    "Historical or conceptual journeys of groundbreaking rendering tricks in Blender"
+    "Personifying geometric elements like vertices and nodes in a collision narrative",
+    "High-stakes technical countdowns: executing mesh calculations before frame budget expires",
+    "Behind-the-scenes mechanical breakdowns framed as high-tech digital mysteries"
    ],
    "youtube_ideas": [
-    "How a single digital light photon travels through a Blender 3D scene",
-    "The tragic fate of polygons erased by culling algorithms",
-    "Why rendering realistic glass almost broke early graphics engines",
-    "How 3D game engines trick your brain into feeling car inertia",
-    "What happens when a physics engine loses track of an object's velocity"
+    "How 3D software calculates vertex stress during high-speed impact simulations",
+    "The secret math preventing digital car cloth and airbags from clipping through solid objects",
+    "Why explosive soft-body pressure crashes standard physics solvers in 3D pipelines",
+    "How automotive safety engineers use virtual mesh deformation to stress-test real gadgets"
    ],
    "viewer_questions": [
-    "How does Blender calculate light bounces without slowing down to zero FPS?",
-    "Why do 3D glass and mirror reflections take so long to render?",
-    "How do game engines decide which objects to delete when off screen?"
+    "Why do soft-body simulation meshes explode when collision parameters are slightly off?",
+    "How do modern game engines approximate complex airbag deployment without dropping frames?"
    ],
-   "chosen_topic": "How Blender's Ray Tracing Tracks a Lost Light Photon in 3D Space",
-   "unique_angle": "Follow the dramatic journey of a single ray-tracing light photon emitted inside a Blender 3D car scene as it races to bounce off a polished windshield before the render cycle expires. Frame the GPU's BVH algorithm as an unwelcoming labyrinth trying to discard the photon to save processing power.",
-   "why_different": "Focuses on a cinematic first-person light ray narrative inside Blender ray-tracing, entirely steering clear of past video topics like microchip crash calculations or frame-rate physics loops.",
+   "chosen_topic": "How Blender Soft-Body Physics Simulates Real-World Car Airbag Collisions",
+   "unique_angle": "Follow the dramatic journey of a single mesh vertex caught inside a high-speed soft-body collision solver as a digital car airbag inflates. Experience the sudden pressure spikes, internal tension vectors, and self-collision checks working to keep the geometry intact before the final frame bakes.",
+   "why_different": "Focuses strictly on vertex mesh tension and soft-body solver mechanics during safety tests, completely avoiding past microchip, photon, and ray-tracing angles.",
    "avoid_patterns": [
-    "Dry textbook explanations of microchips and transistors without story structure",
-    "Reusing previously covered angles like 16-millisecond physics loops or crash calculation math",
-    "Generic 'did you know' listicles without visual story immersion"
+    "Re-explaining transistor or microchip hardware clock cycles",
+    "Reusing the virtual photon travel narrative",
+    "Generic 'Ray Tracing vs Rasterization' comparison tropes",
+    "Overly sensationalized voiceovers treating basic 3D modifiers as secret hacks"
    ]
   }
  }
