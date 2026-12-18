@@ -22144,84 +22144,333 @@
    },
    "source": "learned",
    "added": "2026-12-17"
+  },
+  "kesari": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       84.0
+      ],
+      "rx": 38.0,
+      "ry": 6.0,
+      "fill": "#E0E0E0",
+      "w": 1.2
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       76.0
+      ],
+      "rx": 40.0,
+      "ry": 12.0,
+      "fill": "#ECEFF1",
+      "stroke": "#37474F",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       75.0
+      ],
+      "rx": 33.0,
+      "ry": 8.5,
+      "fill": "#FFFFFF",
+      "stroke": "#CFD8DC",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        25.0,
+        69.0
+       ],
+       [
+        29.0,
+        52.0
+       ],
+       [
+        36.0,
+        43.0
+       ],
+       [
+        50.0,
+        40.0
+       ],
+       [
+        64.0,
+        43.0
+       ],
+       [
+        71.0,
+        52.0
+       ],
+       [
+        75.0,
+        69.0
+       ],
+       [
+        64.0,
+        75.0
+       ],
+       [
+        50.0,
+        77.0
+       ],
+       [
+        36.0,
+        75.0
+       ]
+      ],
+      "fill": "#FF7A00",
+      "stroke": "#37474F",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       45.0
+      ],
+      "rx": 14.0,
+      "ry": 4.5,
+      "fill": "#FFA000",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        32.0,
+        60.0
+       ],
+       [
+        35.0,
+        49.0
+       ],
+       [
+        41.0,
+        44.0
+       ],
+       [
+        38.0,
+        44.0
+       ],
+       [
+        31.0,
+        54.0
+       ]
+      ],
+      "fill": "#FFE082",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        43.0,
+        43.0
+       ],
+       [
+        45.0,
+        39.0
+       ],
+       [
+        51.0,
+        40.0
+       ],
+       [
+        53.0,
+        44.0
+       ],
+       [
+        49.0,
+        43.0
+       ],
+       [
+        46.0,
+        45.0
+       ]
+      ],
+      "fill": "#FFF8E1",
+      "stroke": "#4E342E",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        55.0,
+        45.0
+       ],
+       [
+        60.0,
+        43.0
+       ],
+       [
+        64.0,
+        46.0
+       ],
+       [
+        61.0,
+        48.0
+       ],
+       [
+        56.0,
+        48.0
+       ]
+      ],
+      "fill": "#FFE082",
+      "stroke": "#4E342E",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        60.0,
+        63.0
+       ],
+       [
+        66.0,
+        61.0
+       ],
+       [
+        68.0,
+        65.0
+       ],
+       [
+        63.0,
+        67.0
+       ]
+      ],
+      "fill": "#FFF8E1",
+      "stroke": "#4E342E",
+      "w": 1.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       40.0,
+       46.0
+      ],
+      "rx": 2.5,
+      "ry": 2.0,
+      "fill": "#4A154B",
+      "stroke": "#280A2D",
+      "w": 1.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       39.5,
+       45.5
+      ],
+      "r": 0.6,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       51.0,
+       47.0
+      ],
+      "r": 2.0,
+      "fill": "#4A154B",
+      "stroke": "#280A2D",
+      "w": 1.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       37.0,
+       64.0
+      ],
+      "r": 1.0,
+      "fill": "#C62828",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       62.0,
+       60.0
+      ],
+      "r": 1.0,
+      "fill": "#C62828",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       48.0,
+       67.0
+      ],
+      "r": 1.2,
+      "fill": "#C62828",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       46.0,
+       55.0
+      ],
+      "r": 1.2,
+      "fill": "#BF360C",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        44.0,
+        32.0
+       ],
+       [
+        42.0,
+        24.0
+       ],
+       [
+        46.0,
+        17.0
+       ]
+      ],
+      "stroke": "#90A4AE",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        54.0,
+        29.0
+       ],
+       [
+        57.0,
+        22.0
+       ],
+       [
+        53.0,
+        15.0
+       ]
+      ],
+      "stroke": "#90A4AE",
+      "w": 1.5
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-18"
   }
  },
  "examples": [
-  {
-   "idea": "F1 drivers have reaction times three times faster than normal people",
-   "objects": [
-    "tennis_ball"
-   ],
-   "motion": "Two tennis balls drop as a driver swiftly catches them simultaneously.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Fast reaction times prevent high-speed crashes on tight corners",
-   "objects": [
-    "race_car",
-    "steering_wheel"
-   ],
-   "motion": "Hands turn the steering wheel rapidly to steer the car away from the barrier.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Pressing the brake pedal requires 150 kilograms of force",
-   "objects": [
-    "brake_pedal",
-    "weight"
-   ],
-   "motion": "A driver pushes a stiff brake pedal against a heavy weight.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Cornering generates five to six Gs of force knocking people out",
-   "objects": [
-    "centrifuge"
-   ],
-   "motion": "A centrifuge spins rapidly as the passenger endures intense gravitational pull.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Hitting like reveals a spinning race car tire",
-   "objects": [
-    "tire",
-    "race_car"
-   ],
-   "motion": "A race car spins in tight circles burning its rear tire.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "An illustrated diagram displays the car engine starting system components",
-   "objects": [
-    "engine",
-    "battery",
-    "starter_motor",
-    "flywheel",
-    "camshaft",
-    "alternator"
-   ],
-   "motion": "Labels and components stay static as a hand holds the ignition key.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Turning the ignition switch sends electrical current from battery to starter",
-   "objects": [
-    "hand",
-    "ignition_switch",
-    "battery",
-    "wire",
-    "starter_motor"
-   ],
-   "motion": "The hand turns the key and animated blue electricity flows through the wire.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-13"
-  },
   {
    "idea": "Starter motor turns the flywheel to spin the engine pistons",
    "objects": [
@@ -22596,6 +22845,86 @@
    "motion": "A digital voltage display appears on the alternator, the warning light turns off, and green current arrows flow to the battery.",
    "video": "qodRW1Ki6Vc",
    "added": "2026-12-17"
+  },
+  {
+   "idea": "Car reversing screen displays colored guidelines during parking.",
+   "objects": [
+    "car",
+    "dashboard_screen",
+    "parking_line"
+   ],
+   "motion": "The dashboard screen zooms into view as green, yellow, and red guidelines appear sequentially.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-18"
+  },
+  {
+   "idea": "Green and yellow zones signal safe and cautionary distances.",
+   "objects": [
+    "car",
+    "dashboard_screen",
+    "parking_line"
+   ],
+   "motion": "The car glides backward smoothly as the green and yellow guidelines illuminate in sequence.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-18"
+  },
+  {
+   "idea": "The red line marks the critical emergency stop boundary.",
+   "objects": [
+    "dashboard_screen",
+    "parking_line",
+    "wall"
+   ],
+   "motion": "The red guideline flashes brightly as a flat wall graphic approaches its edge.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-18"
+  },
+  {
+   "idea": "It represents roughly one foot of clearance from the bumper.",
+   "objects": [
+    "bumper",
+    "measuring_tape",
+    "wall"
+   ],
+   "motion": "A measuring tape unrolls between the rear bumper and the wall to show the gap.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-18"
+  },
+  {
+   "idea": "This buffer leaves enough space to open your car trunk.",
+   "objects": [
+    "car",
+    "trunk",
+    "wall"
+   ],
+   "motion": "The car trunk swings upward and opens fully without hitting the wall behind it.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-18"
+  },
+  {
+   "idea": "Stop reversing when an obstacle touches the red line.",
+   "objects": [
+    "car",
+    "dashboard_screen",
+    "parking_line"
+   ],
+   "motion": "The car comes to a sudden halt as the red parking line pulses steadily.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-18"
+  },
+  {
+   "idea": "Different exhaust smoke colors diagnose specific vehicle engine issues",
+   "objects": [
+    "exhaust_pipe",
+    "smoke",
+    "gasket",
+    "bottle",
+    "oil_can",
+    "valve"
+   ],
+   "motion": "Colored plumes of smoke continuously billow horizontally outward from each exhaust tailpipe across the chart.",
+   "video": "R4nkrW95lsM",
+   "added": "2026-12-18"
   }
  ],
  "wanted": {
@@ -22652,7 +22981,6 @@
   "wolf": 1,
   "audience": 1,
   "arrow_indicator": 1,
-  "kesari": 50,
   "speech_bubble": 1,
   "notification": 2,
   "circle": 2,
@@ -22706,13 +23034,20 @@
   "display": 1,
   "gear_stick": 1,
   "wheel": 1,
-  "smoke": 1,
-  "gasket": 1,
+  "smoke": 2,
+  "gasket": 2,
   "coolant_bottle": 1,
-  "oil_can": 1,
+  "oil_can": 2,
   "water_droplets": 1,
   "key": 1,
-  "voltage_regulator": 1
+  "voltage_regulator": 1,
+  "dashboard_screen": 1,
+  "parking_line": 1,
+  "wall": 1,
+  "bumper": 1,
+  "measuring_tape": 1,
+  "trunk": 1,
+  "bottle": 1
  },
  "attempts": {
   "microscope": 3,
