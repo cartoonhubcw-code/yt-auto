@@ -4291,100 +4291,6 @@
    ]
   }
  },
- "c7bca449cb0495d4": {
-  "ts": 1797432123.7589958,
-  "date": "2026-12-16",
-  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
-  "domain": "",
-  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
-  "sub_topic": "",
-  "category_type": "",
-  "format_kind": "long",
-  "niche_top": [],
-  "category_top": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 2,
-    "likes": 1,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.5,
-    "outperform": 0.01,
-    "score": 0.04
-   }
-  ],
-  "topic_top": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 2,
-    "likes": 1,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.5,
-    "outperform": 0.01,
-    "score": 0.04
-   }
-  ],
-  "winners": [
-   {
-    "id": "GG9kzfI8uoo",
-    "title": "How Cars, Video Games and Gadgets Actually Work",
-    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
-    "channel": "@Bytebeat",
-    "duration_s": 96,
-    "is_short": true,
-    "views": 2,
-    "likes": 1,
-    "comments": 0,
-    "vph": 0.0,
-    "eng_rate": 0.5,
-    "outperform": 0.01,
-    "score": 0.04
-   }
-  ],
-  "weak": [],
-  "synthesis": {
-   "niche_themes": [
-    "Visual breakdowns of real-time render engines versus offline Blender ray tracing",
-    "How hardware sensors in gadgets translate real-world motion into 3D game coordinates",
-    "The secret math behind soft-body physics and material destruction in games"
-   ],
-   "category_themes": [
-    "Narrative journeys following a single light ray or data packet through render pipelines",
-    "Framing software glitches and float errors as villains trying to break digital physics",
-    "Before-and-after storytelling of how Blender shaders mimic real car paint and glass"
-   ],
-   "youtube_ideas": [
-    "How Blender tricks the human eye into believing fake digital glass is real",
-    "What actually happens inside a game engine when a digital car crashes into a wall",
-    "Why mobile gadgets struggle with real-time dynamic shadows compared to desktop GPUs",
-    "The hidden fight between optical sensors in real cars and virtual cameras in games"
-   ],
-   "viewer_questions": [
-    "Why does a 3D scene take hours to render in Blender but plays instantly in video games?",
-    "How do game engines decide which parts of a digital car deform during a collision?"
-   ],
-   "chosen_topic": "How Cars, Video Games, 3D Graphics (Blender) and Gadgets Work | The Story of a Virtual Photon",
-   "unique_angle": "Follow the journey of a single virtual photon born inside Blender's render engine as it bounces through a complex digital car model and gets captured by a simulated gadget camera sensor. The narrative highlights the battle between light bounces, material shaders, and real-time GPU hardware constraints to create visual reality.",
-   "why_different": "Shift the focus from microchip clock cycles and physics calculations to the cinematic visual journey of light rays across 3D viewports and physical camera sensors.",
-   "avoid_patterns": [
-    "Explaining 16-millisecond frame timing cycles already covered in past videos",
-    "Generic textbook recitations of CPU floating-point calculations",
-    "Minecraft or horror creepypasta storytelling tropes in hardware explanations",
-    "Listing raw GPU specs without a visual or narrative anchor"
-   ]
-  }
- },
  "0bcc93ed44377dbf": {
   "ts": 1797509107.9464447,
   "date": "2026-12-17",
@@ -4476,6 +4382,102 @@
     "Reusing the virtual photon travel narrative",
     "Generic 'Ray Tracing vs Rasterization' comparison tropes",
     "Overly sensationalized voiceovers treating basic 3D modifiers as secret hacks"
+   ]
+  }
+ },
+ "c7bca449cb0495d4": {
+  "ts": 1797585359.4331176,
+  "date": "2026-12-18",
+  "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "domain": "",
+  "main_topic": "how cars, video games, 3D graphics (Blender) and gadgets work",
+  "sub_topic": "",
+  "category_type": "",
+  "format_kind": "long",
+  "niche_top": [],
+  "category_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.02
+   }
+  ],
+  "topic_top": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.02
+   }
+  ],
+  "winners": [
+   {
+    "id": "GG9kzfI8uoo",
+    "title": "How Cars, Video Games and Gadgets Actually Work",
+    "description": "Discover how tiny MOSFET transistors and powerful Intel microprocessors drive real-time video games, car physics, and 3D Blender graphics. Narration generated with AI text-to-speech.",
+    "channel": "@Bytebeat",
+    "duration_s": 96,
+    "is_short": true,
+    "views": 2,
+    "likes": 1,
+    "comments": 0,
+    "vph": 0.0,
+    "eng_rate": 0.5,
+    "outperform": 0.01,
+    "score": 0.02
+   }
+  ],
+  "weak": [],
+  "synthesis": {
+   "niche_themes": [
+    "Visualizing hidden micro-engineering and real-time graphics math",
+    "Narrative journeys of data traveling through graphics hardware",
+    "Deep dives into simulation physics versus visual rendering tricks"
+   ],
+   "category_themes": [
+    "Framing physics engine calculations as a high-stakes race against the frame clock",
+    "Personifying software algorithms and hardware execution units",
+    "Tracking a single 3D asset's lifecycle from Blender creation to GPU pixel output"
+   ],
+   "youtube_ideas": [
+    "How soft-body physics engines simulate crumpling metal without exploding your CPU",
+    "The hidden trick games use to compute tire friction across dynamic surfaces in real time",
+    "How 3D software turns high-poly sculpted meshes into light-weight collision models",
+    "Why fluid and soft-body simulations require completely different math in games vs Blender",
+    "The secret race inside a graphics pipeline to render soft-body car damage before the display refresh"
+   ],
+   "viewer_questions": [
+    "Why do realistic soft-body car crashes consume so much processing power in video games?",
+    "How does a physics engine compute complex metal bending in under 16 milliseconds?",
+    "What is the exact technical difference between Blender physics rendering and real-time game physics?"
+   ],
+   "chosen_topic": "How Cars, Video Games, 3D Graphics, and Gadgets Work: Real-Time Soft-Body Car Crash Physics",
+   "unique_angle": "Follow the dramatic narrative of a single stress-node vertex inside a 3D car mesh during a high-speed collision inside a real-time game engine. The story details the dynamic tug-of-war between spring-damper matrices and spatial partitioning algorithms fighting to tear and crumple virtual sheet metal before the frame budget expires.",
+   "why_different": "Instead of focusing on general microchip calculations or photon ray tracing previously covered, this narrative centers specifically on the internal node-mesh mechanics and structural math of real-time soft-body vehicle deformation.",
+   "avoid_patterns": [
+    "Re-explaining photon ray tracing or basic GPU clock cycles already covered in past videos",
+    "Generic surface-level histories of game engines without mechanical depth",
+    "Dry textbook lectures on matrix math without visual narrative metaphors",
+    "Focusing on basic gaming trivia while ignoring the underlying 3D graphics and hardware connection"
    ]
   }
  }
