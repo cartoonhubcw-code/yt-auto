@@ -22468,111 +22468,620 @@
    },
    "source": "learned",
    "added": "2026-12-18"
+  },
+  "hand": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "line",
+      "pts": [
+       [
+        12.0,
+        25.0
+       ],
+       [
+        18.0,
+        21.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        9.0,
+        35.0
+       ],
+       [
+        15.0,
+        33.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        82.0,
+        18.0
+       ],
+       [
+        88.0,
+        14.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        85.0,
+        27.0
+       ],
+       [
+        91.0,
+        26.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        41.0,
+        78.0
+       ],
+       [
+        35.0,
+        69.0
+       ],
+       [
+        27.0,
+        61.0
+       ],
+       [
+        19.0,
+        55.0
+       ],
+       [
+        14.0,
+        49.0
+       ],
+       [
+        13.0,
+        44.0
+       ],
+       [
+        16.0,
+        40.0
+       ],
+       [
+        21.0,
+        40.0
+       ],
+       [
+        28.0,
+        46.0
+       ],
+       [
+        34.0,
+        53.0
+       ],
+       [
+        34.0,
+        25.0
+       ],
+       [
+        36.0,
+        21.0
+       ],
+       [
+        39.0,
+        20.0
+       ],
+       [
+        42.0,
+        21.0
+       ],
+       [
+        44.0,
+        25.0
+       ],
+       [
+        44.0,
+        39.0
+       ],
+       [
+        45.0,
+        21.0
+       ],
+       [
+        47.0,
+        16.0
+       ],
+       [
+        50.0,
+        15.0
+       ],
+       [
+        53.0,
+        16.0
+       ],
+       [
+        55.0,
+        21.0
+       ],
+       [
+        55.0,
+        39.0
+       ],
+       [
+        56.0,
+        25.0
+       ],
+       [
+        58.0,
+        21.0
+       ],
+       [
+        61.0,
+        20.0
+       ],
+       [
+        64.0,
+        21.0
+       ],
+       [
+        66.0,
+        25.0
+       ],
+       [
+        66.0,
+        42.0
+       ],
+       [
+        67.0,
+        34.0
+       ],
+       [
+        69.0,
+        30.0
+       ],
+       [
+        72.0,
+        29.0
+       ],
+       [
+        75.0,
+        30.0
+       ],
+       [
+        76.0,
+        34.0
+       ],
+       [
+        76.0,
+        52.0
+       ],
+       [
+        74.0,
+        62.0
+       ],
+       [
+        70.0,
+        70.0
+       ],
+       [
+        65.0,
+        78.0
+       ]
+      ],
+      "fill": "#FFCA85",
+      "stroke": "#B35C1E",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        44.5,
+        39.0
+       ],
+       [
+        44.5,
+        47.0
+       ]
+      ],
+      "stroke": "#D97D38",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        55.5,
+        39.0
+       ],
+       [
+        55.5,
+        46.0
+       ]
+      ],
+      "stroke": "#D97D38",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        66.5,
+        42.0
+       ],
+       [
+        66.5,
+        48.0
+       ]
+      ],
+      "stroke": "#D97D38",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        34.0,
+        53.0
+       ],
+       [
+        39.0,
+        58.0
+       ]
+      ],
+      "stroke": "#D97D38",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        45.0,
+        64.0
+       ],
+       [
+        53.0,
+        68.0
+       ],
+       [
+        63.0,
+        63.0
+       ]
+      ],
+      "stroke": "#D97D38",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       53.0,
+       56.0
+      ],
+      "rx": 8.0,
+      "ry": 5.0,
+      "fill": "#FFE8C7",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       37.0,
+       24.0,
+       3.0,
+       10.0
+      ],
+      "radius": 1.5,
+      "fill": "#FFE8C7",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       48.0,
+       19.0,
+       4.0,
+       12.0
+      ],
+      "radius": 2.0,
+      "fill": "#FFE8C7",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       59.0,
+       24.0,
+       3.0,
+       10.0
+      ],
+      "radius": 1.5,
+      "fill": "#FFE8C7",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       19.0,
+       44.0,
+       4.0,
+       6.0
+      ],
+      "radius": 2.0,
+      "fill": "#FFE8C7",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       37.0,
+       87.0,
+       32.0,
+       11.0
+      ],
+      "radius": 2.0,
+      "fill": "#1D4ED8",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       35.0,
+       77.0,
+       36.0,
+       12.0
+      ],
+      "radius": 4.0,
+      "fill": "#3B82F6",
+      "stroke": "#1D4ED8",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       38.0,
+       80.0,
+       30.0,
+       2.0
+      ],
+      "radius": 1.0,
+      "fill": "#93C5FD",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-19"
+  },
+  "arrow": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       50.0,
+       50.0
+      ],
+      "r": 43.0,
+      "fill": "#EFF6FF",
+      "stroke": "#DBEAFE",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        8.0,
+        43.0
+       ],
+       [
+        16.0,
+        43.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        5.0,
+        50.0
+       ],
+       [
+        15.0,
+        50.0
+       ]
+      ],
+      "stroke": "#64748B",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        8.0,
+        57.0
+       ],
+       [
+        16.0,
+        57.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 2.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        21.0,
+        41.0
+       ],
+       [
+        51.0,
+        41.0
+       ],
+       [
+        51.0,
+        28.0
+       ],
+       [
+        81.0,
+        54.0
+       ],
+       [
+        51.0,
+        80.0
+       ],
+       [
+        51.0,
+        67.0
+       ],
+       [
+        21.0,
+        67.0
+       ]
+      ],
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        20.0,
+        37.0
+       ],
+       [
+        50.0,
+        37.0
+       ],
+       [
+        50.0,
+        24.0
+       ],
+       [
+        80.0,
+        50.0
+       ],
+       [
+        50.0,
+        76.0
+       ],
+       [
+        50.0,
+        63.0
+       ],
+       [
+        20.0,
+        63.0
+       ]
+      ],
+      "fill": "#FF6B4A",
+      "stroke": "#1E293B",
+      "w": 3.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       24.0,
+       41.0,
+       23.0,
+       5.0
+      ],
+      "radius": 2.5,
+      "fill": "#FFA28B",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        53.0,
+        33.0
+       ],
+       [
+        71.0,
+        48.0
+       ]
+      ],
+      "stroke": "#FFA28B",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       67.0,
+       50.0
+      ],
+      "r": 2.5,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        82.0,
+        21.0
+       ],
+       [
+        82.0,
+        29.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        78.0,
+        25.0
+       ],
+       [
+        86.0,
+        25.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       82.0,
+       25.0
+      ],
+      "r": 1.2,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-19"
   }
  },
  "examples": [
-  {
-   "idea": "Starter motor turns the flywheel to spin the engine pistons",
-   "objects": [
-    "starter_motor",
-    "flywheel",
-    "engine"
-   ],
-   "motion": "The starter motor gear spins rapidly, turning the large flywheel.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Pistons move and fuel ignites to fully start the engine",
-   "objects": [
-    "engine",
-    "camshaft",
-    "alternator",
-    "timing_chain",
-    "spark"
-   ],
-   "motion": "Pistons pump up and down with glowing sparks while the timing chain cycles.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-13"
-  },
-  {
-   "idea": "Why normal people cannot drive an F1 car",
-   "objects": [
-    "race_car",
-    "driver"
-   ],
-   "motion": "A race car rolls into view beside a standing driver.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "The challenge is not simply the car's extreme speed",
-   "objects": [
-    "race_car"
-   ],
-   "motion": "The race car speeds rapidly across the screen.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "F1 drivers have three times faster reaction times than normal",
-   "objects": [
-    "driver",
-    "ball"
-   ],
-   "motion": "A driver repeatedly catches balls dropped into his hands.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "Quick reactions allow drivers to avoid crashes at high speeds",
-   "objects": [
-    "race_car"
-   ],
-   "motion": "The race car swerves sharply around a bend to avoid an obstacle.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "Braking requires up to one hundred fifty kilograms of force",
-   "objects": [
-    "driver",
-    "brake_pedal"
-   ],
-   "motion": "A driver's foot firmly pushes a stiff brake pedal down.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "Sharp cornering creates five to six Gs of lateral force",
-   "objects": [
-    "race_car",
-    "driver",
-    "steering_wheel"
-   ],
-   "motion": "The driver strains against strong resistance while turning the steering wheel.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "High G forces can knock an average person unconscious",
-   "objects": [
-    "driver"
-   ],
-   "motion": "A person's head sways backward and tilts sideways under intense acceleration.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "A spinning tire appears when cars perform donuts",
-   "objects": [
-    "race_car",
-    "tire"
-   ],
-   "motion": "The race car spins in circles producing clouds of smoke from its tires.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-14"
-  },
   {
    "idea": "Turning the key sends power from battery to starter motor",
    "objects": [
@@ -22925,6 +23434,115 @@
    "motion": "Colored plumes of smoke continuously billow horizontally outward from each exhaust tailpipe across the chart.",
    "video": "R4nkrW95lsM",
    "added": "2026-12-18"
+  },
+  {
+   "idea": "Driver wonders what the red guideline on parking screen means",
+   "objects": [
+    "screen",
+    "line"
+   ],
+   "motion": "A car infotainment screen enlarges while a red horizontal guideline pulses repeatedly.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Car reverses toward a wall until the red line aligns",
+   "objects": [
+    "car",
+    "wall",
+    "line"
+   ],
+   "motion": "The car backs up toward a wall until the projected red line touches its base.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Person steps outside to inspect rear clearance at the wall",
+   "objects": [
+    "car",
+    "wall",
+    "person"
+   ],
+   "motion": "A stick figure person walks toward the narrow gap between the rear bumper and wall.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Car trunk opens fully with just enough clearance from wall",
+   "objects": [
+    "car",
+    "wall",
+    "trunk"
+   ],
+   "motion": "The trunk lid swings upward smoothly, stopping inches away from hitting the wall.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Reversing beyond the red line makes trunk hit the wall",
+   "objects": [
+    "car",
+    "wall",
+    "trunk"
+   ],
+   "motion": "The car slides further back and the trunk lid collides into the wall upon opening.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Black exhaust smoke signals excessive fuel or reduced air flow",
+   "objects": [
+    "exhaust_pipe",
+    "smoke"
+   ],
+   "motion": "Dark black smoke puffs outward from the exhaust tailpipe.",
+   "video": "R4nkrW95lsM",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Thick white smoke indicates engine coolant leakage into cylinders",
+   "objects": [
+    "exhaust_pipe",
+    "smoke",
+    "gasket",
+    "coolant_bottle"
+   ],
+   "motion": "Billowing dense white smoke pours continuously from the tailpipe.",
+   "video": "R4nkrW95lsM",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Blue smoke signifies engine oil burning inside combustion chambers",
+   "objects": [
+    "exhaust_pipe",
+    "smoke",
+    "engine"
+   ],
+   "motion": "Bluish smoke steadily drifts out of the exhaust opening.",
+   "video": "R4nkrW95lsM",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Gray smoke points to a faulty PCV system valve",
+   "objects": [
+    "exhaust_pipe",
+    "smoke",
+    "valve"
+   ],
+   "motion": "Muted gray smoke plumes out steadily from the exhaust pipe.",
+   "video": "R4nkrW95lsM",
+   "added": "2026-12-19"
+  },
+  {
+   "idea": "Thin white vapor represents harmless cold start condensation",
+   "objects": [
+    "exhaust_pipe",
+    "smoke",
+    "snowflake"
+   ],
+   "motion": "Light wispy vapor dissipates gently as it leaves the tailpipe.",
+   "video": "R4nkrW95lsM",
+   "added": "2026-12-19"
   }
  ],
  "wanted": {
@@ -22945,11 +23563,9 @@
   "anchor": 1,
   "chain": 1,
   "propeller": 1,
-  "hand": 9,
   "glass_cutter": 1,
   "glass_sheet": 1,
   "crack": 1,
-  "arrow": 9,
   "laser_head": 1,
   "laser_beam": 1,
   "cutout_shape": 1,
@@ -23034,20 +23650,23 @@
   "display": 1,
   "gear_stick": 1,
   "wheel": 1,
-  "smoke": 2,
-  "gasket": 2,
-  "coolant_bottle": 1,
+  "smoke": 3,
+  "gasket": 3,
+  "coolant_bottle": 2,
   "oil_can": 2,
   "water_droplets": 1,
   "key": 1,
   "voltage_regulator": 1,
   "dashboard_screen": 1,
   "parking_line": 1,
-  "wall": 1,
+  "wall": 2,
   "bumper": 1,
   "measuring_tape": 1,
-  "trunk": 1,
-  "bottle": 1
+  "trunk": 2,
+  "bottle": 1,
+  "screen": 1,
+  "line": 1,
+  "snowflake": 1
  },
  "attempts": {
   "microscope": 3,
