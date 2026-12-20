@@ -23079,190 +23079,577 @@
    },
    "source": "learned",
    "added": "2026-12-19"
+  },
+  "ignition_switch": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "circle",
+      "c": [
+       42.0,
+       42.0
+      ],
+      "r": 35.0,
+      "fill": "#1E293B",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       42.0,
+       42.0
+      ],
+      "r": 28.0,
+      "fill": "#475569",
+      "stroke": "#334155",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       42.0,
+       42.0
+      ],
+      "r": 22.0,
+      "fill": "#94A3B8",
+      "w": 1.2
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       34.0,
+       30.0
+      ],
+      "rx": 6.0,
+      "ry": 3.0,
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       21.0,
+       48.0
+      ],
+      "r": 2.5,
+      "fill": "#EF4444",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       25.0,
+       27.0
+      ],
+      "r": 2.5,
+      "fill": "#F59E0B",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       44.0,
+       20.0
+      ],
+      "r": 3.0,
+      "fill": "#22C55E",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       62.0,
+       29.0
+      ],
+      "r": 2.5,
+      "fill": "#3B82F6",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        31.0,
+        20.0
+       ],
+       [
+        40.0,
+        16.0
+       ],
+       [
+        50.0,
+        19.0
+       ]
+      ],
+      "stroke": "#22C55E",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        16.0
+       ],
+       [
+        54.0,
+        21.0
+       ],
+       [
+        48.0,
+        22.0
+       ]
+      ],
+      "fill": "#22C55E",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        44.0,
+        7.0
+       ],
+       [
+        45.5,
+        11.0
+       ],
+       [
+        49.0,
+        12.0
+       ],
+       [
+        45.5,
+        13.0
+       ],
+       [
+        44.0,
+        17.0
+       ],
+       [
+        42.5,
+        13.0
+       ],
+       [
+        39.0,
+        12.0
+       ],
+       [
+        42.5,
+        11.0
+       ]
+      ],
+      "fill": "#FACC15",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       42.0,
+       42.0
+      ],
+      "r": 13.0,
+      "fill": "#CBD5E1",
+      "stroke": "#334155",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        39.0,
+        44.0
+       ],
+       [
+        44.0,
+        39.0
+       ],
+       [
+        45.0,
+        40.0
+       ],
+       [
+        40.0,
+        45.0
+       ]
+      ],
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        40.0,
+        44.0
+       ],
+       [
+        44.0,
+        40.0
+       ],
+       [
+        56.0,
+        52.0
+       ],
+       [
+        52.0,
+        56.0
+       ]
+      ],
+      "fill": "#E2E8F0",
+      "stroke": "#334155",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        44.0,
+        44.0
+       ],
+       [
+        52.0,
+        52.0
+       ]
+      ],
+      "stroke": "#94A3B8",
+      "w": 1.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        58.0
+       ],
+       [
+        58.0,
+        50.0
+       ],
+       [
+        67.0,
+        53.0
+       ],
+       [
+        82.0,
+        68.0
+       ],
+       [
+        84.0,
+        75.0
+       ],
+       [
+        75.0,
+        84.0
+       ],
+       [
+        68.0,
+        82.0
+       ],
+       [
+        53.0,
+        67.0
+       ]
+      ],
+      "fill": "#2563EB",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        56.0,
+        60.0
+       ],
+       [
+        60.0,
+        56.0
+       ],
+       [
+        66.0,
+        58.0
+       ],
+       [
+        76.0,
+        68.0
+       ],
+       [
+        74.0,
+        74.0
+       ],
+       [
+        68.0,
+        76.0
+       ],
+       [
+        58.0,
+        66.0
+       ]
+      ],
+      "fill": "#3B82F6",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       73.0,
+       73.0
+      ],
+      "r": 3.0,
+      "fill": "#F8FAFC",
+      "stroke": "#1E293B",
+      "w": 1.5
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-20"
+  },
+  "alternator": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       45.0,
+       12.0,
+       16.0,
+       16.0
+      ],
+      "radius": 3.0,
+      "fill": "#78909C",
+      "stroke": "#263238",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       53.0,
+       19.0
+      ],
+      "r": 3.5,
+      "fill": "#ECEFF1",
+      "stroke": "#263238",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       42.0,
+       72.0,
+       22.0,
+       16.0
+      ],
+      "radius": 3.0,
+      "fill": "#78909C",
+      "stroke": "#263238",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       53.0,
+       80.0
+      ],
+      "r": 4.0,
+      "fill": "#ECEFF1",
+      "stroke": "#263238",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       69.0,
+       30.0,
+       15.0,
+       42.0
+      ],
+      "radius": 5.0,
+      "fill": "#546E7A",
+      "stroke": "#263238",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       82.0,
+       43.0,
+       6.0,
+       8.0
+      ],
+      "radius": 2.0,
+      "fill": "#E53935",
+      "stroke": "#B71C1C",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       87.0,
+       45.0,
+       4.0,
+       4.0
+      ],
+      "radius": 1.0,
+      "fill": "#FFD54F",
+      "stroke": "#263238",
+      "w": 1.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       33.0,
+       24.0,
+       42.0,
+       54.0
+      ],
+      "radius": 8.0,
+      "fill": "#90A4AE",
+      "stroke": "#263238",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        37.0,
+        28.0
+       ],
+       [
+        71.0,
+        28.0
+       ]
+      ],
+      "stroke": "#ECEFF1",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       40.0,
+       36.0,
+       5.0,
+       30.0
+      ],
+      "radius": 2.0,
+      "fill": "#FF9800",
+      "stroke": "#C65102",
+      "w": 1.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       48.0,
+       36.0,
+       5.0,
+       30.0
+      ],
+      "radius": 2.0,
+      "fill": "#FF9800",
+      "stroke": "#C65102",
+      "w": 1.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       56.0,
+       36.0,
+       5.0,
+       30.0
+      ],
+      "radius": 2.0,
+      "fill": "#FF9800",
+      "stroke": "#C65102",
+      "w": 1.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       64.0,
+       36.0,
+       5.0,
+       30.0
+      ],
+      "radius": 2.0,
+      "fill": "#FF9800",
+      "stroke": "#C65102",
+      "w": 1.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       22.0,
+       37.0,
+       13.0,
+       28.0
+      ],
+      "radius": 3.0,
+      "fill": "#78909C",
+      "stroke": "#263238",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       12.0,
+       33.0,
+       12.0,
+       36.0
+      ],
+      "radius": 3.0,
+      "fill": "#37474F",
+      "stroke": "#263238",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       15.0,
+       37.0,
+       6.0,
+       28.0
+      ],
+      "radius": 1.0,
+      "fill": "#1E272C",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        14.0,
+        35.0
+       ],
+       [
+        21.0,
+        35.0
+       ]
+      ],
+      "stroke": "#78909C",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       7.0,
+       46.0,
+       6.0,
+       10.0
+      ],
+      "radius": 1.5,
+      "fill": "#ECEFF1",
+      "stroke": "#263238",
+      "w": 1.5
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-20"
   }
  },
  "examples": [
-  {
-   "idea": "Turning the key sends power from battery to starter motor",
-   "objects": [
-    "hand",
-    "ignition_switch",
-    "battery",
-    "starter_motor"
-   ],
-   "motion": "A hand turns the ignition key as blue electrical current flows along wires from battery to starter motor.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "Starter motor rotates the flywheel and cranks internal pistons",
-   "objects": [
-    "starter_motor",
-    "flywheel",
-    "car_engine"
-   ],
-   "motion": "The starter motor spins rapidly, turning the flywheel and pumping pistons up and down.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "Combustion ignites cylinders allowing engine to run continuously",
-   "objects": [
-    "car_engine",
-    "camshaft",
-    "alternator",
-    "fire"
-   ],
-   "motion": "Golden bursts of fire flash inside each cylinder while the camshaft and alternator spin continuously.",
-   "video": "Tg4YeS2pQ_k",
-   "added": "2026-12-14"
-  },
-  {
-   "idea": "Engaging the handbrake lever pulls the mechanical brake cable",
-   "objects": [
-    "hand",
-    "handbrake_lever",
-    "brake_cable",
-    "car_seat",
-    "gear_lever",
-    "car_wheel"
-   ],
-   "motion": "A hand pulls the handbrake lever upward, pulling the connected cable tight.",
-   "video": "jeBPwLXhyRI",
-   "added": "2026-12-15"
-  },
-  {
-   "idea": "Cable tension pushes the brake shoes outward to lock the wheel",
-   "objects": [
-    "hand",
-    "handbrake_lever",
-    "brake_cable",
-    "brake_drum",
-    "brake_shoe",
-    "spring"
-   ],
-   "motion": "The cable pulls the internal lever mechanism, expanding the brake shoes as red curved arrows appear.",
-   "video": "jeBPwLXhyRI",
-   "added": "2026-12-15"
-  },
-  {
-   "idea": "F1 driver reaction time",
-   "objects": [
-    "arrow"
-   ],
-   "motion": "A red arrow points down toward the race car.",
-   "video": "DanZeMqdiW8",
-   "added": "2026-12-15"
-  },
-  {
-   "idea": "Car alternator charging system layout connects battery and alternator components",
-   "objects": [
-    "car_battery",
-    "alternator",
-    "ignition_switch",
-    "indicator_lamp",
-    "belt",
-    "wire"
-   ],
-   "motion": "Arrows pulse steadily along colored wires linking the battery and alternator.",
-   "video": "qodRW1Ki6Vc",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Ignition switch is turned on to activate the circuit",
-   "objects": [
-    "ignition_switch",
-    "indicator_lamp",
-    "rotor",
-    "wire"
-   ],
-   "motion": "Current flows from ignition switch lighting up the warning lamp and rotor.",
-   "video": "qodRW1Ki6Vc",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Engine belt spins the alternator rotor inside stator windings",
-   "objects": [
-    "belt",
-    "alternator",
-    "rotor",
-    "stator"
-   ],
-   "motion": "The belt rotates around pulleys while glowing electrical energy charges inside windings.",
-   "video": "qodRW1Ki6Vc",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Internal regulator controls output voltage to regulated levels",
-   "objects": [
-    "alternator",
-    "display"
-   ],
-   "motion": "A digital voltage display appears glowing green inside the regulator area.",
-   "video": "qodRW1Ki6Vc",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Generated current flows back to recharge car battery",
-   "objects": [
-    "alternator",
-    "wire",
-    "car_battery"
-   ],
-   "motion": "Animated blue arrows trace current down the red cable into battery terminal.",
-   "video": "qodRW1Ki6Vc",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "A hand pulls up the handbrake lever",
-   "objects": [
-    "hand",
-    "handbrake_lever",
-    "cable",
-    "car_seat",
-    "gear_stick",
-    "wheel"
-   ],
-   "motion": "A hand reaches down and pulls the handbrake lever upward.",
-   "video": "jeBPwLXhyRI",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Cable tension forces brake shoes against the drum",
-   "objects": [
-    "hand",
-    "handbrake_lever",
-    "cable",
-    "wheel",
-    "brake_drum",
-    "brake_shoe"
-   ],
-   "motion": "The tensioned cable expands brake shoes outward, indicated by curved red arrows.",
-   "video": "jeBPwLXhyRI",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Hand presses the button to release or set the mechanism",
-   "objects": [
-    "hand",
-    "handbrake_lever",
-    "cable",
-    "wheel"
-   ],
-   "motion": "The hand presses the top button on the lever as it locks into place.",
-   "video": "jeBPwLXhyRI",
-   "added": "2026-12-16"
-  },
-  {
-   "idea": "Black exhaust smoke indicates rich fuel mixture",
-   "objects": [
-    "exhaust_pipe",
-    "smoke"
-   ],
-   "motion": "Dark black smoke billows continuously from a metal exhaust pipe.",
-   "video": "R4nkrW95lsM",
-   "added": "2026-12-17"
-  },
   {
    "idea": "Thick white smoke indicates coolant leakage",
    "objects": [
@@ -23543,6 +23930,188 @@
    "motion": "Light wispy vapor dissipates gently as it leaves the tailpipe.",
    "video": "R4nkrW95lsM",
    "added": "2026-12-19"
+  },
+  {
+   "idea": "Driver wonders what the reverse camera red line signifies",
+   "objects": [
+    "driver",
+    "car",
+    "screen",
+    "line"
+   ],
+   "motion": "A question mark pops over the driver pointing at the red line on the screen.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Passenger suggests aligning the red line with the wall behind",
+   "objects": [
+    "car",
+    "screen",
+    "line",
+    "wall"
+   ],
+   "motion": "A target arrow points from the red line toward the wall.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Car reverses until the red line reaches the wall edge",
+   "objects": [
+    "car",
+    "line",
+    "wall"
+   ],
+   "motion": "The car glides backward until its guide line meets the base of the wall.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Passenger steps out to demonstrate opening the trunk",
+   "objects": [
+    "car",
+    "trunk",
+    "wall"
+   ],
+   "motion": "A hand reaches out to lift the rear trunk handle.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Trunk door opens fully without hitting the wall",
+   "objects": [
+    "trunk",
+    "wall",
+    "car"
+   ],
+   "motion": "The trunk swings upward in an arc, stopping just inches from the wall.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "The red line indicates clearance needed to open the boot",
+   "objects": [
+    "car",
+    "trunk",
+    "line",
+    "wall"
+   ],
+   "motion": "A highlighted clearance zone expands between the open trunk and the red line.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver understands the handy feature and is impressed",
+   "objects": [
+    "driver"
+   ],
+   "motion": "A lightbulb icon flashes above the smiling driver's head.",
+   "video": "EL7Gzg51SfE",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "F1 driver racing around Albert Park circuit",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The onboard camera speeds along the track as the car navigates a corner.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver navigating turns at Shanghai circuit",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The car accelerates down the tarmac while steering through a curve.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver navigating narrow street turns in Monaco",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The cockpit view races past barriers along the winding city streets.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver accelerating through sweeping turns at Silverstone",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The car glides across the track as the driver executes precise steering adjustments.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver racing uphill through Spa-Francorchamps",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The camera surges up the curving elevation of the race circuit.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver speeding through chicanes at Monza",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The vehicle dashes forward rapidly over the colorful track curbs.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver racing on a wet track at Interlagos",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "Water sprays across the camera view as the car maneuvers around slippery corners.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
+  },
+  {
+   "idea": "Driver finishing under the night lights at Yas Marina",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "helmet",
+    "racetrack",
+    "flag"
+   ],
+   "motion": "The car speeds through illuminated curves under stadium lighting.",
+   "video": "uuCjKoXDqU0",
+   "added": "2026-12-20"
   }
  ],
  "wanted": {
@@ -23600,13 +24169,13 @@
   "speech_bubble": 1,
   "notification": 2,
   "circle": 2,
-  "race_car": 4,
+  "race_car": 5,
   "stopwatch": 2,
   "ball": 2,
   "brake_pedal": 4,
   "foot": 1,
   "weight": 3,
-  "helmet": 1,
+  "helmet": 2,
   "tire": 4,
   "thumbs_up": 1,
   "puppy": 1,
@@ -23625,18 +24194,16 @@
   "alarm_clock": 1,
   "sleep_symbol": 1,
   "checkered_flag": 1,
-  "flag": 1,
+  "flag": 2,
   "starter_motor": 4,
-  "ignition_switch": 6,
   "wire": 4,
   "flywheel": 4,
   "camshaft": 4,
-  "alternator": 6,
   "tennis_ball": 2,
   "timing_chain": 2,
   "centrifuge": 1,
   "spark": 1,
-  "driver": 1,
+  "driver": 2,
   "car_engine": 1,
   "brake_cable": 1,
   "car_seat": 2,
@@ -23659,14 +24226,15 @@
   "voltage_regulator": 1,
   "dashboard_screen": 1,
   "parking_line": 1,
-  "wall": 2,
+  "wall": 3,
   "bumper": 1,
   "measuring_tape": 1,
-  "trunk": 2,
+  "trunk": 3,
   "bottle": 1,
-  "screen": 1,
-  "line": 1,
-  "snowflake": 1
+  "screen": 2,
+  "line": 2,
+  "snowflake": 1,
+  "racetrack": 1
  },
  "attempts": {
   "microscope": 3,
