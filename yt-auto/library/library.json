@@ -10711,207 +10711,151 @@
    "recipe": {
     "parts": [
      {
-      "t": "poly",
-      "pts": [
-       [
-        25.0,
-        76.0
-       ],
-       [
-        32.0,
-        85.0
-       ],
-       [
-        42.0,
-        76.0
-       ]
-      ],
-      "fill": "#008080",
-      "stroke": "#FFD700",
-      "w": 1.5
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        58.0,
-        76.0
-       ],
-       [
-        68.0,
-        85.0
-       ],
-       [
-        75.0,
-        76.0
-       ]
-      ],
-      "fill": "#008080",
-      "stroke": "#FFD700",
-      "w": 1.5
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        40.0,
-        76.0
-       ],
-       [
-        50.0,
-        88.0
-       ],
-       [
-        60.0,
-        76.0
-       ]
-      ],
-      "fill": "#008080",
-      "stroke": "#FFD700",
-      "w": 1.5
-     },
-     {
-      "t": "rect",
-      "p": [
-       35.0,
-       71.0,
-       30.0,
-       6.0
-      ],
-      "radius": 2.0,
-      "fill": "#DAA520",
-      "stroke": "#4A0E17",
-      "w": 1.5
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        12.0,
-        46.0
-       ],
-       [
-        20.0,
-        66.0
-       ],
-       [
-        50.0,
-        76.0
-       ],
-       [
-        80.0,
-        66.0
-       ],
-       [
-        88.0,
-        46.0
-       ],
-       [
-        50.0,
-        56.0
-       ]
-      ],
-      "fill": "#800020",
-      "stroke": "#FFD700",
-      "w": 2.0
-     },
-     {
-      "t": "circle",
-      "c": [
-       28.0,
-       60.0
-      ],
-      "r": 2.5,
-      "fill": "#FFD700",
-      "w": 1.2
-     },
-     {
-      "t": "circle",
-      "c": [
-       38.0,
-       66.0
-      ],
-      "r": 3.0,
-      "fill": "#008080",
-      "stroke": "#FFD700",
-      "w": 1.0
-     },
-     {
       "t": "circle",
       "c": [
        50.0,
-       68.0
+       34.0
       ],
-      "r": 3.5,
-      "fill": "#FFD700",
-      "w": 1.2
-     },
-     {
-      "t": "circle",
-      "c": [
-       62.0,
-       66.0
-      ],
-      "r": 3.0,
-      "fill": "#008080",
-      "stroke": "#FFD700",
-      "w": 1.0
-     },
-     {
-      "t": "circle",
-      "c": [
-       72.0,
-       60.0
-      ],
-      "r": 2.5,
-      "fill": "#FFD700",
-      "w": 1.2
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        12.0,
-        46.0
-       ],
-       [
-        50.0,
-        56.0
-       ],
-       [
-        88.0,
-        46.0
-       ],
-       [
-        50.0,
-        42.0
-       ]
-      ],
-      "fill": "#B8860B",
-      "stroke": "#FFD700",
+      "r": 20.0,
+      "fill": "#FFF9C4",
+      "stroke": "#FFE082",
       "w": 1.5
      },
      {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       84.0
+      ],
+      "rx": 14.0,
+      "ry": 4.0,
+      "fill": "#BF360C",
+      "stroke": "#4E1402",
+      "w": 2.0
+     },
+     {
       "t": "poly",
       "pts": [
        [
-        18.0,
-        46.0
+        16.0,
+        56.0
+       ],
+       [
+        20.0,
+        68.0
+       ],
+       [
+        30.0,
+        78.0
+       ],
+       [
+        42.0,
+        84.0
        ],
        [
         50.0,
-        54.0
+        85.0
        ],
        [
-        82.0,
-        46.0
+        58.0,
+        84.0
        ],
        [
-        50.0,
-        43.0
+        70.0,
+        78.0
+       ],
+       [
+        80.0,
+        68.0
+       ],
+       [
+        84.0,
+        56.0
        ]
       ],
-      "fill": "#3A0007",
+      "fill": "#E64A19",
+      "stroke": "#4E1402",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        22.0,
+        60.0
+       ],
+       [
+        25.0,
+        69.0
+       ],
+       [
+        34.0,
+        76.0
+       ]
+      ],
+      "stroke": "#FF8A65",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        26.0,
+        68.0
+       ],
+       [
+        38.0,
+        75.0
+       ],
+       [
+        50.0,
+        77.0
+       ],
+       [
+        62.0,
+        75.0
+       ],
+       [
+        74.0,
+        68.0
+       ]
+      ],
+      "stroke": "#FFD54F",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       56.0
+      ],
+      "rx": 34.0,
+      "ry": 9.0,
+      "fill": "#FF7043",
+      "stroke": "#4E1402",
+      "w": 2.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       56.0
+      ],
+      "rx": 27.0,
+      "ry": 6.5,
+      "fill": "#BF360C",
+      "stroke": "#7F1D00",
+      "w": 1.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       56.0
+      ],
+      "rx": 20.0,
+      "ry": 4.0,
+      "fill": "#FFB300",
       "w": 1.2
      },
      {
@@ -10919,43 +10863,15 @@
       "pts": [
        [
         50.0,
+        55.0
+       ],
+       [
+        50.0,
         46.0
-       ],
-       [
-        50.0,
-        38.0
        ]
       ],
-      "stroke": "#1A0D00",
-      "w": 3.5
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        50.0,
-        8.0
-       ],
-       [
-        66.0,
-        26.0
-       ],
-       [
-        58.0,
-        40.0
-       ],
-       [
-        42.0,
-        40.0
-       ],
-       [
-        34.0,
-        26.0
-       ]
-      ],
-      "fill": "#FF4500",
-      "stroke": "#FFD700",
-      "w": 1.5
+      "stroke": "#3E2723",
+      "w": 2.5
      },
      {
       "t": "poly",
@@ -10965,109 +10881,135 @@
         14.0
        ],
        [
+        56.0,
+        25.0
+       ],
+       [
         61.0,
-        28.0
+        35.0
        ],
        [
-        55.0,
-        39.0
+        59.0,
+        44.0
        ],
        [
-        45.0,
-        39.0
+        50.0,
+        48.0
+       ],
+       [
+        41.0,
+        44.0
        ],
        [
         39.0,
-        28.0
-       ]
-      ],
-      "fill": "#FFA500",
-      "w": 1.2
-     },
-     {
-      "t": "poly",
-      "pts": [
-       [
-        50.0,
-        20.0
-       ],
-       [
-        56.0,
-        30.0
-       ],
-       [
-        53.0,
-        38.0
-       ],
-       [
-        47.0,
-        38.0
+        35.0
        ],
        [
         44.0,
-        30.0
+        25.0
        ]
       ],
-      "fill": "#FFD700",
-      "w": 1.2
+      "fill": "#FF9800",
+      "stroke": "#D84315",
+      "w": 1.5
      },
      {
       "t": "poly",
       "pts": [
        [
         50.0,
-        24.0
+        22.0
        ],
        [
-        53.0,
-        31.0
+        55.0,
+        30.0
+       ],
+       [
+        57.0,
+        38.0
        ],
        [
         50.0,
-        36.0
+        44.0
        ],
        [
-        48.0,
-        31.0
+        43.0,
+        38.0
+       ],
+       [
+        45.0,
+        30.0
        ]
       ],
+      "fill": "#FFEE58",
+      "stroke": "#FBC02D",
+      "w": 1.0
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       39.0
+      ],
+      "rx": 3.5,
+      "ry": 5.0,
       "fill": "#FFFFFF",
       "w": 1.2
      },
      {
-      "t": "circle",
-      "c": [
-       50.0,
-       4.0
+      "t": "line",
+      "pts": [
+       [
+        26.0,
+        26.0
+       ],
+       [
+        26.0,
+        32.0
+       ]
       ],
-      "r": 1.5,
-      "fill": "#FFD700",
-      "w": 1.2
+      "stroke": "#FFD54F",
+      "w": 1.5
      },
      {
-      "t": "circle",
-      "c": [
-       26.0,
-       18.0
+      "t": "line",
+      "pts": [
+       [
+        23.0,
+        29.0
+       ],
+       [
+        29.0,
+        29.0
+       ]
       ],
-      "r": 1.5,
-      "fill": "#FFD700",
-      "w": 1.2
+      "stroke": "#FFD54F",
+      "w": 1.5
      },
      {
       "t": "circle",
       "c": [
        74.0,
-       18.0
+       27.0
+      ],
+      "r": 2.0,
+      "fill": "#FFD54F",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       70.0,
+       41.0
       ],
       "r": 1.5,
-      "fill": "#FFD700",
+      "fill": "#FFD54F",
       "w": 1.2
      }
     ]
    },
    "source": "learned",
-   "added": "2026-12-04"
+   "added": "2026-12-21"
   },
   "lakshman": {
    "recipe": {
@@ -23651,52 +23593,6 @@
  },
  "examples": [
   {
-   "idea": "Thick white smoke indicates coolant leakage",
-   "objects": [
-    "exhaust_pipe",
-    "smoke",
-    "gasket",
-    "coolant_bottle"
-   ],
-   "motion": "Dense white clouds of smoke puff out from the tailpipe.",
-   "video": "R4nkrW95lsM",
-   "added": "2026-12-17"
-  },
-  {
-   "idea": "Blue exhaust smoke indicates engine oil burning",
-   "objects": [
-    "exhaust_pipe",
-    "smoke",
-    "engine",
-    "oil_can"
-   ],
-   "motion": "Blue-tinted smoke streams steadily out into the air.",
-   "video": "R4nkrW95lsM",
-   "added": "2026-12-17"
-  },
-  {
-   "idea": "Gray smoke indicates PCV system issues",
-   "objects": [
-    "exhaust_pipe",
-    "smoke",
-    "valve"
-   ],
-   "motion": "Swirling gray smoke drifts horizontally from the muffler tip.",
-   "video": "R4nkrW95lsM",
-   "added": "2026-12-17"
-  },
-  {
-   "idea": "Thin white vapor indicates harmless cold-start condensation",
-   "objects": [
-    "exhaust_pipe",
-    "smoke",
-    "water_droplets"
-   ],
-   "motion": "Light wisps of transparent vapor dissipate slowly into the air.",
-   "video": "R4nkrW95lsM",
-   "added": "2026-12-17"
-  },
-  {
    "idea": "Turning the key switches on the ignition indicator lamp",
    "objects": [
     "key",
@@ -24112,6 +24008,54 @@
    "motion": "The car speeds through illuminated curves under stadium lighting.",
    "video": "uuCjKoXDqU0",
    "added": "2026-12-20"
+  },
+  {
+   "idea": "Turning ignition switch powers the indicator lamp via battery",
+   "objects": [
+    "ignition_switch",
+    "indicator_lamp",
+    "car_battery",
+    "wire"
+   ],
+   "motion": "The key rotates in the ignition switch while the indicator lamp lights up red.",
+   "video": "QGSL5WrtC8I",
+   "added": "2026-12-21"
+  },
+  {
+   "idea": "Current flows to the rotor while the engine belt spins it",
+   "objects": [
+    "car_battery",
+    "wire",
+    "rotor",
+    "belt",
+    "alternator"
+   ],
+   "motion": "Blue electricity pulses through wires to the rotor as the belt drives the pulley.",
+   "video": "QGSL5WrtC8I",
+   "added": "2026-12-21"
+  },
+  {
+   "idea": "Spinning rotor creates current regulated at 14 volts",
+   "objects": [
+    "rotor",
+    "stator",
+    "regulator",
+    "alternator"
+   ],
+   "motion": "Electric arcs flash around the spinning rotor while a digital voltage reading appears above the regulator.",
+   "video": "QGSL5WrtC8I",
+   "added": "2026-12-21"
+  },
+  {
+   "idea": "Regulated power flows back to recharge the car battery",
+   "objects": [
+    "alternator",
+    "car_battery",
+    "wire"
+   ],
+   "motion": "Red electrical arrows travel through the output wire back into the battery terminal.",
+   "video": "QGSL5WrtC8I",
+   "added": "2026-12-21"
   }
  ],
  "wanted": {
@@ -24155,7 +24099,6 @@
   "golden_crown": 1,
   "paint_brush": 1,
   "finished_idol": 1,
-  "diya": 5,
   "kumbhakarna": 1,
   "trumpet": 1,
   "crown": 1,
@@ -24196,7 +24139,7 @@
   "checkered_flag": 1,
   "flag": 2,
   "starter_motor": 4,
-  "wire": 4,
+  "wire": 5,
   "flywheel": 4,
   "camshaft": 4,
   "tennis_ball": 2,
@@ -24209,11 +24152,11 @@
   "car_seat": 2,
   "gear_lever": 1,
   "car_wheel": 1,
-  "car_battery": 2,
-  "indicator_lamp": 2,
-  "belt": 2,
-  "rotor": 2,
-  "stator": 2,
+  "car_battery": 3,
+  "indicator_lamp": 3,
+  "belt": 3,
+  "rotor": 3,
+  "stator": 3,
   "display": 1,
   "gear_stick": 1,
   "wheel": 1,
@@ -24234,7 +24177,8 @@
   "screen": 2,
   "line": 2,
   "snowflake": 1,
-  "racetrack": 1
+  "racetrack": 1,
+  "regulator": 1
  },
  "attempts": {
   "microscope": 3,
