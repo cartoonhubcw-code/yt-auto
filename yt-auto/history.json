@@ -21,5 +21,7 @@
  "How a Touch Screen Tap Turns Into a 3D Car Drift",
  "Controller Trigger to 3D Mesh in 1 Millisecond Explained",
  "How GPUs Render 3D Graphics at 60FPS Without Crashing",
- "Why Video Games Tear Without GPU Double Buffering"
+ "Why Video Games Tear Without GPU Double Buffering",
+ "How Real-Time 3D Rendering and Hardware Memory Work",
+ "How GPU Double Buffer Works to Prevent Screen Tearing"
 ]
