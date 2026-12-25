@@ -26108,194 +26108,407 @@
    },
    "source": "learned",
    "added": "2026-12-24"
+  },
+  "camshaft": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       20.0,
+       46.0,
+       68.0,
+       8.0
+      ],
+      "radius": 2.0,
+      "fill": "#BDC3C7",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        22.0,
+        48.0
+       ],
+       [
+        86.0,
+        48.0
+       ]
+      ],
+      "stroke": "#ECF0F1",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        29.0,
+        50.0
+       ],
+       [
+        30.0,
+        42.0
+       ],
+       [
+        33.0,
+        31.0
+       ],
+       [
+        36.0,
+        29.0
+       ],
+       [
+        39.0,
+        31.0
+       ],
+       [
+        42.0,
+        42.0
+       ],
+       [
+        43.0,
+        50.0
+       ],
+       [
+        42.0,
+        57.0
+       ],
+       [
+        39.0,
+        61.0
+       ],
+       [
+        33.0,
+        61.0
+       ],
+       [
+        30.0,
+        57.0
+       ]
+      ],
+      "fill": "#3498DB",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        33.0,
+        34.0
+       ],
+       [
+        36.0,
+        31.0
+       ],
+       [
+        39.0,
+        34.0
+       ]
+      ],
+      "stroke": "#AED6F1",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        48.0,
+        50.0
+       ],
+       [
+        49.0,
+        58.0
+       ],
+       [
+        52.0,
+        69.0
+       ],
+       [
+        55.0,
+        71.0
+       ],
+       [
+        58.0,
+        69.0
+       ],
+       [
+        61.0,
+        58.0
+       ],
+       [
+        62.0,
+        50.0
+       ],
+       [
+        61.0,
+        43.0
+       ],
+       [
+        58.0,
+        39.0
+       ],
+       [
+        52.0,
+        39.0
+       ],
+       [
+        49.0,
+        43.0
+       ]
+      ],
+      "fill": "#3498DB",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        52.0,
+        66.0
+       ],
+       [
+        55.0,
+        69.0
+       ],
+       [
+        58.0,
+        66.0
+       ]
+      ],
+      "stroke": "#AED6F1",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        67.0,
+        50.0
+       ],
+       [
+        68.0,
+        42.0
+       ],
+       [
+        71.0,
+        31.0
+       ],
+       [
+        74.0,
+        29.0
+       ],
+       [
+        77.0,
+        31.0
+       ],
+       [
+        80.0,
+        42.0
+       ],
+       [
+        81.0,
+        50.0
+       ],
+       [
+        80.0,
+        57.0
+       ],
+       [
+        77.0,
+        61.0
+       ],
+       [
+        71.0,
+        61.0
+       ],
+       [
+        68.0,
+        57.0
+       ]
+      ],
+      "fill": "#3498DB",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        71.0,
+        34.0
+       ],
+       [
+        74.0,
+        31.0
+       ],
+       [
+        77.0,
+        34.0
+       ]
+      ],
+      "stroke": "#AED6F1",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       24.0,
+       43.0,
+       5.0,
+       14.0
+      ],
+      "radius": 1.5,
+      "fill": "#95A5A6",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       45.0,
+       43.0,
+       5.0,
+       14.0
+      ],
+      "radius": 1.5,
+      "fill": "#95A5A6",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       64.0,
+       43.0,
+       5.0,
+       14.0
+      ],
+      "radius": 1.5,
+      "fill": "#95A5A6",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       84.0,
+       43.0,
+       5.0,
+       14.0
+      ],
+      "radius": 1.5,
+      "fill": "#95A5A6",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       17.0,
+       43.0,
+       5.0,
+       14.0
+      ],
+      "radius": 1.0,
+      "fill": "#E67E22",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       7.0,
+       30.0,
+       11.0,
+       40.0
+      ],
+      "radius": 2.5,
+      "fill": "#F39C12",
+      "stroke": "#2C3E50",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        7.0,
+        37.0
+       ],
+       [
+        18.0,
+        37.0
+       ]
+      ],
+      "stroke": "#D68910",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        7.0,
+        45.0
+       ],
+       [
+        18.0,
+        45.0
+       ]
+      ],
+      "stroke": "#D68910",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        7.0,
+        55.0
+       ],
+       [
+        18.0,
+        55.0
+       ]
+      ],
+      "stroke": "#D68910",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        7.0,
+        63.0
+       ],
+       [
+        18.0,
+        63.0
+       ]
+      ],
+      "stroke": "#D68910",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       12.0,
+       50.0
+      ],
+      "r": 3.0,
+      "fill": "#ECF0F1",
+      "stroke": "#2C3E50",
+      "w": 1.5
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-25"
   }
  },
  "examples": [
-  {
-   "idea": "Driver navigating narrow street turns in Monaco",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "helmet",
-    "racetrack",
-    "flag"
-   ],
-   "motion": "The cockpit view races past barriers along the winding city streets.",
-   "video": "uuCjKoXDqU0",
-   "added": "2026-12-20"
-  },
-  {
-   "idea": "Driver accelerating through sweeping turns at Silverstone",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "helmet",
-    "racetrack",
-    "flag"
-   ],
-   "motion": "The car glides across the track as the driver executes precise steering adjustments.",
-   "video": "uuCjKoXDqU0",
-   "added": "2026-12-20"
-  },
-  {
-   "idea": "Driver racing uphill through Spa-Francorchamps",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "helmet",
-    "racetrack",
-    "flag"
-   ],
-   "motion": "The camera surges up the curving elevation of the race circuit.",
-   "video": "uuCjKoXDqU0",
-   "added": "2026-12-20"
-  },
-  {
-   "idea": "Driver speeding through chicanes at Monza",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "helmet",
-    "racetrack",
-    "flag"
-   ],
-   "motion": "The vehicle dashes forward rapidly over the colorful track curbs.",
-   "video": "uuCjKoXDqU0",
-   "added": "2026-12-20"
-  },
-  {
-   "idea": "Driver racing on a wet track at Interlagos",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "helmet",
-    "racetrack",
-    "flag"
-   ],
-   "motion": "Water sprays across the camera view as the car maneuvers around slippery corners.",
-   "video": "uuCjKoXDqU0",
-   "added": "2026-12-20"
-  },
-  {
-   "idea": "Driver finishing under the night lights at Yas Marina",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "helmet",
-    "racetrack",
-    "flag"
-   ],
-   "motion": "The car speeds through illuminated curves under stadium lighting.",
-   "video": "uuCjKoXDqU0",
-   "added": "2026-12-20"
-  },
-  {
-   "idea": "Turning ignition switch powers the indicator lamp via battery",
-   "objects": [
-    "ignition_switch",
-    "indicator_lamp",
-    "car_battery",
-    "wire"
-   ],
-   "motion": "The key rotates in the ignition switch while the indicator lamp lights up red.",
-   "video": "QGSL5WrtC8I",
-   "added": "2026-12-21"
-  },
-  {
-   "idea": "Current flows to the rotor while the engine belt spins it",
-   "objects": [
-    "car_battery",
-    "wire",
-    "rotor",
-    "belt",
-    "alternator"
-   ],
-   "motion": "Blue electricity pulses through wires to the rotor as the belt drives the pulley.",
-   "video": "QGSL5WrtC8I",
-   "added": "2026-12-21"
-  },
-  {
-   "idea": "Spinning rotor creates current regulated at 14 volts",
-   "objects": [
-    "rotor",
-    "stator",
-    "regulator",
-    "alternator"
-   ],
-   "motion": "Electric arcs flash around the spinning rotor while a digital voltage reading appears above the regulator.",
-   "video": "QGSL5WrtC8I",
-   "added": "2026-12-21"
-  },
-  {
-   "idea": "Regulated power flows back to recharge the car battery",
-   "objects": [
-    "alternator",
-    "car_battery",
-    "wire"
-   ],
-   "motion": "Red electrical arrows travel through the output wire back into the battery terminal.",
-   "video": "QGSL5WrtC8I",
-   "added": "2026-12-21"
-  },
-  {
-   "idea": "Driver wonders about the meaning of reverse camera red line",
-   "objects": [
-    "car",
-    "screen",
-    "red_line",
-    "steering_wheel"
-   ],
-   "motion": "The car interior display screen zooms in to highlight the red guideline.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-22"
-  },
-  {
-   "idea": "Passenger instructs to align red line with the wall behind",
-   "objects": [
-    "car",
-    "wall",
-    "red_line"
-   ],
-   "motion": "The car moves slowly backward as the guideline slides toward the wall.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-22"
-  },
-  {
-   "idea": "The red guideline aligns precisely with the base of the wall",
-   "objects": [
-    "car",
-    "wall",
-    "red_line",
-    "screen"
-   ],
-   "motion": "The red line locks into position against the wall on screen.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-22"
-  },
-  {
-   "idea": "Passenger opens the car trunk right next to the wall",
-   "objects": [
-    "car",
-    "trunk",
-    "wall",
-    "man"
-   ],
-   "motion": "The trunk lid swings upward, safely missing the wall with minimal clearance.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-22"
-  },
-  {
-   "idea": "Red line marks the clearance needed to open trunk safely",
-   "objects": [
-    "car",
-    "trunk",
-    "wall",
-    "red_line"
-   ],
-   "motion": "A glowing red line indicates the exact buffer zone between trunk and wall.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-22"
-  },
   {
    "idea": "Driver realizes the feature purpose and is impressed",
    "objects": [
@@ -26570,6 +26783,166 @@
    "motion": "A smiling checkmark icon pops up above the car.",
    "video": "EL7Gzg51SfE",
    "added": "2026-12-24"
+  },
+  {
+   "idea": "Driver covers cockpit hole with gloved hand while racing",
+   "objects": [
+    "race_car",
+    "glove",
+    "steering_wheel"
+   ],
+   "motion": "A gloved hand lifts off the steering wheel to cover a glowing circular vent.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Rear wings cause drag on straight tracks",
+   "objects": [
+    "race_car",
+    "rear_wing"
+   ],
+   "motion": "Two race cars drive forward side-by-side as pink drag trails behind the rear wing.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "McLaren uses driver movement to bypass moving wing rules",
+   "objects": [
+    "race_car",
+    "glove",
+    "helmet"
+   ],
+   "motion": "The driver in the cockpit reaches out a gloved hand to cover the side duct.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Covering the hole diverts airflow through internal pipes to stall the wing",
+   "objects": [
+    "race_car",
+    "pipe",
+    "rear_wing",
+    "helmet"
+   ],
+   "motion": "The car turns transparent, showing airflow traveling through a cabin pipe to the rear wing.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Officials inspect the duct and declare it legal",
+   "objects": [
+    "race_car",
+    "glove"
+   ],
+   "motion": "An inspector shines a flashlight into the cabin vent hole to examine the opening.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Ferrari copies the system with a pad stitched onto racing gloves",
+   "objects": [
+    "race_car",
+    "glove",
+    "steering_wheel"
+   ],
+   "motion": "The camera zooms into the glove pad sealing the duct as the driver steers one-handed.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Teams vote to ban the system for the next season",
+   "objects": [
+    "monitor",
+    "screwdriver",
+    "metal_plate"
+   ],
+   "motion": "Team members raise hands in front of monitors before a screwdriver fastens a plate over the hole.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Red Bull adopts the banned design during the remaining races",
+   "objects": [
+    "race_car",
+    "glove",
+    "steering_wheel"
+   ],
+   "motion": "A driver in a white race car covers the intake duct with a red glove while driving.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Notice a baby on board sticker and keep a safe distance",
+   "objects": [
+    "car",
+    "sticker"
+   ],
+   "motion": "A yellow diamond sticker slides onto the rear windshield of a car.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "The sticker is not decorative but serves an important safety purpose",
+   "objects": [
+    "car",
+    "sticker"
+   ],
+   "motion": "The sticker pulses brightly with an alert outline on the car.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "It informs other motorists that an infant is traveling inside",
+   "objects": [
+    "car",
+    "baby"
+   ],
+   "motion": "The car becomes transparent to reveal a baby smiling in a child seat.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "Trailing drivers should slow down and maintain extra following distance",
+   "objects": [
+    "car",
+    "steering_wheel"
+   ],
+   "motion": "Hands turn a steering wheel as the following car brakes to increase space.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "In crashes it signals rescue teams that an infant is present",
+   "objects": [
+    "car",
+    "sticker",
+    "firefighter"
+   ],
+   "motion": "A firefighter rushes toward a crashed car and spots the sticker.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "First responders prioritize searching for and rescuing the child inside",
+   "objects": [
+    "car",
+    "firefighter",
+    "baby",
+    "rescue_tool"
+   ],
+   "motion": "The firefighter uses a rescue tool to open the car door and reach the baby.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
+  },
+  {
+   "idea": "The sticker remains a crucial life-saving indicator on the road",
+   "objects": [
+    "car",
+    "sticker"
+   ],
+   "motion": "The yellow sticker zooms toward the center of the frame on the car.",
+   "video": "-JUm17qYp40",
+   "added": "2026-12-25"
   }
  ],
  "wanted": {
@@ -26630,7 +27003,7 @@
   "ball": 2,
   "foot": 1,
   "weight": 3,
-  "helmet": 2,
+  "helmet": 3,
   "thumbs_up": 2,
   "puppy": 1,
   "binoculars": 1,
@@ -26649,7 +27022,6 @@
   "sleep_symbol": 1,
   "checkered_flag": 1,
   "flag": 2,
-  "camshaft": 4,
   "tennis_ball": 2,
   "timing_chain": 2,
   "centrifuge": 1,
@@ -26693,13 +27065,18 @@
   "spider_gear": 1,
   "label": 1,
   "f1_car": 1,
-  "glove": 1,
+  "glove": 2,
   "hole": 1,
-  "rear_wing": 1,
-  "pipe": 1,
-  "screwdriver": 1,
+  "rear_wing": 2,
+  "pipe": 2,
+  "screwdriver": 2,
   "plate": 1,
-  "trunk_lid": 1
+  "trunk_lid": 1,
+  "metal_plate": 1,
+  "sticker": 1,
+  "baby": 1,
+  "firefighter": 1,
+  "rescue_tool": 1
  },
  "attempts": {
   "microscope": 3,
