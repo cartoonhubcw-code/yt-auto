@@ -27,5 +27,7 @@
  "How Microchips Process 3D Game Physics in Real Time",
  "How Smartphones Render Real-Time Car Crashes",
  "How Smartphones Calculate 3D Car Physics at 60 FPS",
- "How a Single Data Packet Renders a 3D Car Crash"
+ "How a Single Data Packet Renders a 3D Car Crash",
+ "How Video Games Calculate Car Drift Physics in 16 Milliseconds",
+ "How Occlusion Culling Keeps Video Game Cars Fast"
 ]

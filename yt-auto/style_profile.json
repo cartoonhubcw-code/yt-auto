@@ -454,8 +454,8 @@
    "format": "vertical",
    "source": "gemini",
    "style": {
-    "shot_len": 4.5,
-    "hook_shot_len": 5.0,
+    "shot_len": 3.1,
+    "hook_shot_len": 2.8,
     "zoom": 0.07,
     "transition": 0.15,
     "studio": true,
@@ -463,53 +463,53 @@
     "caption_y": 0.85
    },
    "visual_types": [
-    "lego toy aesthetic",
-    "cyberpunk digital motherboard world",
-    "3D stylized character animation"
+    "blocky lego aesthetic",
+    "3D stylized animation",
+    "neon sci-fi environment"
    ],
    "visual_blueprint": {
     "dimension": "3d_world",
     "character_blueprint": {
      "rig_style": "blocky_voxel",
-     "face_style": "inked_cartoon",
+     "face_style": "rounded_3d",
      "body_proportions": "standard",
-     "outfit_detail": "blue minifigure collared jacket over a white undershirt with grey legs and black hair piece",
+     "outfit_detail": "blue buttoned jacket over white undershirt with grey trousers",
      "accessories": [
       "glasses"
      ],
-     "acting_energy": "calm_expressive"
+     "acting_energy": "slapstick_energetic"
     },
     "world_blueprint": {
      "env_archetype": "tech_lab",
-     "architecture_detail": "modular electronic circuit board environment with glowing neon grid floor lines, server pillars, and floating blocks",
+     "architecture_detail": "neon-lit grid platform with floating server pedestals, circuit columns, and a central workstation",
      "lighting_mood": "night",
      "atmosphere": "clear",
      "palette": {
-      "sky_top": "#050811",
-      "sky_horizon": "#141c2b",
-      "ground": "#181a1f",
-      "wall": "#0b111a",
-      "accent": "#00b4d8"
+      "sky_top": "#030712",
+      "sky_horizon": "#0f172a",
+      "ground": "#1e293b",
+      "wall": "#0284c7",
+      "accent": "#38bdf8"
      },
      "key_props": [
-      "lever",
       "laptop_screen",
+      "lever",
       "crate"
      ],
      "crowd_style": "few_villagers"
     },
     "music_direction": {
-     "music_style": "calm_wonder",
-     "tempo_feel": "warm_gentle"
+     "music_style": "playful_comedy",
+     "tempo_feel": "fast_bouncy"
     },
-    "notes": "The video alternates between medium wide tracking shots and punchy close-ups focused on the expressive Lego-like character's face. The high-contrast dark sci-fi background with luminous circuit traces creates a clean, readable miniature world."
+    "notes": "Rapid switches between dynamic full-body staging and expressive front-facing close-ups keep the technical explanation energetic. Crisp rim lighting against a dark cybernetic backdrop makes the blocky toy-style character pop cleanly."
    },
    "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
    "domain": "",
    "category": "",
-   "notes": "The video alternates between medium wide tracking shots and punchy close-ups focused on the expressive Lego-like character's face. The high-contrast dark sci-fi background with luminous circuit traces creates a clean, readable miniature world.",
+   "notes": "Rapid switches between dynamic full-body staging and expressive front-facing close-ups keep the technical explanation energetic. Crisp rim lighting against a dark cybernetic backdrop makes the blocky toy-style character pop cleanly.",
    "mode": "how_cars_video_games_3d_graphics_sto_09b2e401",
-   "learned": "2026-12-15"
+   "learned": "2026-12-25"
   }
  }
 }
