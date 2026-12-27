@@ -27066,129 +27066,493 @@
    },
    "source": "learned",
    "added": "2026-12-26"
+  },
+  "glove": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "ellipse",
+      "c": [
+       52.0,
+       84.0
+      ],
+      "rx": 22.0,
+      "ry": 4.0,
+      "fill": "#E2E8F0",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       40.0,
+       48.0,
+       34.0,
+       16.0
+      ],
+      "radius": 4.0,
+      "fill": "#E84118",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       40.0,
+       18.0,
+       34.0,
+       48.0
+      ],
+      "radius": 17.0,
+      "fill": "#FF4757",
+      "stroke": "#2F3542",
+      "w": 3.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       66.0,
+       30.0
+      ],
+      "rx": 2.5,
+      "ry": 7.0,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        42.0,
+        39.0
+       ],
+       [
+        32.0,
+        37.0
+       ],
+       [
+        25.0,
+        40.0
+       ],
+       [
+        21.0,
+        45.0
+       ],
+       [
+        23.0,
+        50.0
+       ],
+       [
+        29.0,
+        53.0
+       ],
+       [
+        42.0,
+        52.0
+       ]
+      ],
+      "fill": "#FF4757",
+      "stroke": "#2F3542",
+      "w": 3.5
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       27.0,
+       43.0
+      ],
+      "rx": 2.5,
+      "ry": 1.5,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       36.0,
+       62.0,
+       42.0,
+       16.0
+      ],
+      "radius": 8.0,
+      "fill": "#FFFFFF",
+      "stroke": "#2F3542",
+      "w": 3.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        44.0,
+        66.0
+       ],
+       [
+        44.0,
+        74.0
+       ]
+      ],
+      "stroke": "#DCDDE1",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        52.0,
+        66.0
+       ],
+       [
+        52.0,
+        74.0
+       ]
+      ],
+      "stroke": "#DCDDE1",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        60.0,
+        66.0
+       ],
+       [
+        60.0,
+        74.0
+       ]
+      ],
+      "stroke": "#DCDDE1",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        68.0,
+        66.0
+       ],
+       [
+        68.0,
+        74.0
+       ]
+      ],
+      "stroke": "#DCDDE1",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        41.0,
+        64.0
+       ],
+       [
+        73.0,
+        64.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 1.5
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-27"
+  },
+  "pipe": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "poly",
+      "pts": [
+       [
+        16.0,
+        32.0
+       ],
+       [
+        84.0,
+        32.0
+       ],
+       [
+        84.0,
+        52.0
+       ],
+       [
+        60.0,
+        52.0
+       ],
+       [
+        60.0,
+        76.0
+       ],
+       [
+        40.0,
+        76.0
+       ],
+       [
+        40.0,
+        52.0
+       ],
+       [
+        16.0,
+        52.0
+       ]
+      ],
+      "fill": "#22D3EE",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       16.5,
+       43.0,
+       23.5,
+       8.5
+      ],
+      "radius": 0,
+      "fill": "#0891B2",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       60.0,
+       43.0,
+       23.5,
+       8.5
+      ],
+      "radius": 0,
+      "fill": "#0891B2",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       50.0,
+       52.0,
+       9.5,
+       23.5
+      ],
+      "radius": 0,
+      "fill": "#0891B2",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       17.0,
+       34.0,
+       66.0,
+       3.0
+      ],
+      "radius": 1.0,
+      "fill": "#E0F2FE",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       42.0,
+       52.0,
+       3.0,
+       23.0
+      ],
+      "radius": 1.0,
+      "fill": "#E0F2FE",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       9.0,
+       27.0,
+       8.0,
+       30.0
+      ],
+      "radius": 3.0,
+      "fill": "#F59E0B",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       11.0,
+       29.0,
+       4.0,
+       3.0
+      ],
+      "radius": 1.0,
+      "fill": "#FEF08A",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       83.0,
+       27.0,
+       8.0,
+       30.0
+      ],
+      "radius": 3.0,
+      "fill": "#F59E0B",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       85.0,
+       29.0,
+       4.0,
+       3.0
+      ],
+      "radius": 1.0,
+      "fill": "#FEF08A",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       35.0,
+       75.0,
+       30.0,
+       8.0
+      ],
+      "radius": 3.0,
+      "fill": "#F59E0B",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       37.0,
+       77.0,
+       3.0,
+       4.0
+      ],
+      "radius": 1.0,
+      "fill": "#FEF08A",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       34.0,
+       26.0,
+       32.0,
+       32.0
+      ],
+      "radius": 4.0,
+      "fill": "#F59E0B",
+      "stroke": "#0F172A",
+      "w": 3.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       35.5,
+       43.0,
+       29.0,
+       13.5
+      ],
+      "radius": 2.0,
+      "fill": "#D97706",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       37.0,
+       28.0,
+       26.0,
+       3.0
+      ],
+      "radius": 1.0,
+      "fill": "#FEF08A",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       41.0,
+       34.0
+      ],
+      "r": 2.0,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       59.0,
+       34.0
+      ],
+      "r": 2.0,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       41.0,
+       50.0
+      ],
+      "r": 2.0,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       59.0,
+       50.0
+      ],
+      "r": 2.0,
+      "fill": "#0F172A",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        84.0
+       ],
+       [
+        56.0,
+        91.0
+       ],
+       [
+        50.0,
+        96.0
+       ],
+       [
+        44.0,
+        91.0
+       ]
+      ],
+      "fill": "#38BDF8",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       48.0,
+       89.0
+      ],
+      "r": 1.0,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-27"
   }
  },
  "examples": [
-  {
-   "idea": "Rear wings create drag, but movable wings are banned.",
-   "objects": [
-    "f1_car",
-    "rear_wing"
-   ],
-   "motion": "Two race cars speed down a straightaway while a banned sign flashes over the rear wing.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "McLaren uses the driver's hand to alter airflow legally.",
-   "objects": [
-    "f1_car",
-    "glove",
-    "hole"
-   ],
-   "motion": "The cockpit view zooms in as the driver places a gloved hand over the intake hole.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Covering the hole channels air through a pipe to the wing.",
-   "objects": [
-    "f1_car",
-    "pipe",
-    "rear_wing"
-   ],
-   "motion": "A transparent car cutaway reveals air flowing through a duct to the rear wing to reduce drag.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Officials inspect the cockpit intake and declare it legal.",
-   "objects": [
-    "f1_car",
-    "hole"
-   ],
-   "motion": "An inspection device is held up to the cockpit vent to test the ducting.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Ferrari copies the trick by adding a pad to the glove.",
-   "objects": [
-    "f1_car",
-    "glove",
-    "hole"
-   ],
-   "motion": "A close-up displays a glove pad sealing the vent while the other hand steers.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Rivals complain after watching the single-handed steering on pit wall monitors.",
-   "objects": [
-    "monitor"
-   ],
-   "motion": "Team personnel sit before monitors displaying onboard footage of the driver covering the hole.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Teams vote to ban the hole, sealing it with a plate.",
-   "objects": [
-    "f1_car",
-    "screwdriver",
-    "plate",
-    "hole",
-    "glove"
-   ],
-   "motion": "A metal plate is screwed over the hole before showing another team using the technique.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Driver wonders what the red guideline on camera display means",
-   "objects": [
-    "car",
-    "dashboard_screen",
-    "red_line"
-   ],
-   "motion": "A magnifying glass zooms onto the glowing red line shown on the car dashboard screen.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Friend advises aligning the red line with the wall behind",
-   "objects": [
-    "car",
-    "wall",
-    "red_line",
-    "dashboard_screen"
-   ],
-   "motion": "An arrow points toward the boundary wall shown on the screen guide.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Car reverses until the red guideline meets the wall",
-   "objects": [
-    "car",
-    "wall",
-    "red_line"
-   ],
-   "motion": "The car slides in reverse until the red line touches the wall base.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Passenger opens the car trunk to check clearance",
-   "objects": [
-    "car",
-    "trunk_lid",
-    "wall"
-   ],
-   "motion": "The trunk lid pivots upward, narrowly missing the vertical wall.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
   {
    "idea": "Red line marks the boundary needed to fully open trunk",
    "objects": [
@@ -27496,6 +27860,121 @@
    "motion": "A character cutout pops up while a loading spinner rotates over his face.",
    "video": "noN6blhAXFU",
    "added": "2026-12-26"
+  },
+  {
+   "idea": "Driver covers a cockpit hole with one hand to go faster",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "glove"
+   ],
+   "motion": "A driver lifts a gloved hand from the steering wheel and covers a circular opening inside the cockpit.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "The rear wing creates drag that slows down the car",
+   "objects": [
+    "race_car",
+    "rear_wing"
+   ],
+   "motion": "Red vapor trails billow from the rear wing of the race car as it speeds down the straight.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Movable aerodynamic wings are banned so the driver moves instead",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "glove",
+    "rear_wing"
+   ],
+   "motion": "A banned sign appears over the wing as the driver places a hand over the vent.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Covering the hole channels air through an internal duct to reduce drag",
+   "objects": [
+    "race_car",
+    "pipe",
+    "rear_wing"
+   ],
+   "motion": "Blue airflow streams through a transparent internal tube leading directly to the rear wing.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Officials inspect the cockpit vent hole and confirm it is legal",
+   "objects": [
+    "race_car",
+    "glove"
+   ],
+   "motion": "An inspector inserts an inspection probe into the glowing intake hole.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Ferrari sews a pad onto the glove to seal the hole",
+   "objects": [
+    "glove",
+    "race_car",
+    "steering_wheel"
+   ],
+   "motion": "The camera zooms into a glove pad sealing flush against the circular cockpit intake.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Rival teams complain and vote to ban the system next season",
+   "objects": [
+    "monitor",
+    "screwdriver",
+    "metal_plate",
+    "race_car"
+   ],
+   "motion": "Engineers raise their hands in a meeting room, then a hand screws a metal plate over the vent.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Red Bull copies the hole system before the ban takes effect",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "glove"
+   ],
+   "motion": "A driver in a red glove presses against the cockpit vent while steering one-handed down the track.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Never having played the Grand Theft Auto video game",
+   "objects": [
+    "game_logo"
+   ],
+   "motion": "A colorful game logo graphic pops up and stays pinned over the speaker's chest.",
+   "video": "noN6blhAXFU",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Asking about his supposed video game character",
+   "objects": [
+    "videogame_character"
+   ],
+   "motion": "A cutout image of the muscular video game character slides in at the bottom.",
+   "video": "noN6blhAXFU",
+   "added": "2026-12-27"
+  },
+  {
+   "idea": "Hesitating and processing the unfamiliar question",
+   "objects": [
+    "loading_icon"
+   ],
+   "motion": "A digital loading wheel icon appears and spins over the speaker's forehead.",
+   "video": "noN6blhAXFU",
+   "added": "2026-12-27"
   }
  ],
  "wanted": {
@@ -27615,14 +28094,12 @@
   "spider_gear": 1,
   "label": 1,
   "f1_car": 1,
-  "glove": 3,
   "hole": 2,
-  "rear_wing": 2,
-  "pipe": 3,
-  "screwdriver": 3,
+  "rear_wing": 3,
+  "screwdriver": 4,
   "plate": 2,
   "trunk_lid": 1,
-  "metal_plate": 1,
+  "metal_plate": 2,
   "sticker": 1,
   "baby": 1,
   "firefighter": 1,
@@ -27634,7 +28111,9 @@
   "television": 1,
   "game_controller": 1,
   "character_art": 1,
-  "loading_icon": 1
+  "loading_icon": 2,
+  "game_logo": 1,
+  "videogame_character": 1
  },
  "attempts": {
   "microscope": 3,
