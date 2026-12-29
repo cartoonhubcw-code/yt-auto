@@ -27550,128 +27550,241 @@
    },
    "source": "learned",
    "added": "2026-12-27"
+  },
+  "screwdriver": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       94.0
+      ],
+      "rx": 18.0,
+      "ry": 3.5,
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        47.0,
+        11.0
+       ],
+       [
+        53.0,
+        11.0
+       ],
+       [
+        54.0,
+        18.0
+       ],
+       [
+        54.0,
+        48.0
+       ],
+       [
+        46.0,
+        48.0
+       ],
+       [
+        46.0,
+        18.0
+       ]
+      ],
+      "fill": "#E2E8F0",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        50.0,
+        11.0
+       ],
+       [
+        53.0,
+        11.0
+       ],
+       [
+        54.0,
+        18.0
+       ],
+       [
+        54.0,
+        48.0
+       ],
+       [
+        50.0,
+        48.0
+       ]
+      ],
+      "fill": "#CBD5E1",
+      "w": 1.2
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        47.0,
+        11.0
+       ],
+       [
+        53.0,
+        11.0
+       ]
+      ],
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        48.0,
+        16.0
+       ],
+       [
+        48.0,
+        46.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       44.0,
+       44.0,
+       12.0,
+       6.0
+      ],
+      "radius": 1.5,
+      "fill": "#94A3B8",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       42.0,
+       48.0,
+       16.0,
+       8.0
+      ],
+      "radius": 2.0,
+      "fill": "#F59E0B",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       36.0,
+       54.0,
+       28.0,
+       35.0
+      ],
+      "radius": 10.0,
+      "fill": "#FBBF24",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       40.0,
+       53.0,
+       20.0,
+       4.0
+      ],
+      "radius": 2.0,
+      "fill": "#D97706",
+      "stroke": "#1E293B",
+      "w": 1.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       39.0,
+       61.0,
+       3.5,
+       17.0
+      ],
+      "radius": 1.5,
+      "fill": "#1E293B",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       47.0,
+       60.0,
+       6.0,
+       21.0
+      ],
+      "radius": 3.0,
+      "fill": "#1E293B",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       57.5,
+       61.0,
+       3.5,
+       17.0
+      ],
+      "radius": 1.5,
+      "fill": "#1E293B",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       48.5,
+       62.0,
+       1.5,
+       16.0
+      ],
+      "radius": 0.75,
+      "fill": "#475569",
+      "w": 1.2
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       38.5,
+       70.0
+      ],
+      "rx": 1.0,
+      "ry": 6.0,
+      "fill": "#FEF08A",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       44.0,
+       87.0,
+       12.0,
+       3.0
+      ],
+      "radius": 1.5,
+      "fill": "#F59E0B",
+      "stroke": "#1E293B",
+      "w": 1.5
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-29"
   }
  },
  "examples": [
-  {
-   "idea": "Red line marks the boundary needed to fully open trunk",
-   "objects": [
-    "car",
-    "trunk_lid",
-    "wall",
-    "red_line"
-   ],
-   "motion": "An arc sweeps from the car rear to the red line matching the trunk door swing.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Reversing beyond the line would cause the trunk to hit",
-   "objects": [
-    "car",
-    "trunk_lid",
-    "wall"
-   ],
-   "motion": "The car moves past the boundary and the opening trunk lid bumps the wall with an impact graphic.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Driver is impressed by the handy parking camera feature",
-   "objects": [
-    "car"
-   ],
-   "motion": "A smiling checkmark icon pops up above the car.",
-   "video": "EL7Gzg51SfE",
-   "added": "2026-12-24"
-  },
-  {
-   "idea": "Driver covers cockpit hole with gloved hand while racing",
-   "objects": [
-    "race_car",
-    "glove",
-    "steering_wheel"
-   ],
-   "motion": "A gloved hand lifts off the steering wheel to cover a glowing circular vent.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Rear wings cause drag on straight tracks",
-   "objects": [
-    "race_car",
-    "rear_wing"
-   ],
-   "motion": "Two race cars drive forward side-by-side as pink drag trails behind the rear wing.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "McLaren uses driver movement to bypass moving wing rules",
-   "objects": [
-    "race_car",
-    "glove",
-    "helmet"
-   ],
-   "motion": "The driver in the cockpit reaches out a gloved hand to cover the side duct.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Covering the hole diverts airflow through internal pipes to stall the wing",
-   "objects": [
-    "race_car",
-    "pipe",
-    "rear_wing",
-    "helmet"
-   ],
-   "motion": "The car turns transparent, showing airflow traveling through a cabin pipe to the rear wing.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Officials inspect the duct and declare it legal",
-   "objects": [
-    "race_car",
-    "glove"
-   ],
-   "motion": "An inspector shines a flashlight into the cabin vent hole to examine the opening.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Ferrari copies the system with a pad stitched onto racing gloves",
-   "objects": [
-    "race_car",
-    "glove",
-    "steering_wheel"
-   ],
-   "motion": "The camera zooms into the glove pad sealing the duct as the driver steers one-handed.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Teams vote to ban the system for the next season",
-   "objects": [
-    "monitor",
-    "screwdriver",
-    "metal_plate"
-   ],
-   "motion": "Team members raise hands in front of monitors before a screwdriver fastens a plate over the hole.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Red Bull adopts the banned design during the remaining races",
-   "objects": [
-    "race_car",
-    "glove",
-    "steering_wheel"
-   ],
-   "motion": "A driver in a white race car covers the intake duct with a red glove while driving.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-25"
-  },
   {
    "idea": "Notice a baby on board sticker and keep a safe distance",
    "objects": [
@@ -27975,6 +28088,120 @@
    "motion": "A digital loading wheel icon appears and spins over the speaker's forehead.",
    "video": "noN6blhAXFU",
    "added": "2026-12-27"
+  },
+  {
+   "idea": "Driver covers a cockpit hole with one hand while driving",
+   "objects": [
+    "race_car",
+    "steering_wheel",
+    "glove"
+   ],
+   "motion": "A gloved hand lifts off the steering wheel to cover a glowing blue cockpit vent.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "McLaren car overtakes another car on the straight",
+   "objects": [
+    "race_car",
+    "helmet"
+   ],
+   "motion": "The black car pulls ahead of the white car while racing down the straightaway.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Driver movement bypasses the ban on movable wings",
+   "objects": [
+    "rear_wing",
+    "glove",
+    "race_car"
+   ],
+   "motion": "A banned sign appears over the rear wing before transitioning to the cockpit glove.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Airflow redirects through a pipe to stall rear wing",
+   "objects": [
+    "race_car",
+    "helmet",
+    "pipe",
+    "rear_wing"
+   ],
+   "motion": "An x-ray view reveals airflow traveling down an internal pipe to the rear wing.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Ferrari copies system by adding a pad to driver glove",
+   "objects": [
+    "glove",
+    "steering_wheel",
+    "race_car"
+   ],
+   "motion": "The view zooms into a specialized glove pad sealing the cockpit intake hole.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Rival team boss complains about driving with one hand",
+   "objects": [
+    "monitor",
+    "race_car"
+   ],
+   "motion": "Team personnel seated at pit wall monitors gesture toward the screen showing the cockpit.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Teams vote to ban the system starting next year",
+   "objects": [
+    "monitor",
+    "screwdriver",
+    "race_car"
+   ],
+   "motion": "Team delegates raise hands to vote before a screwdriver secures a metal cover over the vent.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Red Bull implements the same trick before the ban",
+   "objects": [
+    "race_car",
+    "glove",
+    "steering_wheel"
+   ],
+   "motion": "A red-gloved driver seals the cockpit vent with one hand while steering down the track.",
+   "video": "hTZo0fjAMZw",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Never playing Grand Theft Auto video game",
+   "objects": [
+    "logo"
+   ],
+   "motion": "A colorful video game logo graphic remains anchored over his chest.",
+   "video": "noN6blhAXFU",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Being asked about his rumored character in the game",
+   "objects": [
+    "fighter"
+   ],
+   "motion": "A cut-out illustration of a muscular fighter pops onto the screen.",
+   "video": "noN6blhAXFU",
+   "added": "2026-12-29"
+  },
+  {
+   "idea": "Struggling to remember information about the character",
+   "objects": [
+    "loading_icon"
+   ],
+   "motion": "A white loading spinner appears and rotates in place over his forehead.",
+   "video": "noN6blhAXFU",
+   "added": "2026-12-29"
   }
  ],
  "wanted": {
@@ -28095,8 +28322,7 @@
   "label": 1,
   "f1_car": 1,
   "hole": 2,
-  "rear_wing": 3,
-  "screwdriver": 4,
+  "rear_wing": 4,
   "plate": 2,
   "trunk_lid": 1,
   "metal_plate": 2,
@@ -28106,14 +28332,15 @@
   "rescue_tool": 1,
   "flashlight": 1,
   "chair": 1,
-  "logo": 1,
+  "logo": 2,
   "barbell": 1,
   "television": 1,
   "game_controller": 1,
   "character_art": 1,
-  "loading_icon": 2,
+  "loading_icon": 3,
   "game_logo": 1,
-  "videogame_character": 1
+  "videogame_character": 1,
+  "fighter": 1
  },
  "attempts": {
   "microscope": 3,
