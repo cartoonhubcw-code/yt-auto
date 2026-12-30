@@ -27786,57 +27786,6 @@
  },
  "examples": [
   {
-   "idea": "Notice a baby on board sticker and keep a safe distance",
-   "objects": [
-    "car",
-    "sticker"
-   ],
-   "motion": "A yellow diamond sticker slides onto the rear windshield of a car.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "The sticker is not decorative but serves an important safety purpose",
-   "objects": [
-    "car",
-    "sticker"
-   ],
-   "motion": "The sticker pulses brightly with an alert outline on the car.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "It informs other motorists that an infant is traveling inside",
-   "objects": [
-    "car",
-    "baby"
-   ],
-   "motion": "The car becomes transparent to reveal a baby smiling in a child seat.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Trailing drivers should slow down and maintain extra following distance",
-   "objects": [
-    "car",
-    "steering_wheel"
-   ],
-   "motion": "Hands turn a steering wheel as the following car brakes to increase space.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "In crashes it signals rescue teams that an infant is present",
-   "objects": [
-    "car",
-    "sticker",
-    "firefighter"
-   ],
-   "motion": "A firefighter rushes toward a crashed car and spots the sticker.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
    "idea": "First responders prioritize searching for and rescuing the child inside",
    "objects": [
     "car",
@@ -28202,6 +28151,60 @@
    "motion": "A white loading spinner appears and rotates in place over his forehead.",
    "video": "noN6blhAXFU",
    "added": "2026-12-29"
+  },
+  {
+   "idea": "A person salutes a passing car with black plates.",
+   "objects": [
+    "person",
+    "car",
+    "license_plate"
+   ],
+   "motion": "The car slides horizontally across the screen while the person raises a hand to salute.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-30"
+  },
+  {
+   "idea": "True military plates feature an upward-pointing broad arrow.",
+   "objects": [
+    "military_truck",
+    "license_plate",
+    "arrow_symbol"
+   ],
+   "motion": "The broad arrow zooms in to highlight its position on the license plate.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-30"
+  },
+  {
+   "idea": "Black plates with yellow numbers mean commercial rental cars.",
+   "objects": [
+    "car",
+    "license_plate",
+    "rental_car_key"
+   ],
+   "motion": "A rental key pops up beside a black license plate with yellow text.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-30"
+  },
+  {
+   "idea": "Saluting a self-drive rental car confuses the driver inside.",
+   "objects": [
+    "person",
+    "car",
+    "question_mark"
+   ],
+   "motion": "Question marks bounce above the driver as the bystander salutes.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-30"
+  },
+  {
+   "idea": "Always check for the military arrow symbol before saluting.",
+   "objects": [
+    "arrow_symbol",
+    "checkmark"
+   ],
+   "motion": "A green checkmark stamps down onto the screen next to the arrow symbol.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-30"
   }
  ],
  "wanted": {
@@ -28340,7 +28343,13 @@
   "loading_icon": 3,
   "game_logo": 1,
   "videogame_character": 1,
-  "fighter": 1
+  "fighter": 1,
+  "license_plate": 1,
+  "military_truck": 1,
+  "arrow_symbol": 1,
+  "rental_car_key": 1,
+  "question_mark": 1,
+  "checkmark": 1
  },
  "attempts": {
   "microscope": 3,
