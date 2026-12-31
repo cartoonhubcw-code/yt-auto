@@ -27782,86 +27782,326 @@
    },
    "source": "learned",
    "added": "2026-12-29"
+  },
+  "rear_wing": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "rect",
+      "p": [
+       26.0,
+       74.0,
+       48.0,
+       8.0
+      ],
+      "radius": 4.0,
+      "fill": "#334155",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        36.0,
+        74.0
+       ],
+       [
+        40.0,
+        50.0
+       ],
+       [
+        45.0,
+        50.0
+       ],
+       [
+        42.0,
+        74.0
+       ]
+      ],
+      "fill": "#64748B",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        64.0,
+        74.0
+       ],
+       [
+        60.0,
+        50.0
+       ],
+       [
+        55.0,
+        50.0
+       ],
+       [
+        58.0,
+        74.0
+       ]
+      ],
+      "fill": "#64748B",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       32.0,
+       78.0
+      ],
+      "r": 2.0,
+      "fill": "#94A3B8",
+      "stroke": "#1E293B",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       68.0,
+       78.0
+      ],
+      "r": 2.0,
+      "fill": "#94A3B8",
+      "stroke": "#1E293B",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        18.0,
+        45.0
+       ],
+       [
+        50.0,
+        49.0
+       ],
+       [
+        82.0,
+        45.0
+       ],
+       [
+        82.0,
+        53.0
+       ],
+       [
+        50.0,
+        57.0
+       ],
+       [
+        18.0,
+        53.0
+       ]
+      ],
+      "fill": "#EF4444",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        22.0,
+        47.0
+       ],
+       [
+        50.0,
+        51.0
+       ],
+       [
+        78.0,
+        47.0
+       ]
+      ],
+      "stroke": "#FCA5A5",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        20.0,
+        33.0
+       ],
+       [
+        50.0,
+        36.0
+       ],
+       [
+        80.0,
+        33.0
+       ],
+       [
+        80.0,
+        40.0
+       ],
+       [
+        50.0,
+        43.0
+       ],
+       [
+        20.0,
+        40.0
+       ]
+      ],
+      "fill": "#DC2626",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        24.0,
+        35.0
+       ],
+       [
+        50.0,
+        38.0
+       ],
+       [
+        76.0,
+        35.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        12.0,
+        28.0
+       ],
+       [
+        22.0,
+        24.0
+       ],
+       [
+        22.0,
+        58.0
+       ],
+       [
+        14.0,
+        62.0
+       ],
+       [
+        12.0,
+        54.0
+       ]
+      ],
+      "fill": "#EF4444",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        14.0,
+        35.0
+       ],
+       [
+        20.0,
+        32.0
+       ],
+       [
+        20.0,
+        42.0
+       ],
+       [
+        14.0,
+        45.0
+       ]
+      ],
+      "fill": "#FACC15",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       17.0,
+       29.0
+      ],
+      "r": 1.5,
+      "fill": "#1E293B",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        88.0,
+        28.0
+       ],
+       [
+        78.0,
+        24.0
+       ],
+       [
+        78.0,
+        58.0
+       ],
+       [
+        86.0,
+        62.0
+       ],
+       [
+        88.0,
+        54.0
+       ]
+      ],
+      "fill": "#EF4444",
+      "stroke": "#1E293B",
+      "w": 3.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        86.0,
+        35.0
+       ],
+       [
+        80.0,
+        32.0
+       ],
+       [
+        80.0,
+        42.0
+       ],
+       [
+        86.0,
+        45.0
+       ]
+      ],
+      "fill": "#FACC15",
+      "stroke": "#1E293B",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       83.0,
+       29.0
+      ],
+      "r": 1.5,
+      "fill": "#1E293B",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2026-12-31"
   }
  },
  "examples": [
-  {
-   "idea": "First responders prioritize searching for and rescuing the child inside",
-   "objects": [
-    "car",
-    "firefighter",
-    "baby",
-    "rescue_tool"
-   ],
-   "motion": "The firefighter uses a rescue tool to open the car door and reach the baby.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "The sticker remains a crucial life-saving indicator on the road",
-   "objects": [
-    "car",
-    "sticker"
-   ],
-   "motion": "The yellow sticker zooms toward the center of the frame on the car.",
-   "video": "-JUm17qYp40",
-   "added": "2026-12-25"
-  },
-  {
-   "idea": "Driver covers cockpit hole while driving to gain speed",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "glove",
-    "hole"
-   ],
-   "motion": "A gloved hand moves from the steering wheel to cover an open circular hole.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Rear wing creates drag on straights, slowing down the car",
-   "objects": [
-    "race_car",
-    "wing"
-   ],
-   "motion": "Two cars race down a track while bright pink drag trails stream from the rear wing.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Driver covers internal duct to redirect air to rear wing",
-   "objects": [
-    "race_car",
-    "pipe",
-    "wing"
-   ],
-   "motion": "Air flows into the cockpit when open, but shoots through an internal pipe to the rear wing when closed.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Officials inspect the cockpit intake system and deem it legal",
-   "objects": [
-    "race_car",
-    "hole",
-    "flashlight"
-   ],
-   "motion": "A gloved hand shines a light into the cockpit duct to inspect the mechanism.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Rival team sews pad onto glove to seal the intake",
-   "objects": [
-    "glove",
-    "hole",
-    "steering_wheel"
-   ],
-   "motion": "A closeup shows a fabric pad stitched to the glove pressing against the intake rim.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
   {
    "idea": "Team boss watches footage and complains about safety risks",
    "objects": [
@@ -28205,6 +28445,84 @@
    "motion": "A green checkmark stamps down onto the screen next to the arrow symbol.",
    "video": "_nf7E3Cpdfo",
    "added": "2026-12-30"
+  },
+  {
+   "idea": "Prompting viewers to subscribe and like the video",
+   "objects": [
+    "thumbs_up",
+    "bell"
+   ],
+   "motion": "A social media action bar pops up with thumbs up and notification bell icons.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-31"
+  },
+  {
+   "idea": "An arrow symbol originally marked British army property",
+   "objects": [
+    "arrow",
+    "tea_cup"
+   ],
+   "motion": "A black arrow stamp drips paint downwards across a surface into a teacup.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-31"
+  },
+  {
+   "idea": "Rental car identification badge for self-drive vehicles",
+   "objects": [
+    "sun",
+    "palm_tree"
+   ],
+   "motion": "A circular logo badge containing a sun and palm trees appears over the car side.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2026-12-31"
+  },
+  {
+   "idea": "Foot depresses the clutch pedal to start the disengagement process",
+   "objects": [
+    "foot",
+    "clutch_pedal"
+   ],
+   "motion": "The foot moves downward, pushing the clutch pedal inwards.",
+   "video": "iTbO6KBNuX4",
+   "added": "2026-12-31"
+  },
+  {
+   "idea": "Master cylinder pushes hydraulic fluid through the fluid line",
+   "objects": [
+    "clutch_pedal",
+    "master_cylinder",
+    "hydraulic_fluid_line"
+   ],
+   "motion": "The pedal linkage pushes the piston in the master cylinder, forcing fluid through the pipe.",
+   "video": "iTbO6KBNuX4",
+   "added": "2026-12-31"
+  },
+  {
+   "idea": "Slave cylinder moves the pressure plate away from the flywheel",
+   "objects": [
+    "hydraulic_fluid_line",
+    "slave_cylinder",
+    "clutch_pressure_plate",
+    "clutch_disc",
+    "flywheel"
+   ],
+   "motion": "Pressurized fluid pushes the slave cylinder piston, lifting the pressure plate and separating the clutch disc from the flywheel.",
+   "video": "iTbO6KBNuX4",
+   "added": "2026-12-31"
+  },
+  {
+   "idea": "Releasing the clutch pedal re-engages the clutch disc to flywheel",
+   "objects": [
+    "foot",
+    "clutch_pedal",
+    "master_cylinder",
+    "slave_cylinder",
+    "clutch_pressure_plate",
+    "clutch_disc"
+   ],
+   "motion": "The foot lifts off the pedal, allowing fluid to return and bringing the clutch disc back against the flywheel.",
+   "video": "iTbO6KBNuX4",
+   "added": "2026-12-31"
   }
  ],
  "wanted": {
@@ -28263,8 +28581,8 @@
   "circle": 2,
   "stopwatch": 2,
   "ball": 2,
-  "foot": 1,
-  "thumbs_up": 2,
+  "foot": 2,
+  "thumbs_up": 3,
   "puppy": 1,
   "binoculars": 1,
   "food_bowl": 1,
@@ -28325,7 +28643,6 @@
   "label": 1,
   "f1_car": 1,
   "hole": 2,
-  "rear_wing": 4,
   "plate": 2,
   "trunk_lid": 1,
   "metal_plate": 2,
@@ -28349,7 +28666,15 @@
   "arrow_symbol": 1,
   "rental_car_key": 1,
   "question_mark": 1,
-  "checkmark": 1
+  "checkmark": 1,
+  "tea_cup": 1,
+  "palm_tree": 1,
+  "clutch_pedal": 1,
+  "master_cylinder": 1,
+  "hydraulic_fluid_line": 1,
+  "slave_cylinder": 1,
+  "clutch_pressure_plate": 1,
+  "clutch_disc": 1
  },
  "attempts": {
   "microscope": 3,
@@ -28362,7 +28687,8 @@
   "grain": 3,
   "worker": 3,
   "silo": 3,
-  "smooth_tyre": 1
+  "smooth_tyre": 1,
+  "thumbs_up": 1
  },
  "actions": [
   "appear",
