@@ -998,62 +998,6 @@
    "quality": "winning",
    "hook": {
     "seconds": 2.0,
-    "pattern": "direct conceptual hook explaining complex tech simply",
-    "text_style": "concise"
-   },
-   "structure": [
-    {
-     "beat": "hook",
-     "seconds": 3,
-     "shown": "MOSFET transistor closeup",
-     "motion": "quick zoom"
-    },
-    {
-     "beat": "setup",
-     "seconds": 10,
-     "shown": "microprocessor architecture diagram",
-     "motion": "pan"
-    },
-    {
-     "beat": "payoff",
-     "seconds": 15,
-     "shown": "real-time game physics rendering",
-     "motion": "highlight"
-    }
-   ],
-   "pacing": {
-    "avg_shot_seconds": 2.5,
-    "cuts_per_minute": 24
-   },
-   "visual_language": "Clean high-contrast tech diagrams with clear focal subjects and kinetic text.",
-   "animation_moves": [
-    "slow push-in",
-    "word-synced highlight",
-    "scale reveal"
-   ],
-   "captions": "large bottom-center highlighted captions",
-   "voice": "confident, steady pace with technical hook emphasis",
-   "audio_bed": "subtle ambient tech electronic bed",
-   "avoid": [
-    "clickbait exaggeration",
-    "cluttered text",
-    "slow 5-second intro"
-   ],
-   "why_it_works": "Strong curiosity gap in title combined with immediate visual payoff of how everyday high-tech hardware actually operates.",
-   "id": "GG9kzfI8uoo",
-   "source": "youtube_meta",
-   "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
-   "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
-   "domain": "",
-   "category": "",
-   "views": 0,
-   "title": "How Cars, Video Games and Gadgets Actually Work",
-   "learned": "2026-12-14"
-  },
-  {
-   "quality": "winning",
-   "hook": {
-    "seconds": 2.0,
     "pattern": "High-stakes sports stat callout",
     "text_style": "bold punchy shock-value statement"
    },
@@ -1163,6 +1107,175 @@
    "views": 4640,
    "title": "Martin St. Louis Was So Unwanted, the Calgary Flames Paid Him to Leave #NHL",
    "learned": "2026-12-14"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.0,
+    "pattern": "direct conceptual hook explaining complex tech simply",
+    "text_style": "concise"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 3,
+     "shown": "MOSFET transistor closeup",
+     "motion": "quick zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 10,
+     "shown": "microprocessor architecture diagram",
+     "motion": "pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15,
+     "shown": "real-time game physics rendering",
+     "motion": "highlight"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.5,
+    "cuts_per_minute": 24
+   },
+   "visual_language": "Clean high-contrast tech diagrams with clear focal subjects and kinetic text.",
+   "animation_moves": [
+    "slow push-in",
+    "word-synced highlight",
+    "scale reveal"
+   ],
+   "captions": "large bottom-center highlighted captions",
+   "voice": "confident, steady pace with technical hook emphasis",
+   "audio_bed": "subtle ambient tech electronic bed",
+   "avoid": [
+    "clickbait exaggeration",
+    "cluttered text",
+    "slow 5-second intro"
+   ],
+   "why_it_works": "Strong curiosity gap in title combined with immediate visual payoff of how everyday high-tech hardware actually operates.",
+   "id": "GG9kzfI8uoo",
+   "source": "youtube_meta",
+   "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
+   "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+   "domain": "",
+   "category": "",
+   "views": 0,
+   "title": "How Cars, Video Games and Gadgets Actually Work",
+   "learned": "2026-12-14"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "Micro-to-macro narrative perspective shift",
+    "text_style": "bold kinetic overlay"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "Zoom into a microscopic circuit board with a fast-moving glowing electron",
+     "motion": "rapid inward push-in"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8.0,
+     "shown": "Code turning into 3D wireframe mesh models of cars and game environments",
+     "motion": "seamless whip pan"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15.0,
+     "shown": "Full photorealistic render of a high-impact car crash in Blender",
+     "motion": "dynamic impact zoom with subtle screen shake"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 1.8,
+    "cuts_per_minute": 33
+   },
+   "visual_language": "High-tech 3D schematic aesthetics morphing into vibrant, high-fidelity game and rendering viewports.",
+   "animation_moves": [
+    "microscopic push-in",
+    "wireframe morph transition",
+    "kinetic particle trail"
+   ],
+   "captions": "dynamic single-word center captions with high-contrast background highlights",
+   "voice": "clear AI synthetic narration with rhythmic cadence and emphatic technical beats",
+   "audio_bed": "driving electronic synth bed paired with subtle electric spark sound effects",
+   "avoid": [
+    "dense unreadable code on screen",
+    "slow unedited hardware pan shots",
+    "monotone voice cadence"
+   ],
+   "why_it_works": "Humanizes abstract computer graphics hardware by framing computing as a fast-paced micro-adventure of an electron, delivering a strong visual payoff.",
+   "id": "ti-Jp0N4JNo",
+   "source": "youtube_meta",
+   "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
+   "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+   "domain": "",
+   "category": "",
+   "views": 11,
+   "title": "How Cars, Games, and Blender Work Inside Your Gadget",
+   "learned": "2026-12-31"
+  },
+  {
+   "quality": "winning",
+   "hook": {
+    "seconds": 2.5,
+    "pattern": "cross-domain curiosity connector",
+    "text_style": "bold high-contrast split headline"
+   },
+   "structure": [
+    {
+     "beat": "hook",
+     "seconds": 2.5,
+     "shown": "Rapid 3-way split-screen of a supercar radiator, Blender smoke simulation, and smartphone vapor chamber",
+     "motion": "whip-pan snap zoom"
+    },
+    {
+     "beat": "setup",
+     "seconds": 8.5,
+     "shown": "Fluid dynamics math equations transforming into color-coded thermal airflow vectors",
+     "motion": "slow push-in with element pop-ins"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 15.0,
+     "shown": "Exploded 3D schematics revealing identical cooling principles across all three technologies",
+     "motion": "3D rotational sweep and highlight pulse"
+    }
+   ],
+   "pacing": {
+    "avg_shot_seconds": 2.2,
+    "cuts_per_minute": 27
+   },
+   "visual_language": "Sleek dark-mode technical schematics with vibrant thermal heatmap highlights and clean kinetic typography.",
+   "animation_moves": [
+    "split-screen transition",
+    "3D schematic explode",
+    "heatmap highlight sweep",
+    "kinetic text reveal"
+   ],
+   "captions": "bold bottom-center captions with active word-level highlighting",
+   "voice": "precise, authoritative AI narration with steady pacing and clear technical emphasis",
+   "audio_bed": "modern pulsing synth-ambient track with crisp UI sound effects",
+   "avoid": [
+    "overly dense mathematical equations without visual translation",
+    "slow non-visual intros",
+    "cluttered multi-topic screen overlays"
+   ],
+   "why_it_works": "Unites three popular but seemingly unrelated subjects (supercars, video games, gadgets) under a single surprising core concept (fluid dynamics), immediately triggering curiosity and high viewer retention.",
+   "id": "RmCa7j-9D5o",
+   "source": "youtube_meta",
+   "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
+   "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
+   "domain": "",
+   "category": "",
+   "views": 0,
+   "title": "How Cars, Video Games, 3D Graphics and Gadgets Work",
+   "learned": "2026-12-31"
   }
  ]
 }
