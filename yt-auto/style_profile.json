@@ -515,8 +515,8 @@
    "format": "vertical",
    "source": "gemini",
    "style": {
-    "shot_len": 2.8,
-    "hook_shot_len": 1.5,
+    "shot_len": 2.2,
+    "hook_shot_len": 2.5,
     "zoom": 0.07,
     "transition": 0.15,
     "studio": true,
@@ -525,8 +525,9 @@
    },
    "visual_types": [
     "voxel 3d animation",
-    "cyberpunk sci-fi corridor",
-    "neon wireframe aesthetic"
+    "cyberpunk tech lab aesthetic",
+    "low-poly blocky character",
+    "neon glowing circuit accents"
    ],
    "visual_blueprint": {
     "dimension": "3d_world",
@@ -534,23 +535,23 @@
      "rig_style": "blocky_voxel",
      "face_style": "minimal",
      "body_proportions": "standard",
-     "outfit_detail": "blue buttoned collared jacket over white shirt and grey trousers",
+     "outfit_detail": "blue buttoned or zip jacket with collar over shirt and grey trousers",
      "accessories": [
       "glasses"
      ],
-     "acting_energy": "tense_suspenseful"
+     "acting_energy": "slapstick_energetic"
     },
     "world_blueprint": {
      "env_archetype": "tech_lab",
-     "architecture_detail": "dark industrial electronic corridor with neon teal grid patterns, linear floor circuits, and computer towers",
+     "architecture_detail": "dark futuristic circuit city grid with glowing neon blue and red floor tracks, geometric block towers, and server rack walls",
      "lighting_mood": "night",
      "atmosphere": "clear",
      "palette": {
-      "sky_top": "#051313",
-      "sky_horizon": "#0f423d",
-      "ground": "#141414",
-      "wall": "#0b1c1d",
-      "accent": "#00e5ff"
+      "sky_top": "#002b28",
+      "sky_horizon": "#0a4740",
+      "ground": "#141416",
+      "wall": "#1b1d22",
+      "accent": "#00d2ff"
      },
      "key_props": [
       "lever",
@@ -561,14 +562,14 @@
     },
     "music_direction": {
      "music_style": "mystery_suspense",
-     "tempo_feel": "tense_sparse"
+     "tempo_feel": "fast_bouncy"
     },
-    "notes": "The animation uses dynamic switches between full-body tracking runs and tight, dramatic close-ups of the blocky character's face to build momentum. Contrast between deep teal shadows and electric cyan/red neon tracks creates a futuristic electronic circuit board atmosphere."
+    "notes": "Dynamic cuts alternate between sweeping side-profile tracking of the running character and dramatic front-facing close-ups to build pacing. High contrast lighting with glowing cyan and red neon floor tracks against matte dark block geometry gives depth to the low-poly tech environment."
    },
    "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
    "domain": "",
    "category": "",
-   "notes": "The animation uses dynamic switches between full-body tracking runs and tight, dramatic close-ups of the blocky character's face to build momentum. Contrast between deep teal shadows and electric cyan/red neon tracks creates a futuristic electronic circuit board atmosphere.",
+   "notes": "Dynamic cuts alternate between sweeping side-profile tracking of the running character and dramatic front-facing close-ups to build pacing. High contrast lighting with glowing cyan and red neon floor tracks against matte dark block geometry gives depth to the low-poly tech environment.",
    "mode": "how_cars_video_games_3d_graphics_sto_09b2e401",
    "learned": "2026-12-31"
   }

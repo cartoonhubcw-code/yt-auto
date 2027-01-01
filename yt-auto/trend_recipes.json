@@ -1165,53 +1165,73 @@
    "learned": "2026-12-14"
   },
   {
-   "quality": "winning",
+   "quality": "weak_cringe",
    "hook": {
-    "seconds": 2.5,
-    "pattern": "Micro-to-macro narrative perspective shift",
-    "text_style": "bold kinetic overlay"
+    "seconds": 4.0,
+    "pattern": "Action sprint opening accompanied by high-stakes narration",
+    "text_style": "Dramatic personification introducing a miniature scale metaphor"
    },
    "structure": [
     {
      "beat": "hook",
-     "seconds": 2.5,
-     "shown": "Zoom into a microscopic circuit board with a fast-moving glowing electron",
-     "motion": "rapid inward push-in"
+     "seconds": 4.0,
+     "shown": "Stylized blocky character running continuously through an abstract digital corridor",
+     "motion": "Tracking side-angle run cycle"
     },
     {
      "beat": "setup",
-     "seconds": 8.0,
-     "shown": "Code turning into 3D wireframe mesh models of cars and game environments",
-     "motion": "seamless whip pan"
+     "seconds": 10.0,
+     "shown": "Crosshair HUD transition focusing onto the character facing forward",
+     "motion": "Static target reticle overlay with zoom"
+    },
+    {
+     "beat": "build",
+     "seconds": 23.0,
+     "shown": "Character walking forward with glowing background elements altering state",
+     "motion": "Frontal medium tracking shot alternating with reaction close-ups"
+    },
+    {
+     "beat": "twist",
+     "seconds": 36.0,
+     "shown": "Character running past abstract blocks and platforms in an open digital set",
+     "motion": "Side profile trot alternating with low angle jumps"
     },
     {
      "beat": "payoff",
-     "seconds": 15.0,
-     "shown": "Full photorealistic render of a high-impact car crash in Blender",
-     "motion": "dynamic impact zoom with subtle screen shake"
+     "seconds": 55.0,
+     "shown": "Rhythmic running shot over glowing grid lines as technical data settles",
+     "motion": "Continuous medium shot tracking movement across neon pathways"
+    },
+    {
+     "beat": "loop",
+     "seconds": 66.0,
+     "shown": "Close-up facial framing concluding with a final technical punchline",
+     "motion": "Static talking-head close-up"
     }
    ],
    "pacing": {
-    "avg_shot_seconds": 1.8,
-    "cuts_per_minute": 33
+    "avg_shot_seconds": 3.7,
+    "cuts_per_minute": 16.0
    },
-   "visual_language": "High-tech 3D schematic aesthetics morphing into vibrant, high-fidelity game and rendering viewports.",
+   "visual_language": "Blocky, minimalist low-poly 3D character design set against dark cybernetic backgrounds with neon accent lines. Clean studio-style ambient lighting contrasts against saturated primary colored clothing and electronic floor markings.",
    "animation_moves": [
-    "microscopic push-in",
-    "wireframe morph transition",
-    "kinetic particle trail"
+    "Looped rigid character run cycle",
+    "Sudden HUD sniper reticle overlay",
+    "Abrupt focal length punch-in to character face",
+    "Vertical jumping action with arms raised",
+    "Repetitive lateral running loops over shifting grid lines"
    ],
-   "captions": "dynamic single-word center captions with high-contrast background highlights",
-   "voice": "clear AI synthetic narration with rhythmic cadence and emphatic technical beats",
-   "audio_bed": "driving electronic synth bed paired with subtle electric spark sound effects",
+   "captions": "Bottom-center aligned bold yellow text displaying word-by-word synchronized subtitles with minimal background obstruction.",
+   "voice": "Earnest documentary-style narration delivered at a measured, dramatic cadence without natural conversational pauses.",
+   "audio_bed": "Rhythmic electronic synthesizer pulses providing a persistent ambient cybernetic beat underneath speech.",
    "avoid": [
-    "dense unreadable code on screen",
-    "slow unedited hardware pan shots",
-    "monotone voice cadence"
+    "Repetitive, monotonous character running cycles that stall visual progression",
+    "Overly heavy scientific/technical jargon without clear visual metaphors on screen",
+    "Static mouth and face animations that make high-stakes dialogue feel unconvincing"
    ],
-   "why_it_works": "Humanizes abstract computer graphics hardware by framing computing as a fast-paced micro-adventure of an electron, delivering a strong visual payoff.",
+   "why_it_works": "The concept uses a lively personification of microscopic technical processes inside hardware to visualize complex concepts. However, it feels repetitive and low-retention due to rigid low-effort looping animations and an overly detached monologue delivery.",
    "id": "ti-Jp0N4JNo",
-   "source": "youtube_meta",
+   "source": "youtube",
    "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
    "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
    "domain": "",
@@ -1223,52 +1243,108 @@
   {
    "quality": "winning",
    "hook": {
-    "seconds": 2.5,
-    "pattern": "cross-domain curiosity connector",
-    "text_style": "bold high-contrast split headline"
+    "seconds": 8,
+    "pattern": "High-stakes scenario introduced immediately with vivid sensory imagery and urgent danger",
+    "text_style": "Dramatic declarative statement highlighting extreme performance and thermal thresholds"
    },
    "structure": [
     {
      "beat": "hook",
-     "seconds": 2.5,
-     "shown": "Rapid 3-way split-screen of a supercar radiator, Blender smoke simulation, and smartphone vapor chamber",
-     "motion": "whip-pan snap zoom"
+     "seconds": 8,
+     "shown": "Blocky character standing in a dark grid chamber as extreme stress scenario is announced",
+     "motion": "Static wide cuts to intense character reaction close-up"
     },
     {
-     "beat": "setup",
-     "seconds": 8.5,
-     "shown": "Fluid dynamics math equations transforming into color-coded thermal airflow vectors",
-     "motion": "slow push-in with element pop-ins"
+     "beat": "build",
+     "seconds": 8,
+     "shown": "Character observed through a circular tactical scope overlay while analyzing data",
+     "motion": "Simulated handheld tracking through sniper reticle"
+    },
+    {
+     "beat": "build",
+     "seconds": 8,
+     "shown": "Character scribbling mathematical equations on a digital tablet",
+     "motion": "Medium shot cut in to reveal legible technical formula"
     },
     {
      "beat": "payoff",
-     "seconds": 15.0,
-     "shown": "Exploded 3D schematics revealing identical cooling principles across all three technologies",
-     "motion": "3D rotational sweep and highlight pulse"
+     "seconds": 7,
+     "shown": "Character pulling a massive lever to enact mechanical cooling solution",
+     "motion": "Frontal push-in emphasizing physical effort"
+    },
+    {
+     "beat": "build",
+     "seconds": 11,
+     "shown": "Simulation environment resolving fluid particles inside a 3D software viewport",
+     "motion": "Wide shot cuts to victorious character celebration"
+    },
+    {
+     "beat": "twist",
+     "seconds": 9,
+     "shown": "Shift to consumer electronics problem where a handheld device overheats",
+     "motion": "Lighting shift to warm tones, quick cut to stressed facial expression"
+    },
+    {
+     "beat": "build",
+     "seconds": 10,
+     "shown": "Microscopic view through tactical reticle showing vapor chamber condensation",
+     "motion": "Scope tracking side to front perspective"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 9,
+     "shown": "Character operates mechanical switch to optimize internal thermal flow",
+     "motion": "Repetitive stylized lever action"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 8,
+     "shown": "System metric jumps to target smoothness as cooling stabilizes",
+     "motion": "Dual-arm celebration cut to relieved expression"
+    },
+    {
+     "beat": "lesson",
+     "seconds": 10,
+     "shown": "Character summarizes underlying unified physical law across different scales",
+     "motion": "Stable medium shot switching between wide stance and talking close-up"
+    },
+    {
+     "beat": "payoff",
+     "seconds": 8,
+     "shown": "Calm resolution beat where character sips an iced drink watching telemetry",
+     "motion": "Slow static sit-down framing"
+    },
+    {
+     "beat": "loop",
+     "seconds": 11,
+     "shown": "Final bridge statement linking macro machinery to pocket gadgets with exit wave",
+     "motion": "Medium shot closing into friendly sign-off gesture"
     }
    ],
    "pacing": {
-    "avg_shot_seconds": 2.2,
-    "cuts_per_minute": 27
+    "avg_shot_seconds": 4.5,
+    "cuts_per_minute": 13
    },
-   "visual_language": "Sleek dark-mode technical schematics with vibrant thermal heatmap highlights and clean kinetic typography.",
+   "visual_language": "Minimalist voxel/blocky 3D aesthetic featuring a neon-lit cyber grid environment. High contrast neon cyan and red lines set against matte dark surfaces, accented by tactical crosshair HUD overlays.",
    "animation_moves": [
-    "split-screen transition",
-    "3D schematic explode",
-    "heatmap highlight sweep",
-    "kinetic text reveal"
+    "Stepped keyframe voxel limb swings",
+    "Simulated crosshair sniper scope overlay",
+    "Abrupt camera cuts alternating wide and bust shots",
+    "Pop-up celebratory arm raises",
+    "Head tilt tracking changes",
+    "Texture swap facial expressions"
    ],
-   "captions": "bold bottom-center captions with active word-level highlighting",
-   "voice": "precise, authoritative AI narration with steady pacing and clear technical emphasis",
-   "audio_bed": "modern pulsing synth-ambient track with crisp UI sound effects",
+   "captions": "Bottom-center aligned bold sans-serif text, pulsing one to three words per beat in high-visibility yellow and white.",
+   "voice": "Authoritative, steady artificial intelligence baritone narration maintaining uniform documentary-style cadence.",
+   "audio_bed": "Subtle ambient hum and clean electronic mechanical foley accompanying narration.",
    "avoid": [
-    "overly dense mathematical equations without visual translation",
-    "slow non-visual intros",
-    "cluttered multi-topic screen overlays"
+    "Overly static wide shots that linger without character movement",
+    "Dense technical jargon without a clear visual metaphor",
+    "Unexpressive character models lacking clear reaction beats"
    ],
-   "why_it_works": "Unites three popular but seemingly unrelated subjects (supercars, video games, gadgets) under a single surprising core concept (fluid dynamics), immediately triggering curiosity and high viewer retention.",
+   "why_it_works": "The video maintains engagement by connecting an elite, high-performance spectacle directly to a common everyday frustration. Rapid cuts between tactical analysis views and punchy technical beats keep complex thermodynamic concepts fast-paced and visually digestible.",
    "id": "RmCa7j-9D5o",
-   "source": "youtube_meta",
+   "source": "youtube",
    "focus": "how_cars_video_games_3d_graphics_sto_09b2e401",
    "niche": "how cars, video games, 3D graphics (Blender) and gadgets work",
    "domain": "",
