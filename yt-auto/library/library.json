@@ -28103,173 +28103,6 @@
  },
  "examples": [
   {
-   "idea": "Team boss watches footage and complains about safety risks",
-   "objects": [
-    "screen",
-    "chair"
-   ],
-   "motion": "Spectators in headphones sit on chairs watching race footage of one-handed driving on a screen.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Teams vote to ban the cockpit hole for future seasons",
-   "objects": [
-    "chair"
-   ],
-   "motion": "Team representatives seated in a row raise their hands together to cast votes.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Mechanic screws cover plate over hole before rival copies design",
-   "objects": [
-    "screwdriver",
-    "plate",
-    "hole",
-    "glove"
-   ],
-   "motion": "A screwdriver fastens a metal plate over the duct, followed by another driver covering theirs.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "The speaker claims he has never played GTA VI.",
-   "objects": [
-    "logo"
-   ],
-   "motion": "A 2D game logo overlays the bottom of the video frame.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "He considers playing video games a waste of time.",
-   "objects": [
-    "barbell",
-    "television",
-    "game_controller"
-   ],
-   "motion": "Footage of a workout game character and a man playing on TV are displayed.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "The speaker hesitates when asked about his game character.",
-   "objects": [
-    "character_art",
-    "loading_icon"
-   ],
-   "motion": "A character cutout pops up while a loading spinner rotates over his face.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-26"
-  },
-  {
-   "idea": "Driver covers a cockpit hole with one hand to go faster",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "glove"
-   ],
-   "motion": "A driver lifts a gloved hand from the steering wheel and covers a circular opening inside the cockpit.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "The rear wing creates drag that slows down the car",
-   "objects": [
-    "race_car",
-    "rear_wing"
-   ],
-   "motion": "Red vapor trails billow from the rear wing of the race car as it speeds down the straight.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Movable aerodynamic wings are banned so the driver moves instead",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "glove",
-    "rear_wing"
-   ],
-   "motion": "A banned sign appears over the wing as the driver places a hand over the vent.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Covering the hole channels air through an internal duct to reduce drag",
-   "objects": [
-    "race_car",
-    "pipe",
-    "rear_wing"
-   ],
-   "motion": "Blue airflow streams through a transparent internal tube leading directly to the rear wing.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Officials inspect the cockpit vent hole and confirm it is legal",
-   "objects": [
-    "race_car",
-    "glove"
-   ],
-   "motion": "An inspector inserts an inspection probe into the glowing intake hole.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Ferrari sews a pad onto the glove to seal the hole",
-   "objects": [
-    "glove",
-    "race_car",
-    "steering_wheel"
-   ],
-   "motion": "The camera zooms into a glove pad sealing flush against the circular cockpit intake.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Rival teams complain and vote to ban the system next season",
-   "objects": [
-    "monitor",
-    "screwdriver",
-    "metal_plate",
-    "race_car"
-   ],
-   "motion": "Engineers raise their hands in a meeting room, then a hand screws a metal plate over the vent.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Red Bull copies the hole system before the ban takes effect",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "glove"
-   ],
-   "motion": "A driver in a red glove presses against the cockpit vent while steering one-handed down the track.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Never having played the Grand Theft Auto video game",
-   "objects": [
-    "game_logo"
-   ],
-   "motion": "A colorful game logo graphic pops up and stays pinned over the speaker's chest.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Asking about his supposed video game character",
-   "objects": [
-    "videogame_character"
-   ],
-   "motion": "A cutout image of the muscular video game character slides in at the bottom.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-27"
-  },
-  {
    "idea": "Hesitating and processing the unfamiliar question",
    "objects": [
     "loading_icon"
@@ -28523,6 +28356,181 @@
    "motion": "The foot lifts off the pedal, allowing fluid to return and bringing the clutch disc back against the flywheel.",
    "video": "iTbO6KBNuX4",
    "added": "2026-12-31"
+  },
+  {
+   "idea": "Number plate colors reveal who is inside the vehicle",
+   "objects": [
+    "man",
+    "car",
+    "license_plate"
+   ],
+   "motion": "A man dances and salutes in front of a car with morphing license plates.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "White plates belong to everyday private citizens",
+   "objects": [
+    "car",
+    "license_plate"
+   ],
+   "motion": "A white car carrying a roof rack drives forward as a ball bounces off it.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Yellow plates indicate commercial transport vehicles like taxis and trucks",
+   "objects": [
+    "car",
+    "truck",
+    "license_plate"
+   ],
+   "motion": "A yellow taxi speeds ahead and transitions into an oncoming decorated freight truck.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Green plates represent electric vehicles avoiding fuel expenses",
+   "objects": [
+    "car",
+    "scooter",
+    "fuel_pump"
+   ],
+   "motion": "A green electric car glides past a scooter filling up at a gas pump.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Blue plates belong to foreign diplomats immune to arrest",
+   "objects": [
+    "car",
+    "license_plate",
+    "police_officer"
+   ],
+   "motion": "A police officer attempts to reach inside a diplomat's sedan and is repelled.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "An upward arrow on black plates traces back to British military markings",
+   "objects": [
+    "license_plate",
+    "arrow",
+    "stamp"
+   ],
+   "motion": "A hand wipes grime off a vehicle plate revealing an arrow stamp pressed into crates.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Plates with upward arrows belong to armed forces personnel",
+   "objects": [
+    "truck",
+    "soldier",
+    "man"
+   ],
+   "motion": "Two soldiers in an army truck wave back at the saluting man standing on the road.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Black plates with yellow letters belong to rental cars",
+   "objects": [
+    "car",
+    "flamingo_float",
+    "man"
+   ],
+   "motion": "A rental car carrying cheering friends with a flamingo float drives past the surprised man.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Sandworms hunt rhythms, so plant a thumper in the sand.",
+   "objects": [
+    "character",
+    "thumper",
+    "sandworm",
+    "mouse"
+   ],
+   "motion": "A mouse steps on sand while layers of earth reveal a sandworm below before switching to the character planting a thumper.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "The massive sandworm redirects toward the thumper's vibrations underground.",
+   "objects": [
+    "sandworm",
+    "houses"
+   ],
+   "motion": "The camera pans down cross-sections of soil comparing the worm's massive size to a row of houses.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Stand in the approaching worm's path holding metal hooks.",
+   "objects": [
+    "character",
+    "hook",
+    "popcorn_tub"
+   ],
+   "motion": "The characters stand firm in the desert as the gigantic worm rushes past them at full speed.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Jump onto the speeding worm and hook open a scale.",
+   "objects": [
+    "character",
+    "sandworm",
+    "hook"
+   ],
+   "motion": "The character leaps onto the creature's flank and pries open an armored scale with hooks.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Sandworms hate sand in their scales like crumbs in bed.",
+   "objects": [
+    "sandworm",
+    "bed",
+    "alarm_clock"
+   ],
+   "motion": "A cutaway scene shows the giant worm tucked into a human bed next to a nightstand.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "The worm rotates upward to protect itself, elevating the rider.",
+   "objects": [
+    "sandworm",
+    "character",
+    "hook"
+   ],
+   "motion": "The creature's body rolls upward to shield its soft tissue from sand, hoisting the rider onto its back.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Steer across desert dunes by pulling on the hooked scale.",
+   "objects": [
+    "sandworm",
+    "character",
+    "hook"
+   ],
+   "motion": "The camera follows the sandworm surfing over dunes as the rider pulls the ropes to steer.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
+  },
+  {
+   "idea": "Wait until the worm tires at night and jump off.",
+   "objects": [
+    "sandworm",
+    "character",
+    "popcorn_tub"
+   ],
+   "motion": "The sky darkens to nighttime as the rider and companion jump safely off into the air.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-01"
   }
  ],
  "wanted": {
@@ -28596,7 +28604,7 @@
   "spring": 2,
   "brake_drum": 3,
   "number": 1,
-  "alarm_clock": 1,
+  "alarm_clock": 2,
   "sleep_symbol": 1,
   "checkered_flag": 1,
   "flag": 2,
@@ -28635,7 +28643,7 @@
   "racetrack": 1,
   "regulator": 1,
   "red_line": 3,
-  "man": 1,
+  "man": 2,
   "driveshaft": 2,
   "pinion_gear": 1,
   "ring_gear": 1,
@@ -28661,7 +28669,7 @@
   "game_logo": 1,
   "videogame_character": 1,
   "fighter": 1,
-  "license_plate": 1,
+  "license_plate": 2,
   "military_truck": 1,
   "arrow_symbol": 1,
   "rental_car_key": 1,
@@ -28674,7 +28682,21 @@
   "hydraulic_fluid_line": 1,
   "slave_cylinder": 1,
   "clutch_pressure_plate": 1,
-  "clutch_disc": 1
+  "clutch_disc": 1,
+  "truck": 1,
+  "scooter": 1,
+  "fuel_pump": 1,
+  "police_officer": 1,
+  "stamp": 1,
+  "soldier": 1,
+  "flamingo_float": 1,
+  "sandworm": 1,
+  "character": 1,
+  "hook": 1,
+  "thumper": 1,
+  "houses": 1,
+  "popcorn_tub": 1,
+  "bed": 1
  },
  "attempts": {
   "microscope": 3,
