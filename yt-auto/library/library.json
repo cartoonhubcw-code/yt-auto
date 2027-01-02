@@ -28099,143 +28099,518 @@
    },
    "source": "learned",
    "added": "2026-12-31"
+  },
+  "thumbs_up": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "line",
+      "pts": [
+       [
+        41.5,
+        11.0
+       ],
+       [
+        41.5,
+        4.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        28.0,
+        18.0
+       ],
+       [
+        22.0,
+        13.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        55.0,
+        18.0
+       ],
+       [
+        61.0,
+        13.0
+       ]
+      ],
+      "stroke": "#F59E0B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       8.0,
+       59.0,
+       18.0,
+       20.0
+      ],
+      "radius": 4.0,
+      "fill": "#3B82F6",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       24.0,
+       52.0,
+       28.0,
+       26.0
+      ],
+      "radius": 6.0,
+      "fill": "#FFB72B",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       42.0,
+       68.0,
+       28.0,
+       11.0
+      ],
+      "radius": 5.5,
+      "fill": "#F59E0B",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       45.0,
+       58.0,
+       30.0,
+       11.0
+      ],
+      "radius": 5.5,
+      "fill": "#FFB72B",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       46.0,
+       48.0,
+       31.0,
+       11.0
+      ],
+      "radius": 5.5,
+      "fill": "#FFB72B",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       44.0,
+       38.0,
+       31.0,
+       11.0
+      ],
+      "radius": 5.5,
+      "fill": "#FFB72B",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       33.0,
+       16.0,
+       17.0,
+       41.0
+      ],
+      "radius": 8.5,
+      "fill": "#FFB72B",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "rect",
+      "p": [
+       36.0,
+       20.0,
+       4.0,
+       14.0
+      ],
+      "radius": 2.0,
+      "fill": "#FFF3C4",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       21.0,
+       57.0,
+       9.0,
+       25.0
+      ],
+      "radius": 4.5,
+      "fill": "#F8FAFC",
+      "stroke": "#1E293B",
+      "w": 2.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       25.5,
+       69.5
+      ],
+      "r": 1.8,
+      "fill": "#94A3B8",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2027-01-02"
+  },
+  "handbrake_lever": {
+   "recipe": {
+    "parts": [
+     {
+      "t": "ellipse",
+      "c": [
+       50.0,
+       90.0
+      ],
+      "rx": 38.0,
+      "ry": 5.0,
+      "fill": "#E2E8F0",
+      "w": 1.2
+     },
+     {
+      "t": "rect",
+      "p": [
+       12.0,
+       74.0,
+       76.0,
+       14.0
+      ],
+      "radius": 4.0,
+      "fill": "#334155",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "rect",
+      "p": [
+       18.0,
+       77.0,
+       64.0,
+       4.0
+      ],
+      "radius": 2.0,
+      "fill": "#1E293B",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       18.0,
+       81.0
+      ],
+      "r": 1.5,
+      "fill": "#94A3B8",
+      "w": 1.2
+     },
+     {
+      "t": "circle",
+      "c": [
+       82.0,
+       81.0
+      ],
+      "r": 1.5,
+      "fill": "#94A3B8",
+      "w": 1.2
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        22.0,
+        74.0
+       ],
+       [
+        66.0,
+        74.0
+       ],
+       [
+        61.0,
+        64.0
+       ],
+       [
+        27.0,
+        64.0
+       ]
+      ],
+      "fill": "#1E293B",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        27.0,
+        64.0
+       ],
+       [
+        61.0,
+        64.0
+       ],
+       [
+        56.0,
+        55.0
+       ],
+       [
+        32.0,
+        55.0
+       ]
+      ],
+      "fill": "#334155",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        29.0,
+        64.0
+       ],
+       [
+        59.0,
+        64.0
+       ]
+      ],
+      "stroke": "#64748B",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        32.0,
+        55.0
+       ],
+       [
+        56.0,
+        55.0
+       ],
+       [
+        50.0,
+        47.0
+       ],
+       [
+        38.0,
+        47.0
+       ]
+      ],
+      "fill": "#475569",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        40.0,
+        50.0
+       ],
+       [
+        54.0,
+        36.0
+       ],
+       [
+        59.0,
+        41.0
+       ],
+       [
+        45.0,
+        55.0
+       ]
+      ],
+      "fill": "#CBD5E1",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        43.0,
+        49.0
+       ],
+       [
+        55.0,
+        37.0
+       ]
+      ],
+      "stroke": "#FFFFFF",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        49.0,
+        35.0
+       ],
+       [
+        54.0,
+        40.0
+       ],
+       [
+        56.0,
+        38.0
+       ],
+       [
+        51.0,
+        33.0
+       ]
+      ],
+      "fill": "#94A3B8",
+      "stroke": "#0F172A",
+      "w": 1.5
+     },
+     {
+      "t": "poly",
+      "pts": [
+       [
+        51.0,
+        33.0
+       ],
+       [
+        73.0,
+        11.0
+       ],
+       [
+        83.0,
+        21.0
+       ],
+       [
+        61.0,
+        43.0
+       ]
+      ],
+      "fill": "#1E293B",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       78.0,
+       16.0
+      ],
+      "r": 7.0,
+      "fill": "#1E293B",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        54.0,
+        31.0
+       ],
+       [
+        75.0,
+        10.0
+       ]
+      ],
+      "stroke": "#475569",
+      "w": 2.0
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        58.0,
+        30.0
+       ],
+       [
+        64.0,
+        36.0
+       ]
+      ],
+      "stroke": "#0F172A",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        64.0,
+        24.0
+       ],
+       [
+        70.0,
+        30.0
+       ]
+      ],
+      "stroke": "#0F172A",
+      "w": 1.5
+     },
+     {
+      "t": "line",
+      "pts": [
+       [
+        70.0,
+        18.0
+       ],
+       [
+        76.0,
+        24.0
+       ]
+      ],
+      "stroke": "#0F172A",
+      "w": 1.5
+     },
+     {
+      "t": "circle",
+      "c": [
+       84.0,
+       10.0
+      ],
+      "r": 4.5,
+      "fill": "#EF4444",
+      "stroke": "#0F172A",
+      "w": 2.0
+     },
+     {
+      "t": "circle",
+      "c": [
+       83.0,
+       9.0
+      ],
+      "r": 1.5,
+      "fill": "#FFFFFF",
+      "w": 1.2
+     }
+    ]
+   },
+   "source": "learned",
+   "added": "2027-01-02"
   }
  },
  "examples": [
-  {
-   "idea": "Hesitating and processing the unfamiliar question",
-   "objects": [
-    "loading_icon"
-   ],
-   "motion": "A digital loading wheel icon appears and spins over the speaker's forehead.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-27"
-  },
-  {
-   "idea": "Driver covers a cockpit hole with one hand while driving",
-   "objects": [
-    "race_car",
-    "steering_wheel",
-    "glove"
-   ],
-   "motion": "A gloved hand lifts off the steering wheel to cover a glowing blue cockpit vent.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "McLaren car overtakes another car on the straight",
-   "objects": [
-    "race_car",
-    "helmet"
-   ],
-   "motion": "The black car pulls ahead of the white car while racing down the straightaway.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Driver movement bypasses the ban on movable wings",
-   "objects": [
-    "rear_wing",
-    "glove",
-    "race_car"
-   ],
-   "motion": "A banned sign appears over the rear wing before transitioning to the cockpit glove.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Airflow redirects through a pipe to stall rear wing",
-   "objects": [
-    "race_car",
-    "helmet",
-    "pipe",
-    "rear_wing"
-   ],
-   "motion": "An x-ray view reveals airflow traveling down an internal pipe to the rear wing.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Ferrari copies system by adding a pad to driver glove",
-   "objects": [
-    "glove",
-    "steering_wheel",
-    "race_car"
-   ],
-   "motion": "The view zooms into a specialized glove pad sealing the cockpit intake hole.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Rival team boss complains about driving with one hand",
-   "objects": [
-    "monitor",
-    "race_car"
-   ],
-   "motion": "Team personnel seated at pit wall monitors gesture toward the screen showing the cockpit.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Teams vote to ban the system starting next year",
-   "objects": [
-    "monitor",
-    "screwdriver",
-    "race_car"
-   ],
-   "motion": "Team delegates raise hands to vote before a screwdriver secures a metal cover over the vent.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Red Bull implements the same trick before the ban",
-   "objects": [
-    "race_car",
-    "glove",
-    "steering_wheel"
-   ],
-   "motion": "A red-gloved driver seals the cockpit vent with one hand while steering down the track.",
-   "video": "hTZo0fjAMZw",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Never playing Grand Theft Auto video game",
-   "objects": [
-    "logo"
-   ],
-   "motion": "A colorful video game logo graphic remains anchored over his chest.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Being asked about his rumored character in the game",
-   "objects": [
-    "fighter"
-   ],
-   "motion": "A cut-out illustration of a muscular fighter pops onto the screen.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "Struggling to remember information about the character",
-   "objects": [
-    "loading_icon"
-   ],
-   "motion": "A white loading spinner appears and rotates in place over his forehead.",
-   "video": "noN6blhAXFU",
-   "added": "2026-12-29"
-  },
-  {
-   "idea": "A person salutes a passing car with black plates.",
-   "objects": [
-    "person",
-    "car",
-    "license_plate"
-   ],
-   "motion": "The car slides horizontally across the screen while the person raises a hand to salute.",
-   "video": "_nf7E3Cpdfo",
-   "added": "2026-12-30"
-  },
   {
    "idea": "True military plates feature an upward-pointing broad arrow.",
    "objects": [
@@ -28531,6 +28906,144 @@
    "motion": "The sky darkens to nighttime as the rider and companion jump safely off into the air.",
    "video": "2OL-6A2Zugo",
    "added": "2027-01-01"
+  },
+  {
+   "idea": "A person eagerly salutes a car with a black plate.",
+   "objects": [
+    "person",
+    "car",
+    "hand"
+   ],
+   "motion": "The car drives forward while the hand raises in a salute.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Two distinct black license plates appear side by side.",
+   "objects": [
+    "military_plate",
+    "rental_plate"
+   ],
+   "motion": "Both plates slide in from opposite sides to meet in the center.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Military plates feature a prominent upward arrow and white letters.",
+   "objects": [
+    "military_plate",
+    "arrow_icon"
+   ],
+   "motion": "The arrow icon zooms in and pulses on the military plate.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Black plates with yellow lettering belong to self-drive rental cars.",
+   "objects": [
+    "rental_plate",
+    "car"
+   ],
+   "motion": "The rental plate flips forward with a car silhouette behind it.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Salute genuine defense vehicles, not commercial rental cars.",
+   "objects": [
+    "military_plate",
+    "rental_plate",
+    "checkmark",
+    "cross_mark"
+   ],
+   "motion": "A green checkmark stamps the military plate while a red cross covers the rental plate.",
+   "video": "_nf7E3Cpdfo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Sandworms hunt and attack whoever summons them in the desert",
+   "objects": [
+    "sandworm",
+    "rider",
+    "hooks"
+   ],
+   "motion": "A colossal sandworm rises vertically into the sky behind a small warrior holding hooks.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Worms track rhythmic movements beneath desert sand layers",
+   "objects": [
+    "sandworm",
+    "mouse"
+   ],
+   "motion": "A small desert mouse hops on top of cross-section sand layers while a worm burrows below.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "A mechanical thumper is planted to summon the creature",
+   "objects": [
+    "rider",
+    "thumper"
+   ],
+   "motion": "A mechanical thumper hammers the ground repeatedly as shockwaves radiate downward into the sand.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "A massive worm travels underground toward the rhythmic vibrations",
+   "objects": [
+    "sandworm",
+    "houses"
+   ],
+   "motion": "The camera pans through underground strata showing a huge worm curving beneath a street of houses.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Wait beside the worm's path holding two metal hooks",
+   "objects": [
+    "rider",
+    "hooks",
+    "spectator"
+   ],
+   "motion": "The warrior stands calm holding twin hooks while a frightened spectator drops popcorn and flees.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Jump onto the rushing worm and pry open a scale",
+   "objects": [
+    "sandworm",
+    "rider",
+    "hooks",
+    "spectator"
+   ],
+   "motion": "The monster rushes past at high speed, blowing the spectator away as the rider hooks a scale.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "Worms hate getting irritated by sand under their sensitive scales",
+   "objects": [
+    "sandworm",
+    "bed"
+   ],
+   "motion": "A comical sandworm thrashes awake inside a bedroom bed irritated by crumbs.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
+  },
+  {
+   "idea": "The worm rolls upward, allowing the rider to steer it",
+   "objects": [
+    "sandworm",
+    "rider",
+    "hooks"
+   ],
+   "motion": "The giant worm rotates its open scale skyward, carrying the rider on top across the desert dunes.",
+   "video": "2OL-6A2Zugo",
+   "added": "2027-01-02"
   }
  ],
  "wanted": {
@@ -28590,7 +29103,6 @@
   "stopwatch": 2,
   "ball": 2,
   "foot": 2,
-  "thumbs_up": 3,
   "puppy": 1,
   "binoculars": 1,
   "food_bowl": 1,
@@ -28598,7 +29110,6 @@
   "police_car": 1,
   "sports_car": 1,
   "doghouse": 1,
-  "handbrake_lever": 3,
   "cable": 2,
   "brake_shoe": 3,
   "spring": 2,
@@ -28674,7 +29185,7 @@
   "arrow_symbol": 1,
   "rental_car_key": 1,
   "question_mark": 1,
-  "checkmark": 1,
+  "checkmark": 2,
   "tea_cup": 1,
   "palm_tree": 1,
   "clutch_pedal": 1,
@@ -28690,13 +29201,20 @@
   "stamp": 1,
   "soldier": 1,
   "flamingo_float": 1,
-  "sandworm": 1,
+  "sandworm": 2,
   "character": 1,
   "hook": 1,
-  "thumper": 1,
-  "houses": 1,
+  "thumper": 2,
+  "houses": 2,
   "popcorn_tub": 1,
-  "bed": 1
+  "bed": 2,
+  "military_plate": 1,
+  "rental_plate": 1,
+  "arrow_icon": 1,
+  "cross_mark": 1,
+  "rider": 1,
+  "hooks": 1,
+  "spectator": 1
  },
  "attempts": {
   "microscope": 3,
